@@ -6,6 +6,7 @@ import { CONDITIONS, TAX_TYPES, categories } from "@/lib/db/schema";
 import { CONDITION } from "@/lib/labels";
 import { imageUrl } from "@/lib/product";
 import { Submit } from "./buttons";
+import { PhotoInput } from "./photo-input";
 import { Card } from "./ui";
 
 export async function ProductForm({ product }: { product?: Product }) {
@@ -89,8 +90,8 @@ export async function ProductForm({ product }: { product?: Product }) {
               ))}
             </ul>
           )}
-          <input type="file" name="images" multiple accept="image/jpeg,image/png,image/webp" className="text-sm" />
-          <p className="adm-muted mt-2 text-xs">JPG, PNG ou WebP, 10 Mo maximum par photo, 10 photos par produit.</p>
+          <PhotoInput />
+          <p className="adm-muted mt-2 text-xs">JPG, PNG ou WebP. 10 Mo maximum par photo, 20 Mo par enregistrement, 10 photos par produit.</p>
         </Card>
       </div>
 

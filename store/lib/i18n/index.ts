@@ -4,7 +4,8 @@ import fr, { type Dictionary } from "./fr";
 import { defaultLocale, isLocale, locales, type Locale } from "./config";
 
 const dictionaries: Record<Locale, Dictionary> = { fr, ar, en };
-export const getDictionary = (locale: Locale): Dictionary => dictionaries[locale];
+// The pages pass the URL segment straight in: anything unknown gets French until the layout answers 404.
+export const getDictionary = (locale: Locale): Dictionary => dictionaries[isLocale(locale) ? locale : defaultLocale];
 
 export const fill = (template: string, values: Record<string, string | number>) =>
   template.replace(/\{(\w+)\}/g, (_, key) => String(values[key] ?? ""));
