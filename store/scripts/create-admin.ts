@@ -2,6 +2,7 @@
 // Interactive: the password is typed by you and never stored in clear text.
 import { drizzle } from "drizzle-orm/postgres-js";
 import { createInterface } from "node:readline/promises";
+import { Writable } from "node:stream";
 import postgres from "postgres";
 import { users } from "../lib/db/schema.ts";
 import { MIN_PASSWORD_LENGTH, hashPassword } from "../lib/password.ts";
@@ -9,21 +10,25 @@ import { MIN_PASSWORD_LENGTH, hashPassword } from "../lib/password.ts";
 if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is not set");
 
 async function ask(question: string, hidden = false): Promise<string> {
-  const rl = createInterface({ input: process.stdin, output: process.stdout, terminal: true });
-  if (hidden) {
-    const output = rl as unknown as { _writeToOutput: (text: string) => void };
-    output._writeToOutput = (text) => process.stdout.write(text.includes(question) ? question : "");
-  }
-  const answer = await rl.question(question);
+  // For a password, readline echoes into a stream that swallows everything.
+  const output = hidden ? new Writable({ write: (_chunk, _encoding, done) => done() }) : process.stdout;
+  if (hidden) process.stdout.write(question);
+  const rl = createInterface({ input: process.stdin, output, terminal: true });
+  const answer = await rl.question(hidden ? "" : question);
   rl.close();
   if (hidden) process.stdout.write("\n");
-  return answer.trim();
+  // A password is kept exactly as typed, like on the sign-in form.
+  return hidden ? answer : answer.trim();
 }
 
 // ADMIN_EMAIL, ADMIN_NAME and ADMIN_PASSWORD let a script run this without questions.
 const email = (process.env.ADMIN_EMAIL || (await ask("E-mail: "))).toLowerCase();
 const name = process.env.ADMIN_NAME || (await ask("Nom: "));
-const password = process.env.ADMIN_PASSWORD || (await ask(`Mot de passe (${MIN_PASSWORD_LENGTH} caractères minimum): `, true));
+let password = process.env.ADMIN_PASSWORD;
+if (!password) {
+  password = await ask(`Mot de passe (${MIN_PASSWORD_LENGTH} caractères minimum): `, true);
+  if ((await ask("Confirmez le mot de passe: ", true)) !== password) throw new Error("Les deux mots de passe sont différents");
+}
 
 if (!email.includes("@") || !name) throw new Error("E-mail and name are required");
 if (password.length < MIN_PASSWORD_LENGTH) throw new Error(`The password needs at least ${MIN_PASSWORD_LENGTH} characters`);
