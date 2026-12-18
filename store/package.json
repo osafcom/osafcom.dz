@@ -1,0 +1,41 @@
+{
+  "name": "osafcom-store",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "node --conditions=react-server --import tsx --test tests/*.test.ts",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "node --env-file-if-exists=.env.local --env-file-if-exists=.env scripts/migrate.mjs",
+    "admin:create": "node --env-file-if-exists=.env.local --env-file-if-exists=.env scripts/create-admin.ts",
+    "seed": "node --env-file-if-exists=.env.local --env-file-if-exists=.env scripts/seed.ts"
+  },
+  "dependencies": {
+    "drizzle-orm": "0.45.4",
+    "lucide-react": "1.94.0",
+    "next": "16.5.3",
+    "postgres": "^3.4.7",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "server-only": "0.0.1",
+    "sharp": "0.35.6",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/node": "^24",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "drizzle-kit": "0.31.11",
+    "tailwindcss": "4.3.5",
+    "tsx": "4.23.16",
+    "typescript": "^5.9.3"
+  }
+}

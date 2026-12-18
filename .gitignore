@@ -9,3 +9,8 @@ __pycache__/
 .DS_Store
 *.log
 # website/site is the built site that gets uploaded: it is committed on purpose.
+
+# store: uploaded pictures and local data
+store/data/
+store/next-env.d.ts
+store/*.tsbuildinfo

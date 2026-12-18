@@ -1,0 +1,65 @@
+import "server-only";
+import { createHash, randomBytes } from "node:crypto";
+import { and, eq, gt, lt } from "drizzle-orm";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { cache } from "react";
+import { db } from "./db";
+import { sessions, users } from "./db/schema";
+
+const COOKIE = "osafcom_session";
+const LIFETIME_DAYS = 14;
+
+const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");
+
+export type SessionUser = { id: string; name: string; email: string; role: "owner" | "staff" };
+
+export async function createSession(userId: string): Promise<void> {
+  const token = randomBytes(32).toString("base64url");
+  const expiresAt = new Date(Date.now() + LIFETIME_DAYS * 86_400_000);
+  await db.delete(sessions).where(lt(sessions.expiresAt, new Date()));
+  await db.insert(sessions).values({ id: hashToken(token), userId, expiresAt });
+  const jar = await cookies();
+  jar.set(COOKIE, token, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production" && process.env.INSECURE_COOKIES !== "1",
+    path: "/",
+    expires: expiresAt,
+  });
+}
+
+export const currentUser = cache(async (): Promise<SessionUser | null> => {
+  const token = (await cookies()).get(COOKIE)?.value;
+  if (!token) return null;
+  const [row] = await db
+    .select({ id: users.id, name: users.name, email: users.email, role: users.role })
+    .from(sessions)
+    .innerJoin(users, eq(users.id, sessions.userId))
+    .where(and(eq(sessions.id, hashToken(token)), gt(sessions.expiresAt, new Date()), eq(users.active, true)));
+  return row ?? null;
+});
+
+/** Every admin page and every admin server action starts with this. */
+export async function requireUser(): Promise<SessionUser> {
+  const user = await currentUser();
+  if (!user) redirect("/admin/login");
+  return user;
+}
+
+export async function requireOwner(): Promise<SessionUser> {
+  const user = await requireUser();
+  if (user.role !== "owner") redirect("/admin?error=owner");
+  return user;
+}
+
+export async function destroySession(): Promise<void> {
+  const jar = await cookies();
+  const token = jar.get(COOKIE)?.value;
+  if (token) await db.delete(sessions).where(eq(sessions.id, hashToken(token)));
+  jar.delete(COOKIE);
+}
+
+export async function destroyUserSessions(userId: string): Promise<void> {
+  await db.delete(sessions).where(eq(sessions.userId, userId));
+}

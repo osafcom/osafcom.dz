@@ -1,0 +1,572 @@
+[
+ {
+  "slug": "didas-parfum",
+  "name": "Didas Parfum",
+  "sector": "Commerce",
+  "summary": "Boutique en ligne de parfums de luxe à l'identité visuelle élégante, avec un espace dédié à la création de parfums sur mesure. Les clients explorent les collections et les fragrances, remplissent leur panier, passent commande et suivent leurs achats depuis leur compte. Un back-office complet permet à l'équipe de gérer le catalogue et les commandes.",
+  "stack": [
+   "Next.js 16",
+   "React 19",
+   "Prisma",
+   "PostgreSQL",
+   "Tailwind CSS"
+  ],
+  "url": "https://didasparfum.osafcom.dz",
+  "image": "https://osafcom.dz/projects/didas-parfum-1.webp",
+  "stage": "maintenance"
+ },
+ {
+  "slug": "musiconnect",
+  "name": "MusiConnect DZ",
+  "sector": "Éducation",
+  "summary": "Plateforme d'éducation musicale et de mise en réseau professionnelle pour l'Algérie. Elle réunit une bibliothèque de leçons classées par catégories, des ateliers avec inscription, des forums distincts pour les enseignants et pour les étudiants, ainsi qu'un musée numérique du patrimoine musical. Interface entièrement en arabe (RTL).",
+  "stack": [
+   "Next.js",
+   "Prisma",
+   "PostgreSQL",
+   "React Hook Form",
+   "Tailwind CSS",
+   "RTL"
+  ],
+  "url": "https://musiconnect.osafcom.dz",
+  "image": "https://osafcom.dz/projects/musiconnect-1.webp",
+  "stage": "maintenance"
+ },
+ {
+  "slug": "mathafg",
+  "name": "MathafG",
+  "sector": "Éducation",
+  "summary": "Musée numérique de géologie : plateforme pédagogique multilingue où les enseignants publient des leçons et où les étudiants y accèdent par abonnement. Elle gère les rôles (étudiant, enseignant, administrateur), les paiements en ligne via Chargily Pay et propose un espace d'analyse pour l'administration.",
+  "stack": [
+   "Next.js",
+   "NextAuth",
+   "Prisma",
+   "next-intl",
+   "Chargily Pay",
+   "Tailwind CSS"
+  ],
+  "url": "https://mathafg.osafcom.dz",
+  "image": "https://osafcom.dz/projects/mathafg-1.webp",
+  "stage": "maintenance"
+ },
+ {
+  "slug": "maestrohub",
+  "name": "MaestroHub",
+  "sector": "Éducation",
+  "summary": "Plateforme arabophone d'apprentissage de la musique pour les élèves de première année secondaire : livres numériques (PDF) et cours vidéo structurés en parcours progressifs. L'élève achète un livre ou un cours, le retrouve dans sa bibliothèque personnelle et suit les leçons depuis son tableau de bord. Un espace d'administration gère livres, cours et leçons.",
+  "stack": [
+   "Next.js",
+   "Prisma",
+   "PostgreSQL",
+   "Tailwind CSS"
+  ],
+  "url": "",
+  "image": "https://osafcom.dz/projects/maestrohub-1.webp",
+  "stage": "building"
+ },
+ {
+  "slug": "namaa",
+  "name": "Namaa",
+  "sector": "Santé",
+  "summary": "Plateforme de développement psychologique, social et axé sur les valeurs, qui met en relation les familles et les personnes avec des spécialistes. Services et programmes d'accompagnement, réservation de séances, messagerie, avis et facturation. Les spécialistes déposent leur candidature ; l'administration valide, supervise et communique par e-mail.",
+  "stack": [
+   "Next.js",
+   "Prisma",
+   "PostgreSQL",
+   "Auth.js",
+   "Radix UI",
+   "Tailwind CSS"
+  ],
+  "url": "",
+  "image": "https://osafcom.dz/projects/namaa-1.webp",
+  "stage": "building"
+ },
+ {
+  "slug": "cintra",
+  "name": "CINTRA",
+  "sector": "Agriculture",
+  "summary": "Plateforme web pour moderniser le secteur agricole en Algérie : elle centralise la gestion des agriculteurs et de leurs exploitations, des conseillers agricoles, des programmes de formation et des demandes de financement. Les décideurs disposent de rapports et de statistiques pour piloter l'action sur le terrain. L'interface est bilingue, arabe et français.",
+  "stack": [
+   "Next.js 15",
+   "TypeScript",
+   "Prisma",
+   "PostgreSQL",
+   "Tailwind CSS",
+   "i18n AR/FR"
+  ],
+  "url": "",
+  "image": "https://osafcom.dz/projects/cintra-1.webp",
+  "stage": "building"
+ },
+ {
+  "slug": "dirli",
+  "name": "Dirli",
+  "sector": "Commerce",
+  "summary": "Place de marché de services à la personne : Dirli met en relation en quelques clics les clients avec des professionnels de proximité, sécurisés et géolocalisés. Les clients réservent un service, les prestataires gèrent leurs demandes, et un espace d'administration supervise utilisateurs, services et réservations. Une application mobile accompagne le site.",
+  "stack": [
+   "Next.js",
+   "Prisma",
+   "PostgreSQL",
+   "REST API",
+   "Tailwind CSS"
+  ],
+  "url": "",
+  "image": "https://osafcom.dz/projects/dirli-1.webp",
+  "stage": "building"
+ },
+ {
+  "slug": "fast-fixer",
+  "name": "Fast Fixer",
+  "sector": "Commerce",
+  "summary": "Application pour trouver le meilleur atelier de réparation de téléphones en Algérie : les utilisateurs découvrent les ateliers, les évaluent et partagent leur expérience. Le projet comprend le site de présentation et un tableau de bord d'administration en arabe pour gérer ateliers, utilisateurs et avis, avec trois niveaux de rôles.",
+  "stack": [
+   "Next.js",
+   "Prisma",
+   "PostgreSQL",
+   "JWT",
+   "Radix UI",
+   "Tailwind CSS",
+   "RTL"
+  ],
+  "url": "",
+  "image": "https://osafcom.dz/projects/fast-fixer-1.webp",
+  "stage": "building"
+ },
+ {
+  "slug": "liftech",
+  "name": "LIFTECH",
+  "sector": "Commerce",
+  "summary": "Concept de logistique B2B pour l'Algérie : une application qui relie les épiceries aux meilleurs prix de gros et livre la marchandise à leur porte depuis des entrepôts intelligents. Le projet comprend la page de présentation, une page de pitch investisseurs et un simulateur interactif du fonctionnement de la chaîne.",
+  "stack": [
+   "Next.js",
+   "React",
+   "Framer Motion",
+   "Tailwind CSS",
+   "TypeScript"
+  ],
+  "url": "",
+  "image": "https://osafcom.dz/projects/liftech-1.webp",
+  "stage": "building"
+ },
+ {
+  "slug": "mychildcare",
+  "name": "MyChildCare",
+  "sector": "Santé",
+  "summary": "Assistant intelligent en arabe qui accompagne les parents dans l'éducation et les soins de leurs enfants. Le parent pose sa question en langage naturel (sommeil, crises de colère, alimentation, confiance en soi…) et reçoit des conseils éducatifs personnalisés générés par l'IA Gemini de Google.",
+  "stack": [
+   "Next.js 15",
+   "TypeScript",
+   "Google Gemini",
+   "Tailwind CSS",
+   "RTL"
+  ],
+  "url": "https://mychildcare-dz.com",
+  "image": "https://osafcom.dz/projects/mychildcare-1.webp",
+  "stage": "maintenance"
+ },
+ {
+  "slug": "capital-pos",
+  "name": "Capital POS",
+  "sector": "Logiciel",
+  "summary": "Solution complète de caisse et de gestion pour restaurants et cafés du marché algérien. Elle comprend le site de présentation (fonctionnalités, démonstration vidéo, calcul du coût du système, témoignages), l'application de bureau Tauri (activation de licence, création du compte propriétaire, profil de l'établissement, construction du menu, prise de commande) et l'espace web d'administration des commandes avec statistiques. Interface arabe, française et anglaise.",
+  "stack": [
+   "Tauri",
+   "Rust",
+   "React",
+   "Next.js",
+   "Prisma",
+   "Framer Motion",
+   "Tailwind CSS"
+  ],
+  "url": "",
+  "image": "https://osafcom.dz/projects/capital-pos-1.webp",
+  "stage": "building"
+ },
+ {
+  "slug": "silanova",
+  "name": "SilaNova",
+  "sector": "Éducation",
+  "summary": "Plateforme nationale d'innovation pour l'écosystème startup algérien. Elle réunit actualités, événements et ateliers, programmes d'innovation ouverte, coaching et formation, revue de projets existants et un assistant IA qui oriente les porteurs de projets vers les bons programmes.",
+  "stack": [
+   "Next.js",
+   "next-intl",
+   "Tailwind CSS",
+   "TypeScript",
+   "i18n EN/AR/FR"
+  ],
+  "url": "https://silanova.osafcom.dz",
+  "image": "https://osafcom.dz/projects/silanova-1.webp",
+  "stage": "maintenance"
+ },
+ {
+  "slug": "myjuniorcare",
+  "name": "MyJuniorCare",
+  "sector": "Santé",
+  "summary": "Application de suivi parental de la santé et du développement de l'enfant, pensée pour l'Algérie : courbes de croissance de l'OMS, calendrier vaccinal algérien et contenus éducatifs inspirés de l'UNESCO. Le site présente l'application et un espace d'administration gère les utilisateurs, les professionnels de santé, les livres et les abonnements.",
+  "stack": [
+   "Next.js",
+   "TypeScript",
+   "Radix UI",
+   "Tailwind CSS",
+   "i18n AR/FR"
+  ],
+  "url": "https://myjuniorcare-dz.com/fr",
+  "image": "https://osafcom.dz/projects/myjuniorcare-1.webp",
+  "stage": "maintenance"
+ },
+ {
+  "slug": "salvera",
+  "name": "SaLVeRa",
+  "sector": "Commerce",
+  "summary": "Site de lancement de SaLVeRa, une application de shopping intelligent mêlant réalité augmentée, modèles 3D et intelligence artificielle : essayer et visualiser les produits chez soi avant d'acheter. Le site est trilingue (arabe RTL, français, anglais) avec une scène 3D animée dès la page d'accueil.",
+  "stack": [
+   "Next.js 15",
+   "React Three Fiber",
+   "Three.js",
+   "Framer Motion",
+   "next-intl",
+   "Tailwind CSS"
+  ],
+  "url": "https://salvera-dz.com/ar",
+  "image": "https://osafcom.dz/projects/salvera-1.webp",
+  "stage": "maintenance"
+ },
+ {
+  "slug": "ma-tstenach",
+  "name": "Ma Tstenach",
+  "sector": "Logiciel",
+  "summary": "Plateforme de réservation pour ne plus faire la queue : l'utilisateur réserve sa place auprès d'un établissement avant de s'y rendre, gagne du temps et évite l'attente. Les établissements disposent d'un tableau de bord avec calendrier, rendez-vous et paramètres.",
+  "stack": [
+   "Next.js",
+   "TypeScript",
+   "Tailwind CSS",
+   "RTL"
+  ],
+  "url": "https://mtstnach-dz.com",
+  "image": "https://osafcom.dz/projects/ma-tstenach-1.webp",
+  "stage": "maintenance"
+ },
+ {
+  "slug": "wanderlust",
+  "name": "Wanderlust",
+  "sector": "Société",
+  "summary": "Page de présentation d'une application de planification de voyages : organiser un itinéraire en quelques minutes, collaborer avec ses amis et suivre les mises à jour en temps réel. Design chaleureux avec maquette de l'application et appels à télécharger.",
+  "stack": [
+   "HTML",
+   "CSS",
+   "JavaScript"
+  ],
+  "url": "https://wanderlust-dz.com",
+  "image": "https://osafcom.dz/projects/wanderlust-1.webp",
+  "stage": "maintenance"
+ },
+ {
+  "slug": "moustacharak",
+  "name": "Moustacharak",
+  "sector": "Société",
+  "summary": "Plateforme arabophone d'information juridique générale assistée par l'IA. L'utilisateur pose sa question (droit civil, commercial, de la famille, du travail, contrats) et reçoit une explication simplifiée. Un avertissement permanent rappelle après chaque réponse qu'il ne s'agit pas d'un conseil juridique professionnel.",
+  "stack": [
+   "Next.js",
+   "TypeScript",
+   "Google Gemini",
+   "Tailwind CSS",
+   "RTL"
+  ],
+  "url": "https://moustacharak-dz.com",
+  "image": "https://osafcom.dz/projects/moustacharak-1.webp",
+  "stage": "maintenance"
+ },
+ {
+  "slug": "skilled",
+  "name": "SkillED",
+  "sector": "Éducation",
+  "summary": "Plateforme qui initie les enfants à l'entrepreneuriat dès le plus jeune âge par des quiz, des ateliers et des kits éducatifs ludiques. Le site présente les ateliers, l'application et un formulaire de contact ; des rappels automatiques sont envoyés chaque soir par tâche planifiée.",
+  "stack": [
+   "Next.js",
+   "TypeScript",
+   "Tailwind CSS",
+   "Vercel Cron"
+  ],
+  "url": "https://www.skilled-dz.com/en",
+  "image": "https://osafcom.dz/projects/skilled-1.webp",
+  "stage": "maintenance"
+ },
+ {
+  "slug": "takdeer",
+  "name": "Takdeer",
+  "sector": "Finance",
+  "summary": "Outil SaaS de prévision financière pour fondateurs : simuler les performances de son activité avant le lancement et décider avec des chiffres. Chaque entreprise dispose d'un espace avec identité de marque, informations légales, coûts (achats, salaires, investissements, charges externes), export des résultats et module d'éligibilité.",
+  "stack": [
+   "Next.js",
+   "HeroUI",
+   "Radix UI",
+   "i18n",
+   "Tailwind CSS"
+  ],
+  "url": "https://takdeer.online",
+  "image": "https://osafcom.dz/projects/takdeer-1.webp",
+  "stage": "maintenance"
+ },
+ {
+  "slug": "qaizer",
+  "name": "Qaizer",
+  "sector": "Logiciel",
+  "summary": "Plateforme SaaS d'assurance qualité : organiser les projets, construire des check-lists QA structurées, assigner des responsables et livrer en confiance. Monorepo complet avec site web, API Rust (Actix), application desktop Tauri et application mobile Expo. Essai gratuit de 15 jours puis abonnement par siège via Stripe.",
+  "stack": [
+   "Next.js",
+   "Rust (Actix)",
+   "Tauri",
+   "Expo",
+   "Stripe",
+   "PostgreSQL"
+  ],
+  "url": "",
+  "image": "https://osafcom.dz/projects/qaizer-1.webp",
+  "stage": "building"
+ },
+ {
+  "slug": "thamar",
+  "name": "Thamar",
+  "sector": "Santé",
+  "summary": "Boutique et média numérique dédiés à la maternité consciente, en arabe : produits et ressources numériques gratuits ou payants pour accompagner les mères et les enfants, blog avec catégories, tags et flux RSS, FAQ et pages de politique. Un back-office gère produits, commandes, messages et articles avec éditeur riche.",
+  "stack": [
+   "Next.js",
+   "Supabase",
+   "React Email",
+   "TipTap",
+   "Tailwind CSS",
+   "RTL"
+  ],
+  "url": "",
+  "image": "https://osafcom.dz/projects/thamar-1.webp",
+  "stage": "building"
+ },
+ {
+  "slug": "mihfada",
+  "name": "Mihfada",
+  "sector": "Finance",
+  "summary": "Écosystème de paiement mobile inspiré du quotidien algérien : portefeuille électronique, cartes, paiement par QR, recharges, retraits et factures. Il comprend l'application mobile, l'API et un back-office d'administration très complet : vérification d'identité (KYC), portefeuilles, transactions, commissions, parrainage, support et opérations d'investissement.",
+  "stack": [
+   "Expo / React Native",
+   "Next.js",
+   "REST API (Prisma)",
+   "next-intl",
+   "Recharts",
+   "KYC"
+  ],
+  "url": "",
+  "image": "https://osafcom.dz/projects/mihfada-1.webp",
+  "stage": "building"
+ },
+ {
+  "slug": "noble",
+  "name": "Noble",
+  "sector": "Commerce",
+  "summary": "Super application de conciergerie privée en Algérie : un seul message à un gestionnaire de style de vie suffit pour organiser chauffeur, table au restaurant, suite d'hôtel ou toute demande exceptionnelle. Le gestionnaire répond en quelques minutes avec une proposition chiffrée que le membre confirme et paie dans l'application. Monorepo complet : application mobile, site web trilingue (EN/FR/AR, mode sombre) et API.",
+  "stack": [
+   "Expo (React Native)",
+   "Next.js",
+   "NestJS",
+   "Prisma",
+   "PostgreSQL",
+   "Turborepo",
+   "next-intl"
+  ],
+  "url": "",
+  "image": "https://osafcom.dz/projects/noble-1.webp",
+  "stage": "building"
+ },
+ {
+  "slug": "omar-haroun",
+  "name": "Pr. Omar Haroun",
+  "sector": "Éducation",
+  "summary": "Site institutionnel d'un professeur d'économie, expert en entrepreneuriat et formateur certifié, au service de l'enseignement supérieur et des entrepreneurs algériens. Il présente la biographie, les interventions médiatiques (télévision, radio, presse, émissions économiques), un livre et un formulaire de contact, en trois langues.",
+  "stack": [
+   "Next.js",
+   "TypeScript",
+   "Tailwind CSS",
+   "i18n EN/FR/AR"
+  ],
+  "url": "",
+  "image": "https://osafcom.dz/projects/omar-haroun-1.webp",
+  "stage": "building"
+ },
+ {
+  "slug": "capital-solutions",
+  "name": ".capital",
+  "sector": "Logiciel",
+  "summary": "Site et portail d'entrée de la suite logicielle .capital, conçue et développée en Algérie pour les entreprises : ERP (gestion intégrée), CRM (relation client), RH et point de vente. Il présente les produits, les avantages, les références, la tarification, la FAQ et un pitch investisseur, avec demande de démonstration, inscription, vérification d'e-mail et parcours d'onboarding.",
+  "stack": [
+   "Next.js",
+   "TypeScript",
+   "Radix UI",
+   "Tailwind CSS",
+   "hCaptcha",
+   "Docker / Bun"
+  ],
+  "url": "",
+  "image": "https://osafcom.dz/projects/capital-solutions-1.webp",
+  "stage": "building"
+ },
+ {
+  "slug": "capital-menu",
+  "name": "Capital Menu",
+  "sector": "Commerce",
+  "summary": "Menu numérique pour restaurants : le client scanne le code de sa table, parcourt les catégories (plats, salades, pizzas, desserts, boissons), consulte les compositions et ajoute ses articles à la commande, transmise en temps réel au personnel. Le modèle gère restaurants, salles, tables, catégories, produits, composants et agents.",
+  "stack": [
+   "Next.js",
+   "Prisma",
+   "WebSocket",
+   "Framer Motion",
+   "Tailwind CSS",
+   "Radix UI"
+  ],
+  "url": "",
+  "image": "https://osafcom.dz/projects/capital-menu-1.webp",
+  "stage": "building"
+ },
+ {
+  "slug": "antik",
+  "name": "Antik",
+  "sector": "Commerce",
+  "summary": "Super application de shopping intelligent et de services numériques pour le marché algérien : comparaison des prix, produits garantis, recharges mobiles et commandes de produits numériques. Le site met en avant les chiffres clés et le tableau de bord gère commandes numériques, recharges, paiements, produits et utilisateurs.",
+  "stack": [
+   "Next.js",
+   "Tailwind CSS",
+   "shadcn/ui",
+   "Lucide",
+   "RTL"
+  ],
+  "url": "",
+  "image": "https://osafcom.dz/projects/antik-1.webp",
+  "stage": "building"
+ },
+ {
+  "slug": "agro",
+  "name": "Agro",
+  "sector": "Agriculture",
+  "summary": "Plateforme ERP agricole pour la gestion des exploitations, le suivi de la production et l'optimisation des ressources. Elle couvre le suivi et la planification des cultures, la météo, la gestion des équipements et de la maintenance et les prévisions de rendement, pour l'agriculture, l'élevage et l'horticulture.",
+  "stack": [
+   "Next.js",
+   "TypeScript",
+   "Bun",
+   "Docker",
+   "hCaptcha",
+   "Radix UI",
+   "Tailwind CSS"
+  ],
+  "url": "",
+  "image": "https://osafcom.dz/projects/agro-1.webp",
+  "stage": "building"
+ },
+ {
+  "slug": "mounakasa",
+  "name": "Mounakasa",
+  "sector": "Commerce",
+  "summary": "Plateforme qui met en relation les entreprises avec des prestataires vérifiés : l'entreprise publie son projet, reçoit des devis personnalisés en quelques heures et choisit la meilleure offre. Les prestataires gèrent leurs offres, devis, profil et témoignages ; le site propose aussi pages À propos et Carrières, en plusieurs langues.",
+  "stack": [
+   "Next.js",
+   "Prisma",
+   "MariaDB",
+   "next-intl",
+   "Tailwind CSS",
+   "PM2"
+  ],
+  "url": "",
+  "image": "https://osafcom.dz/projects/mounakasa-1.webp",
+  "stage": "building"
+ },
+ {
+  "slug": "satim-gateway",
+  "name": "SATIM Payment Gateway",
+  "sector": "Finance",
+  "summary": "Passerelle de paiement légère et sans état (stateless) pour le réseau interbancaire SATIM : n'importe quelle application peut y créer un paiement par simple requête, le client règle avec sa carte CIB ou Edahabia, puis reçoit confirmation, reçu PDF et e-mail via Resend. Aucune base de données requise ; remboursements pris en charge.",
+  "stack": [
+   "Next.js",
+   "next-intl",
+   "SATIM API",
+   "jsPDF",
+   "Resend",
+   "Tailwind CSS"
+  ],
+  "url": "",
+  "image": "https://osafcom.dz/projects/satim-gateway-1.webp",
+  "stage": "building"
+ },
+ {
+  "slug": "mediconnect",
+  "name": "MediConnect",
+  "sector": "Santé",
+  "summary": "Application mobile de mise en relation entre patients et médecins : le patient consulte des médecins certifiés, prend rendez-vous rapidement et gère son dossier avec la garantie que ses données de santé restent sécurisées. Interface en français conçue pour un usage simple au quotidien.",
+  "stack": [
+   "Expo / React Native",
+   "TypeScript",
+   "Expo Router"
+  ],
+  "url": "https://drive.google.com/file/d/1fuNz-QThzdoE2Cyve_xz4iHr83S3hbJ-/view?usp=share_link",
+  "image": "https://osafcom.dz/projects/mediconnect-1.webp",
+  "stage": "launching"
+ },
+ {
+  "slug": "intellicura",
+  "name": "Intellicura",
+  "sector": "Santé",
+  "summary": "Application mobile arabe (RTL) de la marque Intellicura, pommade végétale antibactérienne. Un parcours d'évaluation en six étapes (type de peau, symptômes, photo, analyse) produit une recommandation personnalisée : diagnostic préliminaire, quantité, fréquence et durée d'utilisation. L'application accompagne ensuite l'utilisateur dans l'usage sûr du produit.",
+  "stack": [
+   "Expo / React Native",
+   "TypeScript",
+   "Expo Router",
+   "RTL"
+  ],
+  "url": "https://drive.google.com/file/d/1j6HQ4-s0_8Lu8i2wd3PkF2UpsLfeB_T_/view?usp=share_link",
+  "image": "https://osafcom.dz/projects/intellicura-1.webp",
+  "stage": "launching"
+ },
+ {
+  "slug": "mathup",
+  "name": "MathUP",
+  "sector": "Éducation",
+  "summary": "Application mobile de mathématiques pour enseignants et élèves, avec correction assistée par l'IA. Les enseignants créent des fiches et des exercices ; les élèves les consultent et envoient leur travail en photo. Le modèle Gemini de Google lit la copie et propose une correction détaillée.",
+  "stack": [
+   "Expo / React Native",
+   "TypeScript",
+   "Google Gemini",
+   "Expo Router"
+  ],
+  "url": "https://drive.google.com/file/d/1Vf18gUc9NMKBMOA9t8LIYmnc6kGYK7uj/view?usp=share_link",
+  "image": "https://osafcom.dz/projects/mathup-1.webp",
+  "stage": "launching"
+ },
+ {
+  "slug": "oriba",
+  "name": "Oriba",
+  "sector": "Commerce",
+  "summary": "Annuaire des entrepreneurs agréés d'Algérie : une plateforme qui réunit les meilleures entreprises de bâtiment et de construction certifiées. Les entreprises s'inscrivent et déposent leurs documents légaux, vérifiés par l'administration ; les clients parcourent l'annuaire et consultent de vrais avis.",
+  "stack": [
+   "Next.js",
+   "TypeScript",
+   "Tailwind CSS",
+   "RTL"
+  ],
+  "url": "",
+  "image": "https://osafcom.dz/projects/oriba-1.webp",
+  "stage": "building"
+ },
+ {
+  "slug": "haba-dz",
+  "name": "Haba DZ",
+  "sector": "Société",
+  "summary": "Plateforme nationale pour organiser et coordonner la solidarité et les secours en Algérie. Elle réunit au même endroit les personnes touchées (signalement des besoins et des dégâts), les donateurs, les transporteurs et la logistique, avec des cartes dynamiques des zones sinistrées et des centres d'accueil. Les signalements sont vérifiés par des modérateurs bénévoles. Interface arabe pensée pour l'urgence, avec applications Android et iOS.",
+  "stack": [
+   "Next.js",
+   "Supabase",
+   "MapLibre / OpenStreetMap",
+   "Recharts",
+   "Tailwind CSS",
+   "Android + iOS"
+  ],
+  "url": "https://habadz.life",
+  "image": "https://osafcom.dz/projects/haba-dz-1.webp",
+  "stage": "maintenance"
+ }
+]

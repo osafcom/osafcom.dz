@@ -1,0 +1,58 @@
+# OSAFCOM Store + Hub. Caddy (the existing edge proxy) reaches the app over an
+# external network; nothing is published on the host.
+#
+#   docker network create osafcom-edge        # once
+#   cp ../.env.example .env && nano .env && chmod 600 .env
+#   docker compose up -d --build
+#   docker compose exec app node scripts/create-admin.ts
+name: osafcom-store
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: store
+      POSTGRES_DB: store
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U store -d store']
+      interval: 5s
+      retries: 20
+    networks: [internal]
+    mem_limit: 512m
+
+  app:
+    build: ..
+    image: osafcom-store
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://store:${POSTGRES_PASSWORD}@db:5432/store
+    volumes:
+      - media:/data
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      internal:
+      edge:
+        aliases: [osafcom-store]
+    security_opt: ['no-new-privileges:true']
+    cap_drop: [ALL]
+    mem_limit: 768m
+    logging:
+      driver: json-file
+      options: { max-size: '10m', max-file: '3' }
+
+networks:
+  internal:
+  edge:
+    name: osafcom-edge
+    external: true
+
+volumes:
+  db:
+  media:
