@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% import "partials/macros.html" as ui %}
+{% set a = m.about %}
+{% block main %}
+<section class="page-hero">
+  <div class="glow-bg" aria-hidden="true"></div>
+  <div class="grid-bg" aria-hidden="true"></div>
+  <div class="wrap">
+    <p class="label" data-fade>{{ c.pages.about.label }}</p>
+    {{ ui.big(c.pages.about.lines, 'h1', 'd-page mt-6') }}
+    <p class="page-hero__lead" data-fade style="--d:300ms">{{ a.lead }}</p>
+  </div>
+</section>
+
+<section class="sec-light" aria-label="{{ c.pages.about.label }}">
+  <div class="wrap story">
+    <p class="story__lead">{{ a.story[0] }}</p>
+    <div class="story__rest">{% for p in a.story[1:] %}<p>{{ p }}</p>{% endfor %}</div>
+  </div>
+</section>
+
+<section class="sec-dark" aria-labelledby="tl-title">
+  <div class="wrap">
+    {{ ui.big([a.timeline.title], 'h2', 'd-lg', 'tl-title') }}
+    <ol class="timeline">
+      {%- for it in a.timeline['items'] %}
+      <li class="tl-item">
+        <span class="tl-when">{{ it.when or '' }}</span>
+        <div><h3 class="tl-title">{{ it.title }}</h3><p class="tl-text">{{ it.text }}</p></div>
+      </li>
+      {%- endfor %}
+    </ol>
+  </div>
+</section>
+
+<section class="sec-light" aria-labelledby="pillars-title">
+  <div class="wrap">
+    {{ ui.big([a.pillars.title], 'h2', 'd-lg', 'pillars-title') }}
+    <div class="pillars">
+      {%- for p in a.pillars['items'] %}
+      <article class="pillar"><h3>{{ p.title }}</h3><p>{{ p.text }}</p></article>
+      {%- endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="sec-dark" aria-labelledby="trust-title">
+  <div class="wrap">
+    {{ ui.big([a.trust.title], 'h2', 'd-lg', 'trust-title') }}
+    <p class="label muted-d mt-8">{{ a.trust.capitalClients }}</p>
+    <div class="clients">
+      {%- for cl in a.trust.clients %}
+      <div class="client"><span class="client__name">{{ cl[0] }}</span><span class="client__text">{{ cl[2] }}</span><span class="tag tag-d">{{ cl[1] }}</span></div>
+      {%- endfor %}
+    </div>
+    <p class="label muted-d mt-12">{{ a.trust.alsoTrusted }}</p>
+    <div class="partners">
+      {%- for p in partners %}
+      <span><img src="{{ p.src }}" alt="{{ p.alt }}" loading="lazy"></span>
+      {%- endfor %}
+    </div>
+  </div>
+</section>
+
+{{ ui.cta_band(c, contact_href) }}
+{% endblock %}

@@ -1,0 +1,52 @@
+{% import "partials/macros.html" as ui %}
+{%- set f = m.contact.form -%}
+<section class="contact" id="contact" aria-labelledby="contact-title">
+  <div class="wrap">
+    <p class="label muted-l" data-fade>{{ c.contact.label }}</p>
+    {{ ui.big([c.contact.title], contact_tag or 'h2', 'contact__title', 'contact-title', 0, true) }}
+    <div class="contact__grid">
+      <div>
+        <form class="form-card" data-contact action="/contact.php" method="post" data-subject="{{ c.contact.subject }}">
+          <div class="form-row">
+            <div class="field">
+              <label for="cf-name">{{ f.nameLabel }}</label>
+              <input id="cf-name" name="name" type="text" autocomplete="name" required placeholder="{{ f.namePlaceholder }}">
+            </div>
+            <div class="field">
+              <label for="cf-email">{{ f.emailLabel }}</label>
+              <input id="cf-email" name="email" type="email" autocomplete="email" required dir="ltr" placeholder="{{ f.emailPlaceholder }}">
+            </div>
+          </div>
+          <fieldset class="field">
+            <legend>{{ c.contact.need }}</legend>
+            <div class="needs">
+              {%- for n in c.contact.needs %}
+              <button type="button" class="need-chip" data-need="{{ n }}" aria-pressed="false">{{ n }}</button>
+              {%- endfor %}
+            </div>
+          </fieldset>
+          <div class="field">
+            <label for="cf-msg">{{ f.messageLabel }}</label>
+            <textarea id="cf-msg" name="message" rows="5" required placeholder="{{ f.messagePlaceholder }}"></textarea>
+          </div>
+          <div class="hp" aria-hidden="true"><label>Website <input name="website" type="text" tabindex="-1" autocomplete="off"></label></div>
+          <div class="form-foot">
+            <button class="btn btn-accent" type="submit" data-send data-sending="{{ f.submittingLabel }}">{{ c.contact.send }} {{ ui.arrow_icon() }}</button>
+            <p class="form-note">{{ m.contact.privacyNoteBefore }} <a href="{{ href(lang, 'privacy') }}">{{ m.contact.privacyLink }}</a>.</p>
+          </div>
+          <p class="form-status" role="status" aria-live="polite" data-status data-ok="{{ f.successTitle }} {{ f.successMessage }}" data-mailto="{{ c.contact.mailto }}"></p>
+        </form>
+        <div class="direct">
+          <p class="label">{{ c.contact.direct }}</p>
+          <div class="direct-row">
+            <a class="direct-email" href="mailto:contact@osafcom.dz" dir="ltr">contact@osafcom.dz</a>
+            <button class="copy-btn label" type="button" data-copy="contact@osafcom.dz" data-copied="{{ c.contact.copied }}">{{ c.contact['copy'] }}</button>
+          </div>
+          <div class="direct-row"><span class="direct-k">{{ c.contact.phone }}</span><a href="tel:+213550894348" dir="ltr" class="font-semibold">+213 550 89 43 48</a></div>
+          <div class="direct-row"><span class="direct-k">{{ c.contact.address }}</span><span class="direct-v">{{ c.contact.addressValue }}</span></div>
+        </div>
+      </div>
+      <div class="contact__anchor" data-logo-anchor aria-hidden="true"><img src="/logo/osafcom-mark.png" alt="" width="300" height="300" loading="lazy"></div>
+    </div>
+  </div>
+</section>

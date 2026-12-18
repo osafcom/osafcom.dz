@@ -1,0 +1,16 @@
+{%- set t = m.boutech.ticket -%}
+<div class="ticket" aria-hidden="true">
+  <div class="ticket__head"><span class="ticket__shop">{{ t.shop }}</span><span class="ticket__ok">✓ {{ t.stock }}</span></div>
+  <ul class="ticket__items">
+    {%- for it in t['items'] %}
+    <li><span>{{ it[0] }}</span><span dir="ltr">{{ it[1] }}</span></li>
+    {%- endfor %}
+  </ul>
+  <div class="ticket__total"><span>{{ t.total }}</span><strong dir="ltr">{{ t.totalValue }}</strong></div>
+  <span class="ticket__pay">{{ t.pay }}</span>
+  <div class="ticket__methods"><span>{{ t.methods }}</span><span class="ticket__logos"><img src="/payments/cib.svg" alt="CIB" width="40" height="24"><img src="/payments/baridimob.png" alt="Edahabia" width="40" height="24"></span></div>
+  <div class="ticket__delivery">
+    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h11v10H3z"/><path d="M14 9h4l3 3v4h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>
+    <span>{{ t.delivery }}</span><span class="ticket__dots"><i></i><i></i><i></i></span>
+  </div>
+</div>

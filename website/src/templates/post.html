@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% import "partials/macros.html" as ui %}
+{% block main %}
+<article{% if post.lang != lang %} lang="{{ post.lang }}" dir="{{ 'rtl' if post.lang == 'ar' else 'ltr' }}"{% endif %}>
+  <header class="page-hero">
+    <div class="glow-bg" aria-hidden="true"></div>
+    <div class="grid-bg" aria-hidden="true"></div>
+    <div class="wrap">
+      <a class="back-link" href="{{ href(lang, 'blog') }}">{{ ui.arrow_icon() }} {{ m.blog.backToBlog }}</a>
+      <h1 class="article-title mt-8">{{ post.title }}</h1>
+      <div class="article-meta">
+        {%- if post.author_pic %}<img src="{{ post.author_pic }}" alt="" width="40" height="40">{% endif %}
+        <span>{{ m.blog.by }} {{ post.author }}</span>
+        <span aria-hidden="true">·</span>
+        <time datetime="{{ post.iso }}">{{ post.date }}</time>
+      </div>
+      <img class="article-cover" src="{{ post.cover }}" alt="" width="1600" height="900">
+    </div>
+  </header>
+  <div class="sec-light">
+    <div class="wrap">
+      <div class="prose-a mx-auto">{{ post.html }}</div>
+    </div>
+  </div>
+</article>
+
+{%- if more %}
+<section class="sec-light pt-0" aria-labelledby="more-title">
+  <div class="wrap">
+    <h2 id="more-title" class="display d-lg mb-10">{{ m.blog.moreArticles }}</h2>
+    <ul class="posts">
+      {%- for p in more %}
+      <li class="post-card">
+        <a href="{{ p.href }}">
+          <img src="{{ p.cover }}" alt="" width="1200" height="750" loading="lazy" decoding="async">
+          <time class="post-card__date label" datetime="{{ p.iso }}">{{ p.date }}</time>
+          <h3 class="post-card__title"{% if p.lang != lang %} lang="{{ p.lang }}" dir="{{ 'rtl' if p.lang == 'ar' else 'ltr' }}"{% endif %}>{{ p.title }}</h3>
+        </a>
+      </li>
+      {%- endfor %}
+    </ul>
+  </div>
+</section>
+{%- endif %}
+{{ ui.cta_band(c, contact_href) }}
+{% endblock %}

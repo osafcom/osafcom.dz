@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% import "partials/macros.html" as ui %}
+{% set b = m.boutech %}
+{% block main %}
+<section class="page-hero">
+  <div class="glow-bg" aria-hidden="true"></div>
+  <div class="grid-bg" aria-hidden="true"></div>
+  <div class="wrap bt-hero">
+    <div>
+      <p class="label" data-fade>{{ c.pages.boutech.label }}</p>
+      {{ ui.big(c.pages.boutech.lines, 'h1', 'd-page mt-6') }}
+      <p class="page-hero__lead" data-fade style="--d:300ms">{{ b.lead }}</p>
+      <div class="page-hero__actions" data-fade style="--d:420ms"><a class="btn btn-accent" href="{{ contact_href }}">{{ b.cta }} {{ ui.arrow_icon() }}</a></div>
+    </div>
+    <div data-fade style="--d:500ms">{% include "partials/ticket.html" %}</div>
+  </div>
+</section>
+
+<section class="sec-light on-light" aria-labelledby="steps-title">
+  <div class="wrap">
+    {{ ui.big([b.steps.title], 'h2', 'd-lg max-w-[20ch]', 'steps-title') }}
+    <ol class="steps steps--3">
+      {%- for st in b.steps['items'] %}
+      <li class="step"><span class="step__num" dir="ltr">{{ '%02d'|format(loop.index) }}</span><h3 class="step__title">{{ st.title }}</h3><p class="step__text">{{ st.text }}</p></li>
+      {%- endfor %}
+    </ol>
+  </div>
+</section>
+
+<section class="sec-dark" aria-labelledby="feats-title">
+  <div class="wrap">
+    {{ ui.big([b.features.title], 'h2', 'd-lg max-w-[20ch]', 'feats-title') }}
+    <div class="feats">
+      {%- for ft in b.features['items'] %}
+      <article class="feat-card">
+        {%- if loop.index == 1 %}<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M3 9h18"/><path d="M9 20v-6h6v6"/></svg>
+        {%- elif loop.index == 2 %}<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 10h19"/><path d="M6 15h4"/></svg>
+        {%- elif loop.index == 3 %}<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h11v10H3z"/><path d="M14 9h4l3 3v4h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>
+        {%- else %}<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 3 7.5l9 4.5 9-4.5z"/><path d="M3 12l9 4.5 9-4.5"/><path d="M3 16.5 12 21l9-4.5"/></svg>{% endif %}
+        <h3>{{ ft.title }}</h3>
+        <p>{{ ft.text }}</p>
+      </article>
+      {%- endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="cta-band" aria-labelledby="band-title">
+  <div class="wrap cta-band__inner">
+    {{ ui.big([b.band.title], 'h2', 'd-xl', 'band-title') }}
+    <div class="cta-band__side">
+      <p>{{ b.band.text }}</p>
+      <div class="cta-band__actions"><a class="btn btn-night" href="{{ contact_href }}">{{ b.cta }} {{ ui.arrow_icon() }}</a></div>
+    </div>
+  </div>
+</section>
+{% endblock %}

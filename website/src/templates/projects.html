@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% import "partials/macros.html" as ui %}
+{% block main %}
+<section class="page-hero">
+  <div class="glow-bg" aria-hidden="true"></div>
+  <div class="grid-bg" aria-hidden="true"></div>
+  <div class="wrap">
+    <p class="label" data-fade>{{ c.pages.projects.label }}</p>
+    {{ ui.big(c.pages.projects.lines, 'h1', 'd-page mt-6') }}
+    <p class="page-hero__lead" data-fade style="--d:300ms">{{ m.projects.lead }}</p>
+  </div>
+</section>
+
+<section class="sec-light" data-projects aria-label="{{ m.projects.title }}">
+  <div class="wrap">
+    <div class="filters-bar">
+      <div class="filters" role="group" aria-label="{{ m.projects.filterAria }}">
+        <button class="fchip" type="button" data-filter="all" aria-pressed="true">{{ m.projects.all }} <span class="n">{{ projects|length }}</span></button>
+        {%- for s in sectors %}
+        <button class="fchip" type="button" data-filter="{{ s.key }}" aria-pressed="false">{{ s.label }} <span class="n">{{ s.count }}</span></button>
+        {%- endfor %}
+      </div>
+      <p class="label muted-l" data-count aria-live="polite">{{ projects|length }} {{ m.projects.countMany }}</p>
+    </div>
+    <ul class="pgrid">
+      {%- for p in projects %}
+      <li class="pcard" data-slug="{{ p.slug }}" data-sector="{{ p.sector }}">
+        <button type="button" class="pcard__btn" data-open="{{ p.slug }}" aria-haspopup="dialog">
+          {{ ui.cover(p, loop.index <= 6, 'span') }}
+          <span class="pcard__meta"><span class="pcard__name">{{ p.name }}</span>{{ ui.platform_icons(p) }}</span>
+          <span class="pcard__sector">{{ p.sectorLabel }}</span>
+        </button>
+      </li>
+      {%- endfor %}
+    </ul>
+  </div>
+</section>
+
+{{ ui.cta_band(c, contact_href) }}
+
+<div class="drawer" data-drawer hidden>
+  <div class="drawer__backdrop" data-close></div>
+  <section class="drawer__panel" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+    <div class="drawer__top">
+      <span class="label" data-pos dir="ltr"></span>
+      <button type="button" class="icon-btn" data-close aria-label="{{ m.projects.drawer.close }}"></button>
+    </div>
+    <div class="drawer__scroll" data-lenis-prevent><div data-body></div></div>
+    <div class="drawer__nav">
+      <button type="button" data-prev></button>
+      <button type="button" data-next></button>
+    </div>
+  </section>
+</div>
+<script type="application/json" id="projects-data">{{ projects_json }}</script>
+{% endblock %}

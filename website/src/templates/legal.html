@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% import "partials/macros.html" as ui %}
+{% block main %}
+<section class="page-hero">
+  <div class="glow-bg" aria-hidden="true"></div>
+  <div class="grid-bg" aria-hidden="true"></div>
+  <div class="wrap">
+    <p class="label" data-fade>{{ doc.header.badge }}</p>
+    {{ ui.big([doc.header.title], 'h1', 'd-lg mt-6 max-w-[18ch]') }}
+    <p class="label muted-d mt-6" data-fade style="--d:250ms">{{ doc.header.effective }}</p>
+  </div>
+</section>
+
+<section class="sec-light">
+  <div class="wrap">
+    {%- if doc.summary %}
+    <h2 class="label muted-l mb-5">{{ doc.summaryLabel }}</h2>
+    <ul class="summary-grid">
+      {%- for it in doc.summary %}
+      <li><h3>{{ it.title }}</h3><p>{{ it.body }}</p></li>
+      {%- endfor %}
+    </ul>
+    {%- endif %}
+    {%- if doc.fullTextNote %}<p class="legal__note">{{ doc.fullTextNote }}</p>{% endif %}
+    {# The legal text keeps the language it was written in, so it is laid out left to right. #}
+    <div class="legal" dir="ltr">
+      <nav class="legal__toc" aria-label="{{ doc.tocLabel }}">
+        <p class="label muted-l">{{ doc.tocLabel }}</p>
+        <ol>{% for s in doc.sections %}<li><a href="#s-{{ loop.index }}"><span>{{ '%02d'|format(loop.index) }}</span>{{ s.title }}</a></li>{% endfor %}</ol>
+      </nav>
+      <div class="legal__body">
+        {%- if doc.intro %}<p class="legal__intro">{{ doc.intro }}</p>{% endif %}
+        {%- for s in doc.sections %}
+        <section class="legal__sec" id="s-{{ loop.index }}">
+          <h2><span>{{ '%02d'|format(loop.index) }}</span>{{ s.title }}</h2>
+          {%- for p in s.paragraphs %}<p>{{ p }}</p>{% endfor %}
+        </section>
+        {%- endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

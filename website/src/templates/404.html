@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block main %}
+<section class="nf">
+  <div class="glow-bg" aria-hidden="true" style="--gx:50%;--gy:42%"></div>
+  <div class="grid-bg" aria-hidden="true" style="--gx:50%;--gy:42%"></div>
+  <div>
+    <p class="nf__code" dir="ltr" aria-hidden="true">4<img src="/logo/osafcom-mark.png" alt="" width="300" height="300">4</p>
+    <h1 class="display d-lg mt-8">{{ m.notFound.title }}</h1>
+    <p class="muted-d mt-5 text-lg">{{ m.notFound.subtitle }}</p>
+    <a class="btn btn-accent mt-9" href="{{ home_href }}">{{ m.notFound.cta }}</a>
+  </div>
+</section>
+{% endblock %}

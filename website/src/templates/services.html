@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% import "partials/macros.html" as ui %}
+{% set s = m.services %}
+{% block main %}
+<section class="page-hero">
+  <div class="glow-bg" aria-hidden="true"></div>
+  <div class="grid-bg" aria-hidden="true"></div>
+  <div class="wrap">
+    <p class="label" data-fade>{{ c.pages.services.label }}</p>
+    {{ ui.big(c.pages.services.lines, 'h1', 'd-page mt-6') }}
+    <p class="page-hero__lead" data-fade style="--d:300ms">{{ s.title }} {{ s.lead }}</p>
+    <div class="page-hero__actions" data-fade style="--d:420ms"><a class="btn btn-accent" href="{{ contact_href }}">{{ s.cta }} {{ ui.arrow_icon() }}</a></div>
+  </div>
+</section>
+
+<section class="sec-light" aria-label="{{ c.pages.services.label }}">
+  <div class="wrap">
+    {%- for o in s.offerings %}
+    <article class="offer">
+      <span class="offer__num" dir="ltr">{{ '%02d'|format(loop.index) }}</span>
+      <h2 class="offer__title">{{ o.title }}</h2>
+      <div>
+        <p class="offer__text">{{ o.text }}</p>
+        {%- if o.examples %}<p class="offer__ex">{{ o.examples }}</p>{% endif %}
+      </div>
+    </article>
+    {%- endfor %}
+  </div>
+</section>
+
+<section class="sec-dark" aria-labelledby="model-title">
+  <div class="wrap">
+    {{ ui.big([s.model.title], 'h2', 'd-lg max-w-[22ch]', 'model-title') }}
+    <p class="muted-d mt-6 max-w-[56ch] leading-relaxed">{{ s.model.lead }}</p>
+    <div class="compare">
+      <div class="compare__card compare__card--muted">
+        <h3>{{ s.model.inHouse.title }}</h3>
+        <ul>{% for r in s.model.inHouse.rows %}<li>{{ ui.dash_icon() }}<span>{{ r }}</span></li>{% endfor %}</ul>
+      </div>
+      <div class="compare__card compare__card--hi">
+        <h3>{{ s.model.daas.title }}</h3>
+        <ul>{% for r in s.model.daas.rows %}<li>{{ ui.check_icon() }}<span>{{ r }}</span></li>{% endfor %}</ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="process" aria-labelledby="process-title">
+  <div class="wrap">
+    <p class="label muted-d">{{ c.process.label }}</p>
+    {{ ui.big(c.process.lines, 'h2', 'd-xl mt-5', 'process-title') }}
+    <ol class="steps">
+      {%- for st in steps %}
+      <li class="step"><span class="step__num" dir="ltr">{{ '%02d'|format(loop.index) }}</span><h3 class="step__title">{{ st.title }}</h3><p class="step__text">{{ st.text }}</p></li>
+      {%- endfor %}
+    </ol>
+  </div>
+</section>
+
+{{ ui.cta_band(c, contact_href) }}
+{% endblock %}

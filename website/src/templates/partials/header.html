@@ -1,0 +1,39 @@
+{% import "partials/macros.html" as ui %}
+<header class="site-header">
+  <div class="site-header__bar">
+    <div class="wrap site-header__inner">
+      <a href="{{ home_href }}" class="site-logo" aria-label="OSAFCOM">
+        <img src="/logo/osafcom-wordmark-dark.png" alt="OSAFCOM" width="485" height="76">
+      </a>
+      <nav class="site-nav" aria-label="{{ c.ui.navLabel }}">
+        {%- for item in nav %}
+        <a href="{{ item.href }}"{% if item.ext %} target="_blank" rel="noopener"{% endif %}{% if item.current %} aria-current="page"{% endif %}>{{ item.label }}{% if item.ext %}{{ ui.ext_icon() }}<span class="sr-only"> ({{ c.misc.external }})</span>{% endif %}</a>
+        {%- endfor %}
+      </nav>
+      <div class="site-header__end">
+        <div class="lang-switch" role="group" aria-label="{{ c.ui.langLabel }}">
+          {%- for l in langs %}
+          <a href="{{ l.href }}" hreflang="{{ l.code }}" lang="{{ l.code }}"{% if l.current %} aria-current="true"{% endif %}>{{ l.short }}</a>
+          {%- endfor %}
+        </div>
+        <a href="{{ contact_href }}" class="btn btn-accent btn-sm site-header__cta">{{ c.ui.cta }}</a>
+        <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="{{ c.ui.menu }}" data-open="{{ c.ui.menu }}" data-close="{{ c.ui.close }}"><span></span><span></span></button>
+      </div>
+    </div>
+  </div>
+</header>
+<div id="mobile-menu" class="mobile-menu" hidden>
+  <div class="wrap pb-12">
+    <nav aria-label="{{ c.ui.navLabel }}">
+      {%- for item in nav %}
+      <a href="{{ item.href }}"{% if item.ext %} target="_blank" rel="noopener"{% endif %}{% if item.current %} aria-current="page"{% endif %}>{{ item.label }}{% if item.ext %}{{ ui.ext_icon() }}{% endif %}</a>
+      {%- endfor %}
+    </nav>
+    <a href="{{ contact_href }}" class="btn btn-accent mt-8 w-full">{{ c.ui.cta }}</a>
+    <div class="lang-full" role="group" aria-label="{{ c.ui.langLabel }}">
+      {%- for l in langs %}
+      <a href="{{ l.href }}" hreflang="{{ l.code }}" lang="{{ l.code }}"{% if l.current %} aria-current="true"{% endif %}>{{ l.name }}</a>
+      {%- endfor %}
+    </div>
+  </div>
+</div>

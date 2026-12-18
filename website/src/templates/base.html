@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="{{ lang }}" dir="{{ dir }}" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{ title }}</title>
+<meta name="description" content="{{ description }}">
+<link rel="canonical" href="{{ site }}{{ path }}">
+{%- for a in alternates %}
+<link rel="alternate" hreflang="{{ a.hreflang }}" href="{{ site }}{{ a.href }}">
+{%- endfor %}
+<meta property="og:type" content="{{ og_type or 'website' }}">
+<meta property="og:site_name" content="OSAFCOM">
+<meta property="og:title" content="{{ title }}">
+<meta property="og:description" content="{{ description }}">
+<meta property="og:url" content="{{ site }}{{ path }}">
+<meta property="og:image" content="{{ site }}{{ og_image or '/og.png' }}">
+<meta property="og:locale" content="{{ og_locale }}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b0b0e">
+{%- if noindex %}
+<meta name="robots" content="noindex">
+{%- endif %}
+<link rel="icon" href="/icon.png" type="image/png">
+<link rel="apple-touch-icon" href="/apple-icon.png">
+<link rel="preload" href="/assets/fonts/anybody-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
+{%- if lang == 'ar' %}
+<link rel="preload" href="/assets/fonts/alexandria-arabic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+{%- endif %}
+<link rel="stylesheet" href="/assets/css/site.css?v={{ v }}">
+<script>document.documentElement.className=document.documentElement.className.replace("no-js","js")</script>
+{%- block head %}{% endblock %}
+</head>
+<body class="font-sans antialiased page-{{ page }}">
+<a class="skip-link" href="#main">{{ c.ui.skip }}</a>
+<div class="progress" aria-hidden="true"></div>
+{% include "partials/header.html" %}
+<main id="main" tabindex="-1">
+{% block main %}{% endblock %}
+</main>
+{{ footer }}
+<div class="cursor" aria-hidden="true"></div>
+<script src="/assets/js/site.js?v={{ v }}" defer></script>
+{%- if with_3d %}
+<script src="/assets/js/home3d.js?v={{ v }}" defer></script>
+{%- endif %}
+{%- block scripts %}{% endblock %}
+</body>
+</html>

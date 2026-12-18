@@ -1,0 +1,61 @@
+{% macro big(lines, tag='h2', cls='', id='', d=0, fit=false) -%}
+<{{ tag }}{% if id %} id="{{ id }}"{% endif %} class="display {{ cls }}" data-reveal{% if fit %} data-fit{% endif %}{% if d %} style="--d:{{ d }}ms"{% endif %}>
+{%- for l in lines -%}{% if not loop.first %} {% endif %}<span class="ln"><span style="--i:{{ loop.index0 }}">{{ l }}</span></span>{%- endfor -%}
+</{{ tag }}>
+{%- endmacro %}
+
+{% macro ext_icon(cls='ico') -%}
+<svg class="{{ cls }} ico-flip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>
+{%- endmacro %}
+
+{% macro arrow_icon(cls='ico') -%}
+<svg class="{{ cls }} ico-flip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+{%- endmacro %}
+
+{% macro check_icon(cls='ico') -%}
+<svg class="{{ cls }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+{%- endmacro %}
+
+{% macro dash_icon(cls='ico') -%}
+<svg class="{{ cls }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12"/></svg>
+{%- endmacro %}
+
+{% macro plat_svg(k) -%}
+{%- if k == 'web' -%}
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18z"/></svg>
+{%- elif k == 'mobile' -%}
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M11 18h2"/></svg>
+{%- else -%}
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+{%- endif -%}
+{%- endmacro %}
+
+{% macro platform_icons(p) -%}
+<span class="plat">{% for pl in p.platforms %}<span title="{{ pl.label }}">{{ plat_svg(pl.key) }}<span class="sr-only">{{ pl.label }}</span></span>{% endfor %}</span>
+{%- endmacro %}
+
+{# A project screen on a dark stage. tag='span' when used inside a <button>. #}
+{% macro cover(p, eager=false, tag='div') -%}
+<{{ tag }} class="cover{% if p.coverKind == 'phones' %} cover--phones{% endif %}">
+{%- if p.coverKind == 'phones' -%}
+<{{ tag }} class="cover__phones">{% for im in p.phones[:3] %}<img src="{{ im.src }}" alt="" width="{{ im.w }}" height="{{ im.h }}" loading="{{ 'eager' if eager else 'lazy' }}" decoding="async">{% endfor %}</{{ tag }}>
+{%- else -%}
+<img class="cover__shot" src="{{ p.cover.src }}" alt="" width="{{ p.cover.w }}" height="{{ p.cover.h }}" loading="{{ 'eager' if eager else 'lazy' }}" decoding="async">
+{%- endif -%}
+</{{ tag }}>
+{%- endmacro %}
+
+{% macro cta_band(c, contact_href) -%}
+<section class="cta-band" aria-label="{{ c.cta.title|join(' ') }}">
+  <div class="wrap cta-band__inner">
+    {{ big(c.cta.title, 'h2', 'd-xl') }}
+    <div class="cta-band__side">
+      <p>{{ c.cta.text }}</p>
+      <div class="cta-band__actions">
+        <a class="btn btn-night" href="{{ contact_href }}">{{ c.cta.primary }} {{ arrow_icon() }}</a>
+        <a class="btn btn-line-dark" href="mailto:contact@osafcom.dz" dir="ltr">contact@osafcom.dz</a>
+      </div>
+    </div>
+  </div>
+</section>
+{%- endmacro %}

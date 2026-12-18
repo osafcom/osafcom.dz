@@ -1,0 +1,638 @@
+{
+ "meta": {
+  "title": "أوصافكوم — برمجيات ومنصات صُمّمت في المدية",
+  "description": "تنشر أوصافكوم منتجي Capital (تخطيط موارد، علاقات زبائن، موارد بشرية، نقاط بيع) و BouTech، وتصمم منصات ويب وتطبيقات هاتف حسب الطلب. محفظة من 35 مشروعاً، تأسست عام 2021 بالمدية.",
+  "ogTitle": "أوصافكوم — برمجيات جزائرية صُمّمت في المدية",
+  "ogDescription": "Capital و BouTech وتطوير حسب الطلب: 35 منصة ويب وتطبيق هاتف من تصميم أوصافكوم."
+ },
+ "nav": {
+  "projects": "المشاريع",
+  "services": "الخدمات",
+  "boutech": "BouTech",
+  "capital": "Capital",
+  "about": "من نحن",
+  "blog": "المدونة",
+  "contact": "تواصل معنا",
+  "cta": "لنتحدث",
+  "label": "التنقل الرئيسي",
+  "menuAriaLabel": "القائمة",
+  "languageAriaLabel": "تغيير اللغة",
+  "close": "إغلاق",
+  "skip": "انتقل إلى المحتوى"
+ },
+ "home": {
+  "hero": {
+   "title": "برمجيات جزائرية، صُمّمت في المدية.",
+   "lead": "تنشر أوصافكوم منتجي Capital و BouTech، وتبني منصات ويب وتطبيقات هاتف حسب الطلب. تضم المحفظة 35 مشروعاً في التعليم والصحة والمالية والتجارة والفلاحة.",
+   "ctaPrimary": "شاهد المشاريع",
+   "ctaSecondary": "تحدث إلى الفريق",
+   "facts": [
+    "تأسست في مارس 2021 بالمدية",
+    "علامة مؤسسة ناشئة رقم 1512221483",
+    "فريق جزائري 100%"
+   ],
+   "lensOpen": "افتح المشروع",
+   "lensAria": "معاينة متحركة للمشاريع المنجزة",
+   "lensPause": "إيقاف العرض مؤقتاً",
+   "lensPlay": "استئناف العرض"
+  },
+  "ventures": {
+   "title": "ثلاث طرق للعمل معنا",
+   "items": [
+    {
+     "name": "Capital",
+     "line": "تخطيط موارد، علاقات زبائن، موارد بشرية ونقاط بيع.",
+     "text": "منظومة التسيير من أوصافكوم: فوترة مطابقة، مخزون، موارد بشرية وأجور، وصندوق متعدد المواقع. تستعملها ثلاث شركات في الإنتاج.",
+     "cta": "اكتشف Capital"
+    },
+    {
+     "name": "BouTech",
+     "line": "متجر إلكتروني بلا عمولة.",
+     "text": "كتالوج، دفع محلي عبر CIB و Edahabia، توصيل مُتتبَّع ومخزون متزامن، للتجار والحرفيين الجزائريين.",
+     "cta": "اكتشف BouTech"
+    },
+    {
+     "name": "الخدمات",
+     "line": "ويب وهاتف وسحابة واستشارة حسب الطلب.",
+     "text": "عندما لا تكفي منتجاتنا، يصمم الفريق حلّك ويطوره، من الطلب الأول إلى الإطلاق.",
+     "cta": "عرض الخدمات"
+    }
+   ]
+  },
+  "work": {
+   "title": "أعمال مختارة",
+   "lead": "يُفتح كل مشروع بوصفه وتقنياته ورابط الدخول إليه.",
+   "all": "المشاريع الـ 35"
+  },
+  "method": {
+   "title": "من الطلب الأول إلى الإطلاق",
+   "steps": [
+    {
+     "title": "الطلب",
+     "text": "تشرح لنا حاجتك وقيودك وأهدافك، دون مصطلحات تقنية."
+    },
+    {
+     "title": "التحديد",
+     "text": "نحدد معاً النطاق والمواصفات وعرض سعر واضحاً."
+    },
+    {
+     "title": "التطوير",
+     "text": "يبني الفريق الحل ويعرض عليك التقدم في محطات منتظمة."
+    },
+    {
+     "title": "التسليم",
+     "text": "الإطلاق، وتكوين فرقك، ومرافقة مستمرة."
+    }
+   ]
+  },
+  "stack": {
+   "title": "التقنيات الأكثر استعمالاً عندنا",
+   "lead": "محسوبة على مشاريع المحفظة الـ 35.",
+   "unit": "مشروعاً"
+  },
+  "cta": {
+   "title": "هل لديك مشروع في بالك؟",
+   "lead": "راسلنا. يرد الفريق بسرعة ويوجهك إلى Capital أو BouTech أو تطوير حسب الطلب.",
+   "mail": "راسل الفريق",
+   "form": "استعمل نموذج التواصل"
+  }
+ },
+ "projects": {
+  "meta": {
+   "title": "المشاريع — أوصافكوم",
+   "description": "35 منصة ويب وتطبيق هاتف وبرنامج تسيير من تصميم أوصافكوم: التعليم والصحة والمالية والتجارة والفلاحة."
+  },
+  "title": "المشاريع",
+  "lead": "35 منصة ويب وتطبيق هاتف وبرنامج تسيير، صمّمها وطوّرها فريق أوصافكوم.",
+  "all": "الكل",
+  "countOne": "مشروع",
+  "countMany": "مشاريع",
+  "filterAria": "تصفية حسب القطاع",
+  "open": "افتح المشروع",
+  "sectors": {
+   "education": "التعليم والتكوين",
+   "health": "الصحة والأسرة",
+   "finance": "المالية والدفع",
+   "commerce": "التجارة والأسواق الرقمية",
+   "software": "برمجيات التسيير",
+   "agri": "الفلاحة",
+   "society": "المجتمع والحياة اليومية"
+  },
+  "platforms": {
+   "web": "ويب",
+   "mobile": "هاتف",
+   "desktop": "سطح المكتب"
+  },
+  "drawer": {
+   "visit": "زيارة الموقع",
+   "apk": "تحميل تطبيق أندرويد",
+   "soon": "قريباً على الإنترنت",
+   "soonNote": "الاستضافة مقررة على هذا العنوان:",
+   "features": "الميزات",
+   "stack": "التقنيات",
+   "qr": "امسح للفتح",
+   "close": "إغلاق",
+   "prev": "المشروع السابق",
+   "next": "المشروع التالي",
+   "screens": "لقطات الشاشة",
+   "platform": "المنصات",
+   "sector": "القطاع"
+  }
+ },
+ "services": {
+  "meta": {
+   "title": "الخدمات — أوصافكوم",
+   "description": "تطوير ويب وهاتف وسحابة وربط وأنظمة واستشارة حسب الطلب: فريق تقني في خدمتك دون توظيف داخلي."
+  },
+  "title": "تطوير حسب الطلب، عندما لا تكفي منتجاتنا.",
+  "lead": "فريق تقني في خدمتك، دون تكاليف توظيف داخلي.",
+  "cta": "ناقش مشروعاً",
+  "offerings": [
+   {
+    "title": "تطوير الويب",
+    "text": "مواقع تعريفية وتطبيقات ويب ومنصات مخصصة، مبنية لتدوم وتنمو مع نشاطك.",
+    "examples": "أمثلة: Didas Parfum و Antik و Capital Menu"
+   },
+   {
+    "title": "تطوير تطبيقات الهاتف",
+    "text": "تطبيقات iOS وأندرويد مصممة لتجربة سلسة في الميدان وفي المكتب.",
+    "examples": "أمثلة: MediConnect و Intellicura و MathUP و Mihfada"
+   },
+   {
+    "title": "السحابة والربط",
+    "text": "بنية سحابية آمنة وربط مع واجهات برمجية خارجية: الدفع واللوجستيك والأدوات القائمة.",
+    "examples": "أمثلة: SATIM Payment Gateway و Qaizer"
+   },
+   {
+    "title": "الاستشارة والتكوين",
+    "text": "تدقيق تقني ومرافقة استراتيجية وتكوين فرقك على الأدوات المنشورة.",
+    "examples": ""
+   }
+  ],
+  "model": {
+   "title": "فريق تقني دون توظيف",
+   "lead": "تعمل منتجاتنا بنموذج SaaS. أما الباقي فتعمل خدماتنا كقسم معلوماتية عند الطلب (DaaS).",
+   "inHouse": {
+    "title": "التوظيف الداخلي",
+    "rows": [
+     "أشهر من التوظيف قبل الانطلاق",
+     "ملف واحد ومهارة واحدة في كل مرة",
+     "التزام طويل الأمد وتكاليف ثابتة",
+     "تكوين مستمر على حسابك"
+    ]
+   },
+   "daas": {
+    "title": "أوصافكوم بنموذج DaaS",
+    "rows": [
+     "فريق جاهز للعمل في أيام",
+     "التطوير والتصميم والتشغيل في التزام واحد",
+     "نطاق مضبوط على مشروعك",
+     "رفع المهارات على حسابنا"
+    ]
+   }
+  },
+  "method": {
+   "title": "من الطلب إلى التسليم"
+  }
+ },
+ "boutech": {
+  "meta": {
+   "title": "BouTech — أوصافكوم",
+   "description": "BouTech: منصة التجارة الإلكترونية للتجار والحرفيين الجزائريين. متجر، دفع محلي عبر CIB و Edahabia، توصيل مُتتبَّع، بلا عمولة."
+  },
+  "title": "بع عبر الإنترنت، دون تعقيد.",
+  "lead": "منصة تجارة إلكترونية مصممة للتجار والحرفيين الجزائريين: متجر ودفع محلي وتوصيل، دون عمولة خفية.",
+  "cta": "تحدث إلى الفريق",
+  "ticket": {
+   "shop": "متجرك",
+   "items": [
+    [
+     "صابون حلب",
+     "1 200 دج"
+    ],
+    [
+     "زيت زيتون 1 لتر",
+     "1 600 دج"
+    ],
+    [
+     "عسل جبلي",
+     "2 400 دج"
+    ]
+   ],
+   "total": "المجموع",
+   "totalValue": "5 200 دج",
+   "pay": "ادفع",
+   "stock": "المخزون محدّث",
+   "delivery": "توصيل مُتتبَّع",
+   "methods": "الدفع عبر"
+  },
+  "steps": {
+   "title": "من المتجر إلى باب الزبون",
+   "items": [
+    {
+     "title": "أنشئ متجرك",
+     "text": "كتالوج وصور وأسعار: تتشكل واجهتك دون سطر برمجي واحد."
+    },
+    {
+     "title": "بع واقبض",
+     "text": "يدفع زبائنك بالدينار عبر CIB أو Edahabia مباشرة في متجرك."
+    },
+    {
+     "title": "وصّل إلى أي مكان",
+     "text": "يُتتبَّع كل طلب من التأكيد حتى التسليم باليد."
+    }
+   ]
+  },
+  "features": {
+   "title": "كل ما تحتاجه للبيع عبر الإنترنت",
+   "items": [
+    {
+     "title": "متجر احترافي",
+     "text": "أنشئ كتالوجك وخصّص متجرك. بع على مدار الساعة دون معرفة تقنية."
+    },
+    {
+     "title": "دفع محلي",
+     "text": "اقبض بالدينار الجزائري عبر CIB و Edahabia، وسيلتا الدفع اللتان يستعملهما زبائنك أصلاً."
+    },
+    {
+     "title": "توصيل مدمج",
+     "text": "تتبّع كل طلب من الدفع حتى الباب بربط مزودي التوصيل المفضلين لديك."
+    },
+    {
+     "title": "تسيير المخزون",
+     "text": "مخزون متزامن في الوقت الحقيقي وتنبيهات تلقائية: لا تبع أبداً منتجاً لا تملكه."
+    }
+   ]
+  },
+  "band": {
+   "title": "مبيعاتك تبقى مبيعاتك.",
+   "text": "على عكس الأسواق الرقمية، لا تقتطع BouTech أي عمولة مما تبيعه."
+  }
+ },
+ "about": {
+  "meta": {
+   "title": "من نحن — أوصافكوم",
+   "description": "وُلدت أوصافكوم في مارس 2021 بالمدية: فريق جزائري يصمم أدوات رقمية مناسبة للمؤسسات الجزائرية."
+  },
+  "title": "وُلدت في المدية، في مارس 2021.",
+  "lead": "قناعة بسيطة: المؤسسات الجزائرية تستحق أدوات رقمية مصممة لها.",
+  "story": [
+   "تأسست شركة SPAS أوصافكوم في مارس 2021 بالمدية، بطموح المساهمة في منظومة الاستثمار الجزائرية عبر حلول تكنولوجية مبتكرة.",
+   "بدأت كاستوديو للتطوير حسب الطلب، ثم تنظمت حول ثلاثة أنشطة: Capital منظومة تسيير المؤسسة، و BouTech منصة التجارة الإلكترونية، وخدماتنا للاحتياجات الخارجة عن المألوف.",
+   "واليوم، وهي حاملة لعلامة مؤسسة ناشئة، تبقى أوصافكوم وفية لنقطة انطلاقها: فريق جزائري 100% يصمم ويطور كل سطر برمجي من المدية."
+  ],
+  "timeline": {
+   "title": "المحطات التي تهم",
+   "items": [
+    {
+     "when": "مارس 2021",
+     "title": "التأسيس بالمدية",
+     "text": "تأسست SPAS أوصافكوم للمساهمة في منظومة الاستثمار الجزائرية عبر حلول تكنولوجية مبتكرة."
+    },
+    {
+     "when": "",
+     "title": "Capital يدخل مرحلة الإنتاج",
+     "text": "أول الزبائن، SARL KORTOBIA ARDECO و SARL TRIOMPHAL و TWIST MUNCH FAST FOOD، يسيّرون نشاطهم اليومي بواسطة Capital."
+    },
+    {
+     "when": "",
+     "title": "إطلاق BouTech",
+     "text": "تنضم منصة التجارة الإلكترونية للتجار والحرفيين الجزائريين إلى العائلة."
+    },
+    {
+     "when": "",
+     "title": "علامة مؤسسة ناشئة",
+     "text": "تحصل أوصافكوم على علامة مؤسسة ناشئة رقم 1512221483، الممنوحة للمؤسسات الجزائرية الشابة المبتكرة."
+    },
+    {
+     "when": "",
+     "title": "Capital يصبح منتجاً مستقلاً",
+     "text": "أصبح لمنظومة التسيير فريقها وموقعها الخاص sys.capital."
+    }
+   ]
+  },
+  "pillars": {
+   "title": "ما يوجّهنا",
+   "items": [
+    {
+     "title": "الرسالة",
+     "text": "تقديم مرافقة تكنولوجية تلبي كل احتياجات الابتكار لدى المؤسسات الجزائرية."
+    },
+    {
+     "title": "الرؤية",
+     "text": "أن نصبح الشريك المفضل للمؤسسات بتقديم حلول مبتكرة حسب الطلب."
+    },
+    {
+     "title": "القيم",
+     "text": "التميز التكنولوجي والابتكار المستمر والالتزام الصادق بنجاح زبائننا."
+    }
+   ]
+  },
+  "trust": {
+   "title": "يثقون بنا",
+   "capitalClients": "زبائن Capital في الإنتاج",
+   "alsoTrusted": "وثقوا بنا أيضاً",
+   "clients": [
+    [
+     "SARL KORTOBIA ARDECO",
+     "Capital · ERP",
+     "تسيير تجاري ومحاسبة مدمجان"
+    ],
+    [
+     "SARL TRIOMPHAL",
+     "Capital · ERP",
+     "متابعة المخزون وفوترة آلية"
+    ],
+    [
+     "TWIST MUNCH FAST FOOD",
+     "Capital · POS",
+     "نقطة بيع وتسيير الطلبات"
+    ]
+   ]
+  },
+  "cta": {
+   "title": "لنعمل معاً.",
+   "button": "اتصل بنا"
+  }
+ },
+ "contactPage": {
+  "meta": {
+   "title": "تواصل معنا — أوصافكوم",
+   "description": "راسل فريق أوصافكوم: Capital أو BouTech أو مشروع حسب الطلب. نرد خلال 24 إلى 48 ساعة."
+  },
+  "title": "لنتحدث عن مشروعك.",
+  "lead": "صف لنا حاجتك، Capital أو BouTech أو مشروعاً حسب الطلب، وسيرد عليك الفريق بسرعة.",
+  "direct": "أو راسلنا مباشرة",
+  "addressLabel": "العنوان",
+  "emailLabel": "البريد الإلكتروني",
+  "phoneLabel": "الهاتف"
+ },
+ "blogPage": {
+  "meta": {
+   "title": "المدونة — أوصافكوم",
+   "description": "مقالات حول التسيير والتكنولوجيا وريادة الأعمال في الجزائر."
+  },
+  "empty": "لا توجد مقالات بعد."
+ },
+ "footer": {
+  "tagline": "مؤسسة للبحث والابتكار وتحسين الأداء.",
+  "sitemapHeading": "خريطة الموقع",
+  "sitemap": {
+   "home": "الرئيسية",
+   "about": "من نحن",
+   "boutech": "BouTech",
+   "services": "الخدمات",
+   "blog": "المدونة",
+   "contact": "تواصل معنا",
+   "privacy": "سياسة الخصوصية",
+   "terms": "الشروط والأحكام",
+   "capital": "Capital"
+  },
+  "legalHeading": "معلومات قانونية",
+  "legalCompany": "أوصافكوم، شركة المساهمة البسيطة برأس مال اجتماعي قدره 100,000.00 دج.",
+  "address": "حي تلاعيش GP 77 LOT 03 قسم 155 طابق سفلي، المدية 26000",
+  "registryHeading": "المعرّفات",
+  "registry": [
+   {
+    "label": "السجل التجاري (RC)",
+    "value": "21B 0343899 00/26"
+   },
+   {
+    "label": "مادة الضريبة (AI)",
+    "value": "26010021354"
+   },
+   {
+    "label": "الرقم الجبائي (NIF)",
+    "value": "002126034389948"
+   },
+   {
+    "label": "الرقم الإحصائي (NIS)",
+    "value": "002126010001768"
+   },
+   {
+    "label": "علامة مؤسسة ناشئة",
+    "value": "1512221483"
+   },
+   {
+    "label": "رمز النشاط",
+    "value": "607058"
+   }
+  ],
+  "paymentsLabel": "وسائل الدفع المحلية المقبولة",
+  "copyright": "© {year} أوصافكوم — جميع الحقوق محفوظة."
+ },
+ "privacy": {
+  "header": {
+   "badge": "وثيقة قانونية",
+   "title": "سياسة الخصوصية",
+   "effective": "تاريخ السريان: 1 أوت 2023"
+  },
+  "summaryLabel": "الخلاصة في 4 نقاط",
+  "summary": [
+   {
+    "title": "ما الذي نجمعه",
+    "body": "عند استخدامكم نموذج التواصل، نجمع اسمكم وبريدكم الإلكتروني ومحتوى رسالتكم."
+   },
+   {
+    "title": "لماذا نجمعه",
+    "body": "تُستخدم هذه المعلومات فقط للرد على طلبكم. لا نستخدمها لأي غرض آخر."
+   },
+   {
+    "title": "كيف يتم إرسالها",
+    "body": "تُرسل رسالتكم إلى فريقنا عبر Resend، وهي خدمة إرسال بريد إلكتروني معاملاتي. لا تُباع ولا تُشارك مع أي طرف آخر."
+   },
+   {
+    "title": "حقوقكم",
+    "body": "يمكنكم في أي وقت طلب الاطلاع على بياناتكم أو تصحيحها أو حذفها بمراسلتنا عبر contact@osafcom.dz."
+   }
+  ],
+  "fullTextNote": "النص الكامل أدناه معتمد بصيغته الفرنسية الأصلية.",
+  "tocLabel": "المحتويات",
+  "intro": "Chez OSAFCOM, nous nous engageons à protéger la confidentialité et la sécurité des informations personnelles de nos clients et utilisateurs. Cette politique de confidentialité explique comment nous collectons, utilisons, divulguons et protégeons vos données lorsque vous utilisez nos services de département informatique, achetez des logiciels et des applications de gestion d'entreprise ou utilisez nos services de développement web et mobile. En utilisant nos services ou en nous fournissant vos informations, vous acceptez les modalités et les pratiques décrites dans cette politique de confidentialité.",
+  "sections": [
+   {
+    "title": "Informations que nous collectons",
+    "paragraphs": [
+     "• Informations personnelles : telles que votre nom, votre adresse e-mail, votre numéro de téléphone, votre titre professionnel et d'autres détails identifiables nécessaires pour fournir nos services.",
+     "• Informations sur l'entreprise : des informations sur votre entreprise ou organisation, telles que son nom, sa taille, son secteur d'activité et son emplacement.",
+     "• Informations de facturation : des détails de paiement et l'adresse de facturation pour le traitement des transactions.",
+     "• Informations sur les appareils et l'utilisation : nous pouvons collecter des informations techniques sur les appareils que vous utilisez pour accéder à nos services et sur la manière dont vous interagissez avec eux, telles que les adresses IP, le type de navigateur, le système d'exploitation et les modèles d'utilisation.",
+     "• Cookies et technologies similaires : nous utilisons des cookies et des technologies de suivi similaires pour améliorer votre expérience sur notre site Web et améliorer nos services."
+    ]
+   },
+   {
+    "title": "Comment nous utilisons vos informations",
+    "paragraphs": [
+     "• Fourniture de services : pour fournir nos services de département informatique, nos logiciels de gestion d'entreprise et nos solutions de développement web/mobile.",
+     "• Communication : pour communiquer avec vous concernant vos demandes, transactions et mises à jour liées aux services.",
+     "• Amélioration de l'expérience utilisateur : pour comprendre comment les utilisateurs interagissent avec notre site Web et nos services, et améliorer leur expérience.",
+     "• Marketing : pour vous envoyer des offres promotionnelles, des newsletters et autres communications marketing si vous avez donné votre consentement ou lorsque cela est autorisé par les lois applicables.",
+     "• Légal et sécurité : pour se conformer aux obligations légales, répondre aux demandes légales et protéger les droits, la sécurité et la confidentialité de nos clients, utilisateurs et de l'entreprise."
+    ]
+   },
+   {
+    "title": "Comment nous partageons vos informations",
+    "paragraphs": [
+     "• Prestataires de services tiers : nous pouvons faire appel à des prestataires de services tiers de confiance pour nous aider à fournir nos services de manière efficace. Ces prestataires de services sont tenus par des obligations de confidentialité et sont interdits d'utiliser vos informations à d'autres fins.",
+     "• Partenaires commerciaux : dans certains cas, nous pouvons collaborer avec des partenaires commerciaux pour fournir des services ou des offres conjointes. Dans ces cas, nous pouvons partager des informations limitées avec nos partenaires à ces fins spécifiques.",
+     "• Exigences légales : nous pouvons divulguer vos informations lorsque cela est requis par la loi, une ordonnance du tribunal ou des réglementations gouvernementales.",
+     "• Transactions commerciales : en cas de fusion, d'acquisition ou de vente d'actifs, vos informations peuvent être transférées à l'entité acquéreuse.",
+     "• Sécurité des données : nous prenons la sécurité des données au sérieux et mettons en place des mesures techniques et organisationnelles appropriées pour protéger vos informations contre tout accès, divulgation, altération ou destruction non autorisés. Cependant, aucune méthode de transmission de données sur Internet ou de stockage électronique n'est totalement sécurisée, nous ne pouvons donc garantir une sécurité absolue."
+    ]
+   },
+   {
+    "title": "Vos droits",
+    "paragraphs": [
+     "• Accéder et rectifier : accéder à vos informations personnelles détenues par nous et les corriger.",
+     "• Retirer votre consentement : retirer votre consentement pour certaines activités de traitement des données.",
+     "• Se désinscrire : vous désinscrire de la réception de communications marketing de notre part.",
+     "• Supprimer : demander la suppression de vos informations personnelles dans certaines circonstances.",
+     "• Portabilité des données : demander à recevoir vos données personnelles dans un format couramment utilisé et lisible par machine."
+    ]
+   },
+   {
+    "title": "Conservation des données",
+    "paragraphs": [
+     "Nous conserverons vos informations uniquement aussi longtemps que nécessaire pour remplir les objectifs décrits dans cette politique de confidentialité et pour nous conformer aux obligations légales. Une fois que vos données ne seront plus nécessaires, nous les supprimerons ou les rendrons anonymes en toute sécurité."
+    ]
+   },
+   {
+    "title": "Confidentialité des enfants",
+    "paragraphs": [
+     "Nos services ne sont pas destinés aux enfants de moins de 16 ans, et nous ne collectons pas sciemment des informations personnelles les concernant."
+    ]
+   },
+   {
+    "title": "Formulaire de contact de ce site",
+    "paragraphs": [
+     "Lorsque vous utilisez le formulaire de contact de ce site, votre nom, votre adresse e-mail et votre message nous sont transmis par l'intermédiaire de Resend, un service d'envoi d'e-mails transactionnels, dans le seul but de répondre à votre demande. Ces informations ne sont ni vendues ni partagées au-delà de ce service."
+    ]
+   },
+   {
+    "title": "Modifications de cette politique de confidentialité",
+    "paragraphs": [
+     "Nous pouvons mettre à jour cette politique de confidentialité de temps à autre. Toutes les modifications seront publiées sur notre site Web, et la version révisée indiquera la « Date d'entrée en vigueur » au début de la politique."
+    ]
+   },
+   {
+    "title": "Nous contacter",
+    "paragraphs": [
+     "Si vous avez des questions, des préoccupations ou des demandes concernant cette politique de confidentialité ou vos données, veuillez nous contacter à : contact@osafcom.dz.",
+     "En utilisant nos services ou en fournissant vos informations, vous acceptez les modalités de cette politique de confidentialité.",
+     "La présente politique de confidentialité est soumise aux lois et règlements en vigueur en Algérie, notamment la loi n° 18-07 relative à la protection des personnes physiques dans le traitement des données à caractère personnel, publiée au Journal Officiel du 10 juin 2018."
+    ]
+   }
+  ]
+ },
+ "terms": {
+  "header": {
+   "badge": "وثيقة قانونية",
+   "title": "الشروط والأحكام",
+   "effective": "سارية اعتبارًا من 2022-05-20"
+  },
+  "fullTextNote": "تنطبق هذه الشروط على تطبيق CAPITAL، والنص الإنجليزي هو النص المعتمد.",
+  "tocLabel": "المحتويات",
+  "intro": "",
+  "sections": [
+   {
+    "title": "Use of the App",
+    "paragraphs": [
+     "By downloading or using the app, these terms will automatically apply to you – you should make sure therefore that you read them carefully before using the app. You're not allowed to copy or modify the app, any part of the app, or our trademarks in any way. You're not allowed to attempt to extract the source code of the app, and you also shouldn't try to translate the app into other languages or make derivative versions. The app itself, and all the trademarks, copyright, database rights, and other intellectual property rights related to it, still belong to SPAS OSAFCOM."
+    ]
+   },
+   {
+    "title": "Changes and Charges",
+    "paragraphs": [
+     "SPAS OSAFCOM is committed to ensuring that the app is as useful and efficient as possible. For that reason, we reserve the right to make changes to the app or to charge for its services, at any time and for any reason. We will never charge you for the app or its services without making it very clear to you exactly what you're paying for."
+    ]
+   },
+   {
+    "title": "Personal Data & Device Security",
+    "paragraphs": [
+     "The CAPITAL app stores and processes personal data that you have provided to us, to provide our Service. It's your responsibility to keep your phone and access to the app secure. We therefore recommend that you do not jailbreak or root your phone, which is the process of removing software restrictions and limitations imposed by the official operating system of your device. It could make your phone vulnerable to malware/viruses/malicious programs, compromise your phone's security features and it could mean that the CAPITAL app won't work properly or at all."
+    ]
+   },
+   {
+    "title": "Third-Party Services",
+    "paragraphs": [
+     "The app does use third-party services that declare their Terms and Conditions.",
+     "Link to Terms and Conditions of third-party service providers used by the app: Google Play Services (https://policies.google.com/terms)."
+    ]
+   },
+   {
+    "title": "Internet Connection & Data Charges",
+    "paragraphs": [
+     "You should be aware that there are certain things that SPAS OSAFCOM will not take responsibility for. Certain functions of the app will require the app to have an active internet connection. The connection can be Wi-Fi or provided by your mobile network provider, but SPAS OSAFCOM cannot take responsibility for the app not working at full functionality if you don't have access to Wi-Fi, and you don't have any of your data allowance left.",
+     "If you're using the app outside of an area with Wi-Fi, you should remember that the terms of the agreement with your mobile network provider will still apply. As a result, you may be charged by your mobile provider for the cost of data for the duration of the connection while accessing the app, or other third-party charges. In using the app, you're accepting responsibility for any such charges, including roaming data charges if you use the app outside of your home territory (i.e. region or country) without turning off data roaming. If you are not the bill payer for the device on which you're using the app, please be aware that we assume that you have received permission from the bill payer for using the app."
+    ]
+   },
+   {
+    "title": "Limits of Responsibility",
+    "paragraphs": [
+     "Along the same lines, SPAS OSAFCOM cannot always take responsibility for the way you use the app i.e. you need to make sure that your device stays charged – if it runs out of battery and you can't turn it on to avail the Service, SPAS OSAFCOM cannot accept responsibility.",
+     "With respect to SPAS OSAFCOM's responsibility for your use of the app, when you're using the app, it's important to bear in mind that although we endeavor to ensure that it is updated and correct at all times, we do rely on third parties to provide information to us so that we can make it available to you. SPAS OSAFCOM accepts no liability for any loss, direct or indirect, you experience as a result of relying wholly on this functionality of the app."
+    ]
+   },
+   {
+    "title": "Updates & Termination",
+    "paragraphs": [
+     "At some point, we may wish to update the app. The app is currently available on Android & iOS – the requirements for the both systems (and for any additional systems we decide to extend the availability of the app to) may change, and you'll need to download the updates if you want to keep using the app. SPAS OSAFCOM does not promise that it will always update the app so that it is relevant to you and/or works with the Android & iOS version that you have installed on your device. However, you promise to always accept updates to the application when offered to you. We may also wish to stop providing the app, and may terminate use of it at any time without giving notice of termination to you. Unless we tell you otherwise, upon any termination, (a) the rights and licenses granted to you in these terms will end; (b) you must stop using the app, and (if needed) delete it from your device."
+    ]
+   },
+   {
+    "title": "Changes to These Terms and Conditions",
+    "paragraphs": [
+     "We may update our Terms and Conditions from time to time. Thus, you are advised to review this page periodically for any changes. We will notify you of any changes by posting the new Terms and Conditions on this page.",
+     "These terms and conditions are effective as of 2022-05-20."
+    ]
+   },
+   {
+    "title": "Contact Us",
+    "paragraphs": [
+     "If you have any questions or suggestions about our Terms and Conditions, do not hesitate to contact us at contact@osafcom.dz."
+    ]
+   }
+  ]
+ },
+ "notFound": {
+  "title": "الصفحة غير موجودة.",
+  "subtitle": "الصفحة التي تبحثون عنها غير موجودة أو تم نقلها.",
+  "cta": "العودة إلى الرئيسية"
+ },
+ "blog": {
+  "header": {
+   "badge": "المدونة",
+   "title1": "أفكار",
+   "title2": "ورؤى.",
+   "subtitle": "مقالاتنا حول التسيير والتكنولوجيا وريادة الأعمال في الجزائر."
+  },
+  "featuredLabel": "أحدث مقال",
+  "readArticle": "اقرأ المقال",
+  "backToBlog": "العودة إلى المدونة",
+  "by": "بقلم",
+  "langChip": "FR",
+  "langNote": "المقال متوفر باللغة الفرنسية.",
+  "moreArticles": "اقرأوا أيضًا"
+ },
+ "contact": {
+  "form": {
+   "nameLabel": "الاسم الكامل",
+   "namePlaceholder": "اسمكم",
+   "emailLabel": "البريد الإلكتروني",
+   "emailPlaceholder": "you@company.dz",
+   "subjectLabel": "الموضوع",
+   "subjectPlaceholder": "Capital أو BouTech أو مشروع مخصص...",
+   "messageLabel": "الرسالة",
+   "messagePlaceholder": "صفوا احتياجكم في بضعة أسطر.",
+   "submitLabel": "إرسال الرسالة",
+   "submittingLabel": "جارٍ الإرسال...",
+   "successTitle": "تم إرسال الرسالة.",
+   "successMessage": "شكرًا لكم! يرد فريقنا عادة خلال 24 إلى 48 ساعة.",
+   "errorTitle": "حدثت مشكلة.",
+   "errorMessage": "تعذر إرسال رسالتكم. أعيدوا المحاولة، أو راسلونا مباشرة عبر contact@osafcom.dz.",
+   "unavailableMessage": "النموذج غير متاح مؤقتًا. راسلونا مباشرة عبر contact@osafcom.dz."
+  },
+  "privacyNoteBefore": "بإرسال هذا النموذج، فإنكم توافقون على",
+  "privacyLink": "سياسة الخصوصية"
+ }
+}

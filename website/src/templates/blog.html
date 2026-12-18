@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% import "partials/macros.html" as ui %}
+{% block main %}
+<section class="page-hero">
+  <div class="glow-bg" aria-hidden="true"></div>
+  <div class="grid-bg" aria-hidden="true"></div>
+  <div class="wrap">
+    <p class="label" data-fade>{{ c.pages.blog.label }}</p>
+    {{ ui.big(c.pages.blog.lines, 'h1', 'd-page mt-6') }}
+    <p class="page-hero__lead" data-fade style="--d:300ms">{{ m.blog.header.subtitle }}</p>
+  </div>
+</section>
+
+<section class="sec-light" aria-label="{{ c.pages.blog.label }}">
+  <div class="wrap">
+    {%- if posts %}
+    <ul class="posts">
+      {%- for p in posts %}
+      <li class="post-card">
+        <a href="{{ p.href }}">
+          <img src="{{ p.cover }}" alt="" width="1200" height="750" loading="{{ 'eager' if loop.first else 'lazy' }}" decoding="async">
+          <time class="post-card__date label" datetime="{{ p.iso }}">{{ p.date }}</time>
+          <h2 class="post-card__title"{% if p.lang != lang %} lang="{{ p.lang }}" dir="{{ 'rtl' if p.lang == 'ar' else 'ltr' }}"{% endif %}>{{ p.title }}</h2>
+          <p class="post-card__excerpt"{% if p.lang != lang %} lang="{{ p.lang }}" dir="{{ 'rtl' if p.lang == 'ar' else 'ltr' }}"{% endif %}>{{ p.excerpt }}</p>
+        </a>
+      </li>
+      {%- endfor %}
+    </ul>
+    {%- else %}
+    <p class="muted-l">{{ m.blogPage.empty }}</p>
+    {%- endif %}
+  </div>
+</section>
+{% endblock %}
