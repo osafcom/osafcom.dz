@@ -5,6 +5,8 @@
 #   cp ../.env.example .env && nano .env && chmod 600 .env
 #   docker compose up -d --build
 #   docker compose exec app node scripts/create-admin.ts
+#
+# A server too small to build on can receive a ready image instead: see ship.sh.
 name: osafcom-store
 
 services:
@@ -22,7 +24,10 @@ services:
       interval: 5s
       retries: 20
     networks: [internal]
-    mem_limit: 512m
+    mem_limit: 192m
+    logging:
+      driver: json-file
+      options: { max-size: '10m', max-file: '3' }
 
   app:
     build: ..
@@ -42,7 +47,7 @@ services:
         aliases: [osafcom-store]
     security_opt: ['no-new-privileges:true']
     cap_drop: [ALL]
-    mem_limit: 768m
+    mem_limit: 384m
     logging:
       driver: json-file
       options: { max-size: '10m', max-file: '3' }

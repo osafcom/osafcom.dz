@@ -56,7 +56,10 @@ Then connect the edge proxy (the Caddy that already serves osafcom.dz):
 Finally publish the website (`../website/site`): it links to the store and sends its contact
 form to `/api/leads`.
 
-To update later: `git pull && docker compose up -d --build`. Database migrations run on start.
+To update later, either run `git pull && docker compose up -d --build` on the server, or, when the
+server is too small to build on, run `store/deploy/ship.sh <ssh-host> <remote-dir>` from your
+computer: it builds the image locally, sends it over SSH and publishes the website. Database
+migrations run on start.
 
 ## First day with it
 
