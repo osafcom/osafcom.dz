@@ -1,4 +1,16 @@
-/** Reads CSV as Excel writes it here: ";" "," or tab, quoted fields, optional BOM. */
+/** Excel's plain "CSV" is Windows-1252, its "CSV UTF-8" is not: accept both. */
+export function decodeCsv(bytes: ArrayBuffer | Uint8Array): string {
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  } catch {
+    return new TextDecoder("windows-1252").decode(bytes);
+  }
+}
+
+/**
+ * Reads CSV as Excel writes it here: ";" "," or tab, quoted fields, optional BOM.
+ * Column names are matched without case or accents ("Référence" is "reference").
+ */
 export function parseCsv(input: string): Record<string, string>[] {
   const text = input.replace(/^\uFEFF/, "");
   const header = text.slice(0, text.indexOf("\n") === -1 ? undefined : text.indexOf("\n"));
@@ -35,7 +47,7 @@ export function parseCsv(input: string): Record<string, string>[] {
 
   const filled = rows.filter((r) => r.some((v) => v.trim() !== ""));
   if (filled.length < 2) return [];
-  const names = filled[0].map((n) => n.trim().toLowerCase());
+  const names = filled[0].map((n) => n.normalize("NFD").replace(/\p{Diacritic}/gu, "").trim().toLowerCase());
   return filled.slice(1).map((r) => Object.fromEntries(names.map((name, i) => [name, (r[i] ?? "").trim()])));
 }
 

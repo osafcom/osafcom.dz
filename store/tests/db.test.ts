@@ -229,6 +229,20 @@ describe("orders and ERP", { skip: !url && "TEST_DATABASE_URL is not set" }, () 
     });
   });
 
+  test("a spreadsheet creates products, then updates only the columns it fills", async () => {
+    const { importProductRows } = await import("../lib/product-admin");
+    const { parseCsv } = await import("../lib/csv");
+    const first = 'Désignation;Prix;Référence;Catégorie;Quantité;État\nÉcran 24";28 500;E-24;Écrans;4;Occasion\nSans prix;;X-1;;;\n';
+    assert.equal(await importProductRows(parseCsv(first)), 1);
+    assert.equal(await importProductRows(parseCsv("sku;price;stock\nE-24;26 900,50;\n")), 1);
+    const rows = await lib.db.select().from(lib.schema.products);
+    assert.equal(rows.length, 1);
+    const [screen] = rows;
+    assert.deepEqual([screen.name, screen.priceCents, screen.stock, screen.condition, screen.active], ['Écran 24"', 2_690_050, 4, "used", true]);
+    const [category] = await lib.db.select().from(lib.schema.categories);
+    assert.deepEqual([category.nameFr, category.id], ["Écrans", screen.categoryId]);
+  });
+
   test("a confirmed order reaches the ERP once, with prices before tax, and follows its status", async () => {
     await withFakeErp(async ({ calls, status, setStockReadable }) => {
       setStockReadable(false);

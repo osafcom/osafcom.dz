@@ -61,9 +61,10 @@ To update later: `git pull && docker compose up -d --build`. Database migrations
 ## First day with it
 
 1. **Réglages**: company details (RC, NIF, NIS, AI), bank and CCP, delivery fees per wilaya.
-2. **Catégories** and **Produits**: add products, or import a CSV. Columns: `name`, `price`
-   (DA, tax included), then optionally `sku`, `brand`, `category`, `stock`, `warranty`,
-   `condition`, `summary`, `description`. An empty stock means "on order".
+2. **Catégories** and **Produits**: add products, or import a CSV from Excel. Columns: `nom` and
+   `prix` (DA, tax included), then optionally `référence`, `marque`, `catégorie`, `quantité`,
+   `garantie`, `état`, `résumé`, `description` (the English names of the export work too). An
+   empty quantity means "on order".
 3. **Projets**: "Importer le portfolio du site" loads the 35 projects. Give priority 1 to three of
    them at most, each with one next action.
 4. **Équipe**: one account per person.

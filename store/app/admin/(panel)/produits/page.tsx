@@ -112,8 +112,8 @@ export default async function Products({ searchParams }: PageProps<"/admin/produ
 
       <Card title="Importer un fichier CSV" className="mt-5">
         <p className="adm-muted mb-3 text-sm">
-          Colonnes : <code>name</code>, <code>price</code> (DA TTC), puis <code>sku</code>, <code>brand</code>, <code>category</code>, <code>stock</code>, <code>warranty</code> (mois), <code>condition</code>, <code>summary</code>,{" "}
-          <code>description</code>. Une référence (sku) déjà connue met à jour le produit existant.
+          Colonnes : <code>nom</code>, <code>prix</code> (DA TTC), puis <code>référence</code>, <code>marque</code>, <code>catégorie</code>, <code>quantité</code>, <code>garantie</code> (mois), <code>état</code>, <code>résumé</code>,{" "}
+          <code>description</code>. Les noms anglais du fichier exporté conviennent aussi. Une référence déjà connue met à jour le produit existant.
         </p>
         <form action={importCsv} className="flex flex-wrap items-center gap-3">
           <input type="file" name="file" accept=".csv,text/csv" required className="text-sm" />

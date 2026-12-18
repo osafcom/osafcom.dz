@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { parseCsv, toCsv } from "../lib/csv";
+import { decodeCsv, parseCsv, toCsv } from "../lib/csv";
 import { erpSteps } from "../lib/erp";
 import { parseSpecs } from "../lib/forms";
 import { formatDZD, htFromTtc, parseDZD, ttcFromHt } from "../lib/money";
@@ -53,6 +53,12 @@ test("CSV from Excel is read with quotes, semicolons and a BOM", () => {
   assert.deepEqual(rows, [{ name: 'Écran "Pro"', price: "12 500", description: "ligne 1\nligne 2" }]);
   assert.deepEqual(parseCsv("name,price\nA,10"), [{ name: "A", price: "10" }]);
   assert.deepEqual(parseCsv("name;price"), []);
+});
+
+test("French headers and Excel's Windows encoding are understood", () => {
+  const latin1 = Uint8Array.from(Buffer.from("Désignation;Référence;Quantité\nÉcran;E-1;3\n", "latin1"));
+  assert.deepEqual(parseCsv(decodeCsv(latin1)), [{ designation: "Écran", reference: "E-1", quantite: "3" }]);
+  assert.equal(decodeCsv(new TextEncoder().encode("Écran طابعة")), "Écran طابعة");
 });
 
 test("CSV export neutralises spreadsheet formulas and keeps numbers", () => {

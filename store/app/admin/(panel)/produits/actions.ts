@@ -3,7 +3,7 @@
 import { eq } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth";
-import { parseCsv } from "@/lib/csv";
+import { decodeCsv, parseCsv } from "@/lib/csv";
 import { db } from "@/lib/db";
 import { CONDITIONS, TAX_TYPES, categories, products } from "@/lib/db/schema";
 import { amount, int, isUuid, oneOf, parseSpecs, str, uuidOrNull } from "@/lib/forms";
@@ -96,7 +96,7 @@ export async function importCsv(form: FormData) {
   await requireUser();
   const file = form.get("file");
   if (!(file instanceof File) || !file.size || file.size > 4_000_000) redirect("/admin/produits?flash=csv");
-  const rows = parseCsv(await (file as File).text());
+  const rows = parseCsv(decodeCsv(await (file as File).arrayBuffer()));
   const n = rows.length ? await importProductRows(rows) : 0;
   redirect(n ? `/admin/produits?flash=imported&n=${n}` : "/admin/produits?flash=csv");
 }
