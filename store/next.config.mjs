@@ -1,6 +1,8 @@
-import type { NextConfig } from "next";
+// Plain JavaScript on purpose: `next start` would compile a .ts config on every start, which is slow and
+// memory-hungry on a small server.
 
-const config: NextConfig = {
+/** @type {import("next").NextConfig} */
+const config = {
   poweredByHeader: false,
   turbopack: { root: import.meta.dirname },
   // Product photos are sent through proxy.ts, which keeps only 10 MB of a request unless told
