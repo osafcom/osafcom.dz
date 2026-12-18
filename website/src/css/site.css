@@ -1,9 +1,12 @@
-@import "tailwindcss";
+/* Tailwind only generates the utilities it finds here (the footer is Tailwind markup).
+   source(none) keeps it from also scanning the built ./site, which would make builds differ. */
+@import "tailwindcss" source(none);
 
-/* Tailwind only generates the utilities it finds here (the footer is Tailwind markup). */
 @source "../templates";
 @source "../footer";
 @source "../js";
+@source "../sitecopy.py";
+@source "../../content";
 
 /* ------------------------------------------------------------------ fonts (self-hosted) */
 

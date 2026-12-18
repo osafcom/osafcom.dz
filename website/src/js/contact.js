@@ -1,5 +1,5 @@
-// Contact form: posts to /contact.php when the host runs PHP; otherwise (static host,
-// missing mail setup) it opens the visitor's email app with the message already written.
+// Contact form: posts to the form's action (the store's lead inbox, or /contact.php on a PHP
+// host). If that fails it opens the visitor's email app with the message already written.
 export function initContact() {
   const form = document.querySelector("form[data-contact]");
   if (!form) return;

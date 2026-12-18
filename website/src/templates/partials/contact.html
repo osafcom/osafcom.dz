@@ -6,7 +6,7 @@
     {{ ui.big([c.contact.title], contact_tag or 'h2', 'contact__title', 'contact-title', 0, true) }}
     <div class="contact__grid">
       <div>
-        <form class="form-card" data-contact action="/contact.php" method="post" data-subject="{{ c.contact.subject }}">
+        <form class="form-card" data-contact action="{{ contact_endpoint }}" method="post" data-subject="{{ c.contact.subject }}">
           <div class="form-row">
             <div class="field">
               <label for="cf-name">{{ f.nameLabel }}</label>

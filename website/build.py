@@ -9,6 +9,7 @@ Projects: content/projects.json. Blog: content/posts/<slug>.<lang>.md.
 The footer is the current osafcom.dz footer, copied as-is in src/footer/.
 """
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -150,7 +151,11 @@ env = Environment(loader=FileSystemLoader(str(SRC / "templates")), autoescape=se
 env.globals["href"] = href
 env.globals["is_ar"] = lambda s: bool(re.search(r"[؀-ۿ]", s))
 
-NAV_KEYS = ["projects", "services", "boutech", "capital", "about", "blog"]
+# The online store (../store). Build with STORE_URL= (empty) to publish the site without it.
+STORE_URL = os.environ.get("STORE_URL", "https://store.osafcom.dz").rstrip("/")
+# Where the contact form posts. The default is the store's lead inbox; a PHP host can use /contact.php.
+CONTACT_ENDPOINT = os.environ.get("CONTACT_ENDPOINT") or (f"{STORE_URL}/api/leads" if STORE_URL else "/contact.php")
+NAV_KEYS = ["projects", "services", *(["store"] if STORE_URL else []), "boutech", "capital", "about", "blog"]
 VERSION = str(int(time.time()))
 
 
@@ -160,6 +165,8 @@ def base_ctx(lang, slug, page, title, description, **extra):
     for k in NAV_KEYS:
         if k == "capital":
             nav.append({"key": k, "label": c["ui"]["nav"][k], "href": "https://sys.capital", "ext": True, "current": False})
+        elif k == "store":
+            nav.append({"key": k, "label": c["ui"]["nav"][k], "href": f"{STORE_URL}/{lang}", "ext": False, "current": False})
         else:
             nav.append({"key": k, "label": c["ui"]["nav"][k], "href": href(lang, k), "ext": False,
                         "current": slug == k or slug.startswith(k + "/")})
@@ -169,7 +176,7 @@ def base_ctx(lang, slug, page, title, description, **extra):
         "lang": lang, "dir": "rtl" if lang == "ar" else "ltr", "c": c, "m": MSG[lang], "page": page,
         "path": href(lang, slug), "title": title, "description": description, "alternates": alternates,
         "og_locale": OG_LOCALE[lang], "v": VERSION, "site": SITE, "footer": FOOTER[lang], "nav": nav, "langs": langs,
-        "home_href": href(lang), "contact_href": href(lang, "contact"), "with_3d": False, "noindex": False,
+        "home_href": href(lang), "contact_href": href(lang, "contact"), "contact_endpoint": CONTACT_ENDPOINT, "with_3d": False, "noindex": False,
     }
     ctx.update(extra)
     return ctx

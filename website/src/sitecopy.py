@@ -19,7 +19,7 @@ COPY = {
             "menu": "Menu",
             "close": "Fermer",
             "cta": "Discutons",
-            "nav": {"projects": "Projets", "services": "Services", "boutech": "BouTech", "capital": "Capital", "about": "À propos", "blog": "Blog"},
+            "nav": {"projects": "Projets", "services": "Services", "store": "Matériel", "boutech": "BouTech", "capital": "Capital", "about": "À propos", "blog": "Blog"},
         },
         "hero": {
             "metaLeft": "Médéa, Algérie",
@@ -107,7 +107,7 @@ COPY = {
             "menu": "Menu",
             "close": "Close",
             "cta": "Let’s talk",
-            "nav": {"projects": "Projects", "services": "Services", "boutech": "BouTech", "capital": "Capital", "about": "About", "blog": "Blog"},
+            "nav": {"projects": "Projects", "services": "Services", "store": "Hardware", "boutech": "BouTech", "capital": "Capital", "about": "About", "blog": "Blog"},
         },
         "hero": {
             "metaLeft": "Médéa, Algeria",
@@ -195,7 +195,7 @@ COPY = {
             "menu": "القائمة",
             "close": "إغلاق",
             "cta": "لنتحدث",
-            "nav": {"projects": "المشاريع", "services": "الخدمات", "boutech": "BouTech", "capital": "Capital", "about": "من نحن", "blog": "المدونة"},
+            "nav": {"projects": "المشاريع", "services": "الخدمات", "store": "العتاد", "boutech": "BouTech", "capital": "Capital", "about": "من نحن", "blog": "المدونة"},
         },
         "hero": {
             "metaLeft": "المدية، الجزائر",
