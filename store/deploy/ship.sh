@@ -2,6 +2,9 @@
 # Build the store on this computer, send it to the server and publish the website.
 # The server never compiles anything.
 #
+# Warning: unpacking and starting the image is heavy on disk and memory. On a small server shared
+# with other apps it can make them time out: run it off-peak and watch them, or use a bigger server.
+#
 #   store/deploy/ship.sh <ssh-host> <remote-dir>
 #
 # <remote-dir>/store holds docker-compose.yml and .env (first deploy: ../README.md).
