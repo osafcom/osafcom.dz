@@ -196,6 +196,7 @@
   .adm-title { font-family: var(--font-display); font-weight: 850; font-stretch: 108%; font-size: 1.7rem; line-height: 1.1; text-transform: uppercase; }
   .adm-h2 { font-weight: 700; font-size: 1.02rem; }
   .adm-muted { color: #6b6b72; }
+  .adm { -webkit-tap-highlight-color: transparent; }
   .adm-input {
     width: 100%;
     border-radius: 0.6rem;
@@ -243,4 +244,31 @@
 @media print {
   .no-print { display: none !important; }
   body, .adm { background: #fff !important; }
+}
+
+/* The Hub installed on a phone. */
+@media (max-width: 1023px) {
+  /* Below 16px, iOS zooms into a field on focus. */
+  .adm input, .adm select, .adm textarea { font-size: 16px !important; }
+}
+@media (display-mode: standalone) {
+  .adm { overscroll-behavior-y: none; }
+}
+
+/* Phone layout of the Hub: tables become stacked rows, and nothing may push the page sideways. */
+@media (max-width: 1023px) {
+  .adm .grid > * { min-width: 0; }
+  .adm input[type="file"] { max-width: 100%; }
+}
+@media (max-width: 639px) {
+  .adm-cards thead { display: none; }
+  .adm-table.adm-cards, .adm-cards tbody, .adm-cards tr { display: block; width: 100%; }
+  .adm-cards tr { padding: 0.75rem 0.9rem; border-bottom: 1px solid #efefea; }
+  .adm-cards tr:last-child { border-bottom: 0; }
+  .adm-table.adm-cards td { display: block; padding: 0.2rem 0; border: 0; text-align: end; overflow: hidden; white-space: normal; }
+  .adm-cards td:empty { display: none; }
+  .adm-cards td::before { float: left; margin-inline-end: 1rem; color: #77777d; font-size: 0.68rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; line-height: 1.9; }
+  /* Total lines span several columns: label and amount side by side, without column names. */
+  .adm-cards tr:has(td[colspan]) { display: flex; justify-content: space-between; gap: 1rem; }
+  .adm-cards td[colspan]::before, .adm-cards td[colspan] ~ td::before { content: none !important; }
 }

@@ -10,6 +10,8 @@ const config = {
   experimental: { serverActions: { bodySizeLimit: "22mb" }, proxyClientMaxBodySize: "22mb" },
   async headers() {
     return [
+      // Phones must always fetch the current service worker.
+      { source: "/hub-sw.js", headers: [{ key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }] },
       {
         source: "/:path*",
         headers: [

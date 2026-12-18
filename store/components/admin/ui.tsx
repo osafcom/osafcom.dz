@@ -1,5 +1,6 @@
 import { AlertTriangle, CheckCircle2 } from "lucide-react";
 import Link from "next/link";
+import { useId } from "react";
 import type { Tone } from "@/lib/labels";
 
 export function PageHeader({ title, subtitle, children }: { title: string; subtitle?: string; children?: React.ReactNode }) {
@@ -52,9 +53,18 @@ export function Stat({ label, value, hint, href }: { label: string; value: React
 export const Empty = ({ children }: { children: React.ReactNode }) => <p className="adm-muted py-6 text-center text-sm">{children}</p>;
 
 export function Table({ head, children }: { head: React.ReactNode[]; children: React.ReactNode }) {
+  const scope = `cols-${useId().replace(/\W/g, "")}`;
+  // On a phone each row is a small card and each cell shows its column's name (see globals.css).
+  const labels = head
+    .map((name, i) => {
+      const cell = `.${scope} td:nth-child(${i + 1})`;
+      return typeof name === "string" && name ? `${cell}::before{content:${JSON.stringify(name)}}` : `${cell}{text-align:start}`;
+    })
+    .join("");
   return (
     <div className="adm-card overflow-x-auto">
-      <table className="adm-table">
+      <style dangerouslySetInnerHTML={{ __html: `@media (max-width:639px){${labels}}` }} />
+      <table className={`adm-table adm-cards ${scope}`}>
         <thead>
           <tr>
             {head.map((cell, i) => (

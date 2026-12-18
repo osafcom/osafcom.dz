@@ -18,6 +18,13 @@ One Next.js app with two faces:
 | Marketing | The publication calendar |
 | Équipe, Réglages | Accounts, legal details, delivery fees, ERP connection |
 
+## The Hub on a phone
+
+The Hub installs as an app, without the App Store. On an iPhone, open `https://hub.osafcom.dz` in
+Safari, tap **Share**, then **Add to Home Screen**. On Android, Chrome offers **Install app**.
+It needs a connection: offline it only shows a retry screen, and no business data is kept on the
+phone. The session lasts 14 days, then asks for the password again.
+
 ## Run it on your machine
 
 Needs Node 24 and Postgres.

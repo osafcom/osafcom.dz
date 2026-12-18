@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Connexion" };
 export default async function LoginPage({ searchParams }: PageProps<"/admin/login">) {
   if (await currentUser()) redirect("/admin");
   return (
-    <main className="grid min-h-screen place-items-center bg-night p-5 text-white">
+    <main className="grid min-h-dvh place-items-center bg-night p-5 pt-[calc(1.25rem+env(safe-area-inset-top))] text-white">
       <div className="w-full max-w-sm">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/brand/osafcom-wordmark-dark.png" alt="OSAFCOM" className="mx-auto h-7 w-auto" />
