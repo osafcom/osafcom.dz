@@ -67,9 +67,15 @@ export class Writer {
   }
 
 
+  // Without Latin ligatures, so that "fi" copies out of the PDF as two letters. Text must be
+  // measured the same way it is drawn, or the next word crowds it.
+  private options(run: string) {
+    return ARABIC.test(run) ? { lineBreak: false } : ({ lineBreak: false, features: { liga: false } } as unknown as PDFKit.Mixins.TextOptions);
+  }
+
   width(line: string, style: Style) {
     this.pdf.fontSize(style.size ?? 9);
-    return visualOrder(line).reduce((sum, run) => sum + this.font(run, !!style.bold).widthOfString(run), 0);
+    return visualOrder(line).reduce((sum, run) => sum + this.font(run, !!style.bold).widthOfString(run, this.options(run)), 0);
   }
 
   wrap(text: string, width: number, style: Style): string[] {
@@ -101,10 +107,8 @@ export class Writer {
       const length = this.width(line, style);
       let at = style.align === "right" ? x + width - length : style.align === "center" ? x + (width - length) / 2 : x;
       for (const run of visualOrder(line)) {
-        // No Latin ligatures, so that "fi" copies out of the PDF as two letters.
-        const options = ARABIC.test(run) ? { lineBreak: false } : ({ lineBreak: false, features: { liga: false } } as unknown as PDFKit.Mixins.TextOptions);
-        this.font(run, !!style.bold).fontSize(size).fillColor(style.color ?? INK).text(run, at, y, options);
-        at += this.pdf.widthOfString(run);
+        this.font(run, !!style.bold).fontSize(size).fillColor(style.color ?? INK).text(run, at, y, this.options(run));
+        at += this.pdf.widthOfString(run, this.options(run));
       }
       y += size * 1.35 + (style.lineGap ?? 0);
     }
