@@ -15,7 +15,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
   ]);
   return (
     <div className="lg:flex">
-      <Sidebar user={user} counts={{ orders: newOrders.n, leads: newLeads.n, requests: requests.n }} storeHref={storeUrl()} logout={logout} />
+      <Sidebar user={user} counts={{ orders: newOrders.n, leads: newLeads.n, requests: requests.n }} storeHref={`${storeUrl()}/fr/boutique`} logout={logout} />
       {/* Room for the phone tab bar below. */}
       <main className="min-w-0 flex-1 p-4 pb-[calc(5.5rem+env(safe-area-inset-bottom))] sm:p-6 sm:pb-[calc(5.5rem+env(safe-area-inset-bottom))] lg:p-8">{children}</main>
     </div>
