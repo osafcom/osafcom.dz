@@ -399,9 +399,10 @@ export async function renderPdf(doc: Document): Promise<Buffer> {
   const range = pdf.bufferedPageRange();
   for (let i = range.start; i < range.start + range.count; i++) {
     pdf.switchToPage(i);
-    const top = PAGE_HEIGHT - MARGIN - 78;
-    pdf.moveTo(MARGIN, top).lineTo(MARGIN + WIDTH, top).strokeColor(RULE).lineWidth(0.8).stroke();
     const last = i === range.start + range.count - 1;
+    // The footer's line sits above the QR block on the last page, and just above the page number on the others.
+    const top = PAGE_HEIGHT - MARGIN - (last ? 78 : 14);
+    pdf.moveTo(MARGIN, top).lineTo(MARGIN + WIDTH, top).strokeColor(RULE).lineWidth(0.8).stroke();
     if (last) {
       pdf.image(qr, MARGIN, top + 8, { width: 68 });
       let at = w.text(doc.kind === "quote" ? "Scannez pour vérifier ce devis et l’accepter en ligne" : "Scannez pour vérifier l’authenticité de ce document", MARGIN + 80, top + 10, 300, { bold: true });
