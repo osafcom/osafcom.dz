@@ -24,7 +24,7 @@ export default async function EditProduct({ params, searchParams }: PageProps<"/
   return (
     <>
       <PageHeader title={product.name} subtitle={product.erpId ? "Lié à SYS Capital" : undefined}>
-        <Link href="/admin/produits" className="adm-btn">
+        <Link href={`/admin/produits?type=${product.kind}`} className="adm-btn">
           Retour
         </Link>
         {product.active && (

@@ -22,3 +22,20 @@ export async function notifyTeam(subject: string, lines: string[], replyTo?: str
     console.error("Notification not sent:", error instanceof Error ? error.message : error);
   }
 }
+
+/** An e-mail to a client. False when e-mail is not configured or the send failed. */
+export async function sendMail(to: string, subject: string, lines: string[]): Promise<boolean> {
+  const key = process.env.RESEND_API_KEY;
+  if (!key) return false;
+  try {
+    const response = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ from: process.env.RESEND_FROM_EMAIL || "OSAFCOM <contact@osafcom.dz>", to: [to], subject, text: lines.join("\n") }),
+      signal: AbortSignal.timeout(10_000),
+    });
+    return response.ok;
+  } catch {
+    return false;
+  }
+}

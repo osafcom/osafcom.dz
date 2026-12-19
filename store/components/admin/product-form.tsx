@@ -9,7 +9,7 @@ import { Submit } from "./buttons";
 import { PhotoInput } from "./photo-input";
 import { Card } from "./ui";
 
-export async function ProductForm({ product }: { product?: Product }) {
+export async function ProductForm({ product, kind }: { product?: Product; kind?: "product" | "service" }) {
   const options = await db.select().from(categories).orderBy(asc(categories.position), asc(categories.nameFr));
   const dinars = (cents?: number | null) => (cents == null ? "" : cents / 100);
 
@@ -26,9 +26,33 @@ export async function ProductForm({ product }: { product?: Product }) {
       <div className="grid gap-5">
         <Card title="Fiche produit">
           <div className="grid gap-3 sm:grid-cols-2">
+            <label className="adm-field">
+              Type
+              <select name="kind" defaultValue={product?.kind ?? kind ?? "product"} className="adm-input">
+                <option value="product">Produit (stock, photos, boutique)</option>
+                <option value="service">Service (sur la page devis)</option>
+              </select>
+            </label>
+            <label className="adm-field">
+              Unité
+              <input name="unit" list="units" maxLength={30} defaultValue={product?.unit ?? (kind === "service" ? "forfait" : "unité")} className="adm-input" />
+              <datalist id="units">
+                {["unité", "forfait", "heure", "jour", "mois", "an", "poste", "licence", "mètre"].map((u) => (
+                  <option key={u} value={u} />
+                ))}
+              </datalist>
+            </label>
             <label className="adm-field sm:col-span-2">
               Nom *
               <input name="name" required maxLength={200} defaultValue={product?.name} className="adm-input" />
+            </label>
+            <label className="adm-field">
+              Nom en arabe (facultatif)
+              <input name="nameAr" dir="rtl" maxLength={200} defaultValue={product?.nameAr} className="adm-input" />
+            </label>
+            <label className="adm-field">
+              Nom en anglais (facultatif)
+              <input name="nameEn" maxLength={200} defaultValue={product?.nameEn} className="adm-input" />
             </label>
             <label className="adm-field">
               Marque
@@ -99,7 +123,7 @@ export async function ProductForm({ product }: { product?: Product }) {
         <Card title="Prix et stock">
           <div className="grid grid-cols-2 gap-3">
             <label className="adm-field">
-              Prix TTC (DA) *
+              Prix TTC (DA) * (0 : sur devis)
               <input name="price" required inputMode="decimal" defaultValue={dinars(product?.priceCents)} className="adm-input" />
             </label>
             <label className="adm-field">

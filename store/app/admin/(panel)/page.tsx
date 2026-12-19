@@ -1,10 +1,10 @@
-import { and, asc, count, desc, eq, inArray, isNotNull, lte, ne, notInArray, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, gte, inArray, isNotNull, lte, ne, notInArray, sql } from "drizzle-orm";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Badge, Card, Empty, Flash, PageHeader, Stat } from "@/components/admin/ui";
 import { requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { leads, orders, products, projects, tasks, transactions } from "@/lib/db/schema";
+import { documents, leads, orders, products, projects, tasks, transactions, warranties, warrantyClaims } from "@/lib/db/schema";
 import { formatDate, today } from "@/lib/forms";
 import { HEALTH, LEAD_STATUS, ORDER_STATUS, PROJECT_STAGE } from "@/lib/labels";
 import { formatDZD } from "@/lib/money";
@@ -49,20 +49,50 @@ export default async function Dashboard({ searchParams }: PageProps<"/admin">) {
     db.select({ n: count() }).from(products),
   ]);
 
+  const soon = new Date(Date.parse(`${day}T12:00:00Z`) + 30 * 86_400_000).toISOString().slice(0, 10);
+  const [requests, [quotes], [billing], toDeliver, claims, [ending]] = await Promise.all([
+    db.select().from(documents).where(and(eq(documents.kind, "request"), eq(documents.status, "received"))).orderBy(asc(documents.createdAt)).limit(6),
+    db
+      .select({ n: count(), value: sql<string>`coalesce(sum(${documents.totalCents}), 0)` })
+      .from(documents)
+      .where(and(eq(documents.kind, "quote"), eq(documents.status, "sent"), sql`(${documents.validUntil} is null or ${documents.validUntil} >= ${day})`)),
+    db
+      .select({
+        billed: sql<string>`coalesce(sum(case when ${documents.createdAt} >= ${monthStart} then ${documents.totalCents} else 0 end), 0)`,
+        due: sql<string>`coalesce(sum(greatest(0, ${documents.totalCents} - coalesce((select sum(case when t.direction = 'in' then t.amount_cents else -t.amount_cents end) from transactions t where t.order_id = ${documents.orderId} and t.status = 'confirmed'), 0))), 0)`,
+      })
+      .from(documents)
+      .where(and(eq(documents.kind, "invoice"), eq(documents.status, "issued"))),
+    db.select().from(documents).where(and(eq(documents.kind, "delivery_note"), eq(documents.status, "prepared"))).orderBy(asc(documents.createdAt)).limit(6),
+    db
+      .select({ claim: warrantyClaims, name: warranties.name })
+      .from(warrantyClaims)
+      .innerJoin(warranties, eq(warranties.id, warrantyClaims.warrantyId))
+      .where(inArray(warrantyClaims.status, ["open", "diagnosing", "repairing"]))
+      .orderBy(asc(warrantyClaims.openedAt))
+      .limit(5),
+    db.select({ n: count() }).from(warranties).where(and(gte(warranties.endsOn, day), lte(warranties.endsOn, soon))),
+  ]);
+
   const income = Number(money.find((m) => m.direction === "in")?.total ?? 0);
   const spent = Number(money.find((m) => m.direction === "out")?.total ?? 0);
-  const todo = newOrders.length + followUps.length + dueTasks.length;
+  // A quote request already appears under "to quote".
+  const openFollowUps = followUps.filter((l) => !(l.type === "quote" && requests.some((r) => r.leadId === l.id)));
+  const todo = newOrders.length + openFollowUps.length + dueTasks.length + requests.length + toDeliver.length + claims.length;
 
   return (
     <>
       <PageHeader title={`Bonjour ${user.name.split(" ")[0]}`} subtitle="Ce qui demande votre attention aujourd’hui." />
       <Flash searchParams={searchParams} />
 
-      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Stat label="Encaissé ce mois" value={formatDZD(income)} hint={`Dépenses : ${formatDZD(spent)}`} href="/admin/finances" />
+        <Stat label="Facturé ce mois" value={formatDZD(Number(billing.billed))} hint={`À encaisser : ${formatDZD(Number(billing.due))}`} href="/admin/factures" />
+        <Stat label="Devis en attente" value={quotes.n} hint={formatDZD(Number(quotes.value))} href="/admin/devis?statut=sent" />
         <Stat label="Commandes à confirmer" value={newOrders.length === 6 ? "6+" : newOrders.length} href="/admin/commandes?statut=new" />
         <Stat label="Prospects ouverts" value={pipeline[0].n} hint={`Valeur estimée : ${formatDZD(Number(pipeline[0].value))}`} href="/admin/prospects" />
-        <Stat label="Produits en rupture" value={stockOut[0].n} hint={`${productCount[0].n} produits au catalogue`} href="/admin/produits?stock=out" />
+        <Stat label="Produits en rupture" value={stockOut[0].n} hint={`${productCount[0].n} au catalogue`} href="/admin/produits?stock=out" />
+        <Stat label="Garanties finissant" value={ending.n} hint="dans 30 jours" href="/admin/garanties?vue=ending" />
       </div>
 
       {erpFailed[0].n > 0 && (
@@ -116,6 +146,30 @@ export default async function Dashboard({ searchParams }: PageProps<"/admin">) {
         <Card title={`À faire${todo ? ` (${todo})` : ""}`}>
           {!todo && <Empty>Rien en retard. Bon moment pour prospecter ou publier.</Empty>}
           <ul className="grid gap-2 text-sm">
+            {requests.map((r) => (
+              <li key={r.id} className="flex items-center justify-between gap-3">
+                <Link href={`/admin/devis/nouveau?demande=${r.id}`} className="hover:text-accent">
+                  Chiffrer la demande <strong>{r.number}</strong> · {r.data.buyer.name}
+                </Link>
+                <Badge tone="orange">Devis</Badge>
+              </li>
+            ))}
+            {toDeliver.map((n) => (
+              <li key={n.id} className="flex items-center justify-between gap-3">
+                <Link href={n.orderId ? `/admin/commandes/${n.orderId}` : "/admin/livraisons"} className="hover:text-accent">
+                  Livrer <strong>{n.number}</strong> · {n.data.buyer.name}
+                </Link>
+                <Badge tone="blue">Livraison</Badge>
+              </li>
+            ))}
+            {claims.map(({ claim, name }) => (
+              <li key={claim.id} className="flex items-center justify-between gap-3">
+                <Link href="/admin/garanties" className="hover:text-accent">
+                  SAV : <strong>{name}</strong> · {claim.description.slice(0, 50)}
+                </Link>
+                <Badge tone="purple">Garantie</Badge>
+              </li>
+            ))}
             {newOrders.map((o) => (
               <li key={o.id} className="flex items-center justify-between gap-3">
                 <Link href={`/admin/commandes/${o.id}`} className="hover:text-accent">
@@ -124,7 +178,7 @@ export default async function Dashboard({ searchParams }: PageProps<"/admin">) {
                 <span className="shrink-0 font-semibold">{formatDZD(o.totalCents)}</span>
               </li>
             ))}
-            {followUps.map((l) => (
+            {openFollowUps.map((l) => (
               <li key={l.id} className="flex items-center justify-between gap-3">
                 <Link href={`/admin/prospects/${l.id}`} className="hover:text-accent">
                   {l.status === "new" ? "Répondre à" : "Relancer"} <strong>{l.name}</strong>

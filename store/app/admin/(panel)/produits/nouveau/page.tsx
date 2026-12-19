@@ -8,15 +8,16 @@ export const metadata: Metadata = { title: "Nouveau produit" };
 
 export default async function NewProduct({ searchParams }: PageProps<"/admin/produits/nouveau">) {
   await requireUser();
+  const kind = (await searchParams).type === "service" ? "service" : "product";
   return (
     <>
-      <PageHeader title="Nouveau produit">
-        <Link href="/admin/produits" className="adm-btn">
+      <PageHeader title={kind === "service" ? "Nouveau service" : "Nouveau produit"}>
+        <Link href={`/admin/produits?type=${kind}`} className="adm-btn">
           Retour
         </Link>
       </PageHeader>
       <Flash searchParams={searchParams} />
-      <ProductForm />
+      <ProductForm kind={kind} />
     </>
   );
 }

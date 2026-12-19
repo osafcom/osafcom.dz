@@ -1,5 +1,44 @@
-# Add to the edge Caddyfile, after the DNS records for both names point to the server.
-store.osafcom.dz, hub.osafcom.dz {
+# Blocks for the edge Caddy, after the DNS records of the three names point to the server.
+# `hardened` is that server's own snippet (compression, security headers, access log).
+# The store lives on the same domain as the website; only the back office has its own name, so that
+# its session cookie is never sent to the public pages.
+
+osafcom.dz {
+	header >Strict-Transport-Security "max-age=31536000"
+	import hardened
+
+	@store path_regexp ^/((fr|ar|en)/(boutique|produit|panier|commander|merci|suivi|devis|d)(/.*)?|api/.*|media/.*|_next/.*|brand/.*|store-sitemap\.xml)$
+	redir /fr /fr/boutique
+	redir /fr/ /fr/boutique
+
+	handle @store {
+		reverse_proxy osafcom-store:3000 {
+			header_up X-Forwarded-For {client_ip}
+			header_up X-Real-IP {client_ip}
+		}
+	}
+	handle {
+		# The static website (website/site).
+		root * /srv/osafcom
+		file_server
+	}
+}
+
+# The shop's former address: old links and printed QR codes keep working.
+store.osafcom.dz {
+	import hardened
+	route {
+		reverse_proxy /api/* osafcom-store:3000
+		redir /admin* https://hub.osafcom.dz{uri}
+		@home path / /fr /fr/
+		redir @home https://osafcom.dz/fr/boutique
+		@lang path_regexp lang ^/(en|ar)/?$
+		redir @lang https://osafcom.dz/{re.lang.1}/boutique
+		redir https://osafcom.dz{uri}
+	}
+}
+
+hub.osafcom.dz {
 	import hardened
 	reverse_proxy osafcom-store:3000 {
 		header_up X-Forwarded-For {client_ip}

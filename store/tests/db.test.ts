@@ -35,7 +35,7 @@ describe("orders and ERP", { skip: !url && "TEST_DATABASE_URL is not set" }, () 
   });
 
   beforeEach(async () => {
-    await client`truncate orders, order_items, order_events, products, categories, transactions, settings, rate_limits cascade`;
+    await client`truncate orders, order_items, order_events, products, categories, transactions, settings, rate_limits, clients, documents, document_counters, warranties, warranty_claims, push_subscriptions, leads, users cascade`;
   });
 
   after(async () => {
@@ -227,6 +227,112 @@ describe("orders and ERP", { skip: !url && "TEST_DATABASE_URL is not set" }, () 
       assert.deepEqual([service.erpId, service.priceCents, service.stock], ["erp-3", 595_000, 4], "stock the ERP does not track is left alone");
       assert.equal(rows.length, 2);
     });
+  });
+
+  test("a request becomes a quote, then an order, a delivery with warranties, and an invoice", async () => {
+    const flow = await import("../lib/documents/flow");
+    const { verifyDocument } = await import("../lib/documents/sign");
+    const { getDocument } = await import("../lib/documents/store");
+    const { renderPdf } = await import("../lib/documents/pdf");
+    const { documents, users, warranties, clients, leads } = lib.schema;
+    const [user] = await lib.db.insert(users).values({ email: "t@osafcom.test", name: "T", passwordHash: "x" }).returning();
+    const item = await product({ name: "Caisse tactile", warrantyMonths: 12, stock: 5 });
+
+    const request = await flow.createQuoteRequest({ name: "Sara Test", company: "SARL Essai", phone: "0551 22 33 44", wilaya: 26, items: [{ productId: item.id, quantity: 2 }], message: "Deux caisses" });
+    assert.ok(request);
+    assert.match(request.document.number, /^DEM-\d{4}-0001$/);
+    assert.equal(request.client.type, "company");
+
+    const lines = [
+      { productId: item.id, name: item.name, quantity: 2, unit: "unité", unitHtCents: 1_000_000, taxRate: 0.19, warrantyMonths: 12 },
+      { name: "Installation", quantity: 1, unit: "forfait", unitHtCents: 500_000, taxRate: 0.19 },
+    ];
+    const draft = await flow.saveQuote(user.id, { clientId: request.client.id, requestId: request.document.id, lines, validityDays: 15 });
+    assert.ok(draft);
+    assert.equal(draft.status, "draft");
+    assert.equal(await flow.respondToQuote(draft.id, { accept: true, name: "Sara", phone: "+213551223344" }).then((r) => !r.ok && r.reason), "closed");
+
+    const sent = await flow.issueQuote(user.id, draft.id);
+    assert.equal(sent?.status, "sent");
+    assert.equal(sent.totalCents, 2_975_000);
+    assert.equal((await getDocument(request.document.id))?.status, "quoted");
+    const stored = (await getDocument(sent.id))!;
+    assert.ok(await verifyDocument(stored), "signature of the stored quote");
+    assert.ok(!(await verifyDocument({ ...stored, data: { ...stored.data, lines: [{ ...stored.data.lines[0], unitHtCents: 1 }] } })), "a changed copy must fail");
+
+    const answer = await flow.respondToQuote(sent.id, { accept: true, name: "Sara Test", phone: "+213551223344" });
+    assert.ok(answer.ok && answer.orderId);
+    assert.match(answer.purchaseOrder!.number, /^BC-\d{4}-0001$/);
+    const [order] = await lib.db.select().from(lib.schema.orders).where(eq(lib.schema.orders.id, answer.orderId));
+    assert.deepEqual([order.totalCents, order.source, order.clientId, await stockOf(item.id)], [2_975_000, "quote", request.client.id, 3]);
+    assert.equal((await lib.db.select().from(leads))[0].status, "won");
+    assert.equal(await flow.respondToQuote(sent.id, { accept: false, name: "Sara", phone: "+213551223344" }).then((r) => !r.ok && r.reason), "closed");
+
+    const note = await flow.createDeliveryNote(user.id, order.id, { lines: [{ index: 0, quantity: 5, serials: ["SN-1", "SN-2"] }, { index: 1, quantity: 1 }], driverName: "Ali" });
+    assert.ok(note);
+    assert.deepEqual(note.data.lines.map((l) => l.quantity), [2, 1], "never more than ordered");
+    assert.equal(await flow.createDeliveryNote(user.id, order.id, { lines: [{ index: 0, quantity: 1 }] }), null, "nothing left to deliver");
+    const delivery = await flow.markDelivered(user.id, note.id);
+    assert.equal(delivery?.orderDelivered, true);
+    const covers = await lib.db.select().from(warranties);
+    assert.deepEqual(covers.map((w) => w.serial).sort(), ["SN-1", "SN-2"]);
+    assert.equal(covers[0].endsOn.slice(0, 4), String(Number(covers[0].startsOn.slice(0, 4)) + 1));
+
+    const invoice = (await flow.createInvoice(user.id, order.id, "cash"))!;
+    assert.match(invoice.number, /^FAC-\d{4}-0001$/);
+    assert.deepEqual([invoice.data.totals.ttcCents, invoice.data.totals.stampCents], [2_975_000, 29_800]);
+    assert.equal((await flow.createInvoice(user.id, order.id, "transfer"))!.id, invoice.id, "one invoice per order");
+    const credit = (await flow.cancelInvoice(user.id, invoice.id))!;
+    assert.match(credit.number, /^AV-\d{4}-0001$/);
+    assert.match((await flow.createInvoice(user.id, order.id, "transfer"))!.number, /^FAC-\d{4}-0002$/);
+
+    assert.equal(await lib.db.select().from(clients).then((r) => r.length), 1);
+    const all = await lib.db.select().from(documents);
+    for (const doc of all) assert.equal((await renderPdf(doc)).subarray(0, 5).toString(), "%PDF-", doc.number);
+  });
+
+  test("an expired quote is refused to the client but the team can still record it", async () => {
+    const flow = await import("../lib/documents/flow");
+    const [user] = await lib.db.insert(lib.schema.users).values({ email: "u@osafcom.test", name: "U", passwordHash: "x" }).returning();
+    const first = await place((await product()).id);
+    const second = await place((await product()).id);
+    const clientRows = await lib.db.select().from(lib.schema.clients);
+    assert.equal(clientRows.length, 1, "same phone, one client");
+    assert.ok(first && second);
+    const draft = (await flow.saveQuote(user.id, { clientId: clientRows[0].id, lines: [{ name: "محمد — service", quantity: 1, unit: "forfait", unitHtCents: 100_000, taxRate: 0 }] }))!;
+    await flow.issueQuote(user.id, draft.id);
+    await lib.db.update(lib.schema.documents).set({ validUntil: "2000-01-01" }).where(eq(lib.schema.documents.id, draft.id));
+    assert.equal(await flow.respondToQuote(draft.id, { accept: true, name: "Amine", phone: "+213550000000" }).then((r) => !r.ok && r.reason), "expired");
+    assert.ok((await flow.respondToQuote(draft.id, { accept: true, name: "Amine", phone: "+213550000000" }, user.id)).ok);
+  });
+
+  test("marking an order delivered writes its delivery note and warranties, a return ends them", async () => {
+    const [user] = await lib.db.insert(lib.schema.users).values({ email: "u@osafcom.test", name: "U", passwordHash: "x" }).returning();
+    const item = await product({ warrantyMonths: 12 });
+    const { reference } = await place(item.id, 2);
+    const [order] = await lib.db.select().from(lib.schema.orders).where(eq(lib.schema.orders.reference, reference));
+    const docs = async () => (await lib.db.select().from(lib.schema.documents)).map((d) => `${d.kind}:${d.status}`).sort();
+    const covers = async () => (await lib.db.select().from(lib.schema.warranties)).length;
+
+    assert.ok(await lib.orders.transitionOrder(order.id, "confirmed", user.id));
+    assert.ok(await lib.orders.transitionOrder(order.id, "delivered", user.id));
+    assert.deepEqual(await docs(), ["delivery_note:delivered"]);
+    assert.equal(await covers(), 1);
+    assert.ok(await lib.orders.transitionOrder(order.id, "returned", user.id));
+    assert.equal(await covers(), 0);
+    assert.equal(await stockOf(item.id), 5);
+  });
+
+  test("cancelling an order voids its purchase order and the delivery on its way", async () => {
+    const flow = await import("../lib/documents/flow");
+    const [user] = await lib.db.insert(lib.schema.users).values({ email: "u@osafcom.test", name: "U", passwordHash: "x" }).returning();
+    const { reference } = await place((await product()).id);
+    const [order] = await lib.db.select().from(lib.schema.orders).where(eq(lib.schema.orders.reference, reference));
+    assert.ok(await flow.createPurchaseOrder(user.id, order.id));
+    assert.ok(await flow.createDeliveryNote(user.id, order.id, { lines: [{ index: 0, quantity: 1 }] }));
+    assert.ok(await lib.orders.transitionOrder(order.id, "cancelled", user.id));
+    const rows = await lib.db.select().from(lib.schema.documents);
+    assert.deepEqual(rows.map((d) => d.status), ["cancelled", "cancelled"]);
   });
 
   test("a spreadsheet creates products, then updates only the columns it fills", async () => {

@@ -132,3 +132,26 @@ export const CONTENT_STATUS: Tagged<(typeof CONTENT_STATUSES)[number]> = {
   scheduled: { label: "Programmé", tone: "blue" },
   published: { label: "Publié", tone: "green" },
 };
+
+export const DOC_STATUS: Record<string, { label: string; tone: Tone }> = {
+  received: { label: "À traiter", tone: "orange" },
+  quoted: { label: "Devis fait", tone: "blue" },
+  draft: { label: "Brouillon", tone: "gray" },
+  sent: { label: "Envoyé", tone: "blue" },
+  accepted: { label: "Accepté", tone: "green" },
+  declined: { label: "Refusé", tone: "red" },
+  expired: { label: "Expiré", tone: "gray" },
+  issued: { label: "Émis", tone: "blue" },
+  prepared: { label: "À livrer", tone: "orange" },
+  delivered: { label: "Livré", tone: "green" },
+  cancelled: { label: "Annulé", tone: "gray" },
+};
+
+export const CLAIM_STATUS: Record<string, { label: string; tone: Tone }> = {
+  open: { label: "Ouverte", tone: "orange" },
+  diagnosing: { label: "Diagnostic", tone: "blue" },
+  repairing: { label: "En réparation", tone: "purple" },
+  replaced: { label: "Remplacé", tone: "green" },
+  rejected: { label: "Refusée", tone: "red" },
+  closed: { label: "Clôturée", tone: "gray" },
+};

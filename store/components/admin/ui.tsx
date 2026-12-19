@@ -37,7 +37,7 @@ export function Stat({ label, value, hint, href }: { label: string; value: React
   const body = (
     <>
       <p className="adm-muted text-xs font-semibold uppercase tracking-wide">{label}</p>
-      <p className="mt-1.5 text-2xl font-extrabold">{value}</p>
+      <p className="mt-1.5 whitespace-nowrap text-lg font-extrabold sm:text-2xl">{value}</p>
       {hint && <p className="adm-muted mt-0.5 text-xs">{hint}</p>}
     </>
   );
@@ -105,6 +105,14 @@ const FLASH: Record<string, [ok: boolean, text: string]> = {
   noitems: [false, "Aucun article de cette demande n’existe dans le catalogue."],
   stock: [false, "Stock insuffisant ou article retiré de la vente."],
   last: [false, "Il doit rester au moins un compte propriétaire actif."],
+  quotesent: [true, "Devis émis et signé. Partagez-le avec le client."],
+  mailed: [true, "E-mail envoyé au client."],
+  nomail: [false, "E-mail non envoyé : l’envoi d’e-mails n’est pas configuré sur ce serveur. Partagez le lien."],
+  delivered: [true, "Livraison enregistrée et garanties ouvertes."],
+  invoiced: [true, "Facture émise."],
+  credited: [true, "Facture annulée par un avoir."],
+  nodelivery: [false, "Rien à livrer : toutes les quantités sont déjà sur un bon de livraison."],
+  notified: [true, "Notification envoyée."],
 };
 
 export async function Flash({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {

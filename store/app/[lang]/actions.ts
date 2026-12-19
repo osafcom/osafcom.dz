@@ -2,8 +2,11 @@
 
 import { after } from "next/server";
 import { z } from "zod";
-import { getActiveByIds } from "@/lib/catalog";
-import { createLead, notifyNewLead } from "@/lib/leads";
+import { getActiveByIds, searchForQuote } from "@/lib/catalog";
+import { createQuoteRequest } from "@/lib/documents/flow";
+import { notifyNewLead } from "@/lib/leads";
+import { deleteAttachment, saveAttachment } from "@/lib/media";
+import { pushTeam } from "@/lib/push";
 import { notifyTeam } from "@/lib/mail";
 import { formatDZD } from "@/lib/money";
 import { findOrderForCustomer, getOrder, placeOrder, type OrderErrorCode } from "@/lib/orders";
@@ -26,6 +29,7 @@ async function announceOrder(id: string) {
   const found = await getOrder(id);
   if (!found) return;
   const { order, items } = found;
+  await pushTeam("Nouvelle commande", `${order.reference} · ${order.customerName} · ${formatDZD(order.totalCents)}`, `/admin/commandes/${order.id}`);
   await notifyTeam(`Nouvelle commande ${order.reference} : ${formatDZD(order.totalCents)}`, [
     `${order.customerName}, ${displayPhone(order.phone)}`,
     order.company,
@@ -54,25 +58,48 @@ export async function refreshCartAction(ids: string[]) {
   return (await getActiveByIds(parsed.data)).map(toCartProduct);
 }
 
-export type LeadState = { sent?: string; error?: "invalid" | "rate" };
+/** Products matching what the visitor types on the quote page. */
+export async function searchCatalogAction(query: string) {
+  const q = String(query).slice(0, 80).trim();
+  if (q.length < 2) return [];
+  return searchForQuote(q);
+}
 
-export async function quoteAction(_: LeadState, form: FormData): Promise<LeadState> {
+export type QuoteState = { done?: { number: string; token: string }; error?: "invalid" | "file" | "rate" };
+
+export async function quoteRequestAction(_: QuoteState, form: FormData): Promise<QuoteState> {
   if (text(form, "website")) return { error: "invalid" };
-  if (!(await allow(`lead:${await clientIp()}`, 6, 600))) return { error: "rate" };
-  const lead = await createLead({
-    type: "quote",
-    name: text(form, "name"),
-    company: text(form, "company"),
-    phone: text(form, "phone"),
-    email: text(form, "email"),
-    message: text(form, "message"),
+  if (!(await allow(`quote:${await clientIp()}`, 5, 600))) return { error: "rate" };
+  const file = form.get("attachment");
+  let attachment = "";
+  if (file instanceof File && file.size) {
+    const saved = await saveAttachment(file);
+    if (!saved) return { error: "file" };
+    attachment = saved;
+  }
+  const company = text(form, "clientType") === "company";
+  const fields = ["name", "phone", "email", "address", "rc", "nif", "nis", "ai", "message", "locale"];
+  const created = await createQuoteRequest({
+    ...Object.fromEntries(fields.map((f) => [f, text(form, f)])),
+    company: company ? text(form, "company") : "",
+    type: company ? "company" : "individual",
+    wilaya: text(form, "wilaya") || undefined,
     items: json(text(form, "items")) ?? [],
-    locale: text(form, "locale"),
-    source: "store",
+    attachment,
+    attachmentName: attachment ? (file as File).name.slice(0, 160) : "",
   });
-  if (!lead) return { error: "invalid" };
-  after(() => notifyNewLead(lead));
-  return { sent: lead.reference };
+  if (!created) {
+    if (attachment) await deleteAttachment(attachment);
+    return { error: "invalid" };
+  }
+  const { document, lead } = created;
+  after(async () => {
+    await Promise.all([
+      notifyNewLead(lead),
+      pushTeam("Nouvelle demande de devis", `${document.number} · ${lead.company || lead.name}`, `/admin/prospects/${lead.id}`),
+    ]);
+  });
+  return { done: { number: document.number, token: document.token } };
 }
 
 export type TrackState = {

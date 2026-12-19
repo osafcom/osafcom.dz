@@ -14,6 +14,7 @@ COPY = {
         },
         "ui": {
             "skip": "Aller au contenu",
+            "quote": "Demander un devis chiffré",
             "navLabel": "Navigation principale",
             "langLabel": "Langue",
             "menu": "Menu",
@@ -102,6 +103,7 @@ COPY = {
         },
         "ui": {
             "skip": "Skip to content",
+            "quote": "Get a priced quote",
             "navLabel": "Main navigation",
             "langLabel": "Language",
             "menu": "Menu",
@@ -190,6 +192,7 @@ COPY = {
         },
         "ui": {
             "skip": "انتقل إلى المحتوى",
+            "quote": "اطلب عرض سعر",
             "navLabel": "التنقل الرئيسي",
             "langLabel": "اللغة",
             "menu": "القائمة",

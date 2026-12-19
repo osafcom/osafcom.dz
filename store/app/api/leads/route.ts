@@ -1,6 +1,7 @@
 import { after } from "next/server";
 import { z } from "zod";
 import { createLead, notifyNewLead } from "@/lib/leads";
+import { pushTeam } from "@/lib/push";
 import { allow, ipFrom } from "@/lib/rate-limit";
 
 // Receives the contact form of the static website (osafcom.dz).
@@ -42,6 +43,6 @@ export async function POST(request: Request) {
   const { lang, needs, ...fields } = parsed.data;
   const lead = await createLead({ ...fields, needs: needs.slice(0, 12), locale: lang.slice(0, 5), type: "contact", source: "website" });
   if (!lead) return reply(400, false);
-  after(() => notifyNewLead(lead));
+  after(() => Promise.all([notifyNewLead(lead), pushTeam("Nouveau message du site", `${lead.name} · ${lead.message.slice(0, 80)}`, `/admin/prospects/${lead.id}`)]));
   return reply(200, true);
 }

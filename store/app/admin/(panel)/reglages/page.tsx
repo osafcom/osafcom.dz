@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
 import { Submit } from "@/components/admin/buttons";
+import { Notifications } from "@/components/admin/notifications";
 import { Card, Flash, PageHeader } from "@/components/admin/ui";
 import { requireUser } from "@/lib/auth";
 import { erpConfig } from "@/lib/erp";
+import { publicPushKey } from "@/lib/push";
+import { imageUrl } from "@/lib/product";
 import { getSettings, type StoreSettings } from "@/lib/settings";
 import { displayPhone } from "@/lib/text";
 import { wilayas } from "@/lib/wilayas";
-import { importFromErp, saveDeliveryFees, saveStoreInfo, testErpConnection } from "./actions";
+import { importFromErp, saveDeliveryFees, saveDocumentSettings, saveStoreInfo, testErpConnection } from "./actions";
 
 export const metadata: Metadata = { title: "Réglages" };
 
@@ -38,6 +41,67 @@ export default async function SettingsPage({ searchParams }: PageProps<"/admin/r
     <>
       <PageHeader title="Réglages" subtitle={owner ? "Informations affichées sur la boutique et les factures." : "Lecture seule : seul un propriétaire peut modifier."} />
       <Flash searchParams={searchParams} />
+
+      <Card title="Notifications" className="mb-5">
+        <Notifications publicKey={await publicPushKey()} />
+      </Card>
+
+      <Card title="Devis, bons et factures" className="mb-5">
+        <form action={saveDocumentSettings}>
+          <fieldset disabled={!owner} className="grid gap-3 sm:grid-cols-2">
+            {(
+              [
+                ["legalForm", "Forme juridique (SPAS, SARL, EURL…)"],
+                ["capital", "Capital social"],
+                ["activity", "Activité"],
+              ] as const
+            ).map(([name, label]) => (
+              <label key={name} className="adm-field">
+                {label}
+                <input name={name} defaultValue={store[name]} className="adm-input" />
+              </label>
+            ))}
+            <label className="adm-field">
+              Validité d’un devis (jours)
+              <input name="quoteValidityDays" type="number" min={1} max={365} defaultValue={store.quoteValidityDays} className="adm-input" />
+            </label>
+            {(
+              [
+                ["paymentTerms", "Conditions de paiement"],
+                ["deliveryTerms", "Délais de livraison"],
+                ["documentNote", "Mention ajoutée à chaque document"],
+              ] as const
+            ).map(([name, label]) => (
+              <label key={name} className="adm-field sm:col-span-2">
+                {label}
+                <textarea name={name} rows={2} defaultValue={store[name]} className="adm-input" />
+              </label>
+            ))}
+            <label className="flex items-start gap-2 text-sm sm:col-span-2">
+              <input type="checkbox" name="vatExempt" defaultChecked={store.vatExempt} className="mt-1" />
+              <span>Régime IFU : ne pas appliquer la TVA (la mention « TVA non applicable » est imprimée).</span>
+            </label>
+            <label className="flex items-start gap-2 text-sm sm:col-span-2">
+              <input type="checkbox" name="stampOnCash" defaultChecked={store.stampOnCash} className="mt-1" />
+              <span>Ajouter le droit de timbre aux factures payées en espèces (1 %, 1,5 % ou 2 % selon le montant). Faites confirmer par votre comptable.</span>
+            </label>
+            <div className="sm:col-span-2">
+              <p className="mb-1 text-sm font-semibold">Cachet et signature (image), imprimé sur les documents</p>
+              {store.sealImage && (
+                <div className="mb-2 flex items-center gap-3">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={imageUrl(store.sealImage)} alt="Cachet actuel" className="h-20 rounded border bg-white object-contain" />
+                  <label className="flex items-center gap-2 text-sm text-rose-700">
+                    <input type="checkbox" name="removeSeal" /> Retirer
+                  </label>
+                </div>
+              )}
+              <input type="file" name="seal" accept="image/png,image/jpeg,image/webp" className="text-sm" />
+            </div>
+            {owner && <Submit className="adm-btn adm-btn-primary justify-self-start">Enregistrer</Submit>}
+          </fieldset>
+        </form>
+      </Card>
 
       <Card title="SYS Capital (ERP)" className="mb-5">
         {erp ? (

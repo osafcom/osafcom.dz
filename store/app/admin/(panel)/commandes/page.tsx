@@ -99,7 +99,8 @@ export default async function Orders({ searchParams }: PageProps<"/admin/command
               </td>
               <td className="adm-muted whitespace-nowrap">{formatDate(order.createdAt, true)}</td>
               <td>
-                <div className="font-medium">{order.customerName}</div>
+                <div className="font-medium">{order.company || order.customerName}</div>
+                {order.company && <div className="adm-muted text-xs">{order.customerName}</div>}
                 <div className="adm-muted text-xs">{displayPhone(order.phone)}</div>
               </td>
               <td>{wilayas.find((w) => w.code === order.wilaya)?.fr}</td>

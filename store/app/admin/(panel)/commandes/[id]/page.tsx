@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Submit } from "@/components/admin/buttons";
+import { OrderDocuments } from "@/components/admin/order-documents";
 import { Badge, Card, Empty, Flash, PageHeader, Table } from "@/components/admin/ui";
 import { requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -43,7 +44,7 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/ad
 
   return (
     <>
-      <PageHeader title={order.reference} subtitle={`${formatDate(order.createdAt, true)} · ${order.source === "web" ? "Boutique en ligne" : "Saisie par l’équipe"}`}>
+      <PageHeader title={order.reference} subtitle={`${formatDate(order.createdAt, true)} · ${order.source === "web" ? "Boutique en ligne" : order.source === "quote" ? "Devis accepté" : "Saisie par l’équipe"}`}>
         <Link href={`/admin/commandes/${order.id}/proforma`} className="adm-btn">
           <Printer className="size-4" />
           Facture proforma
@@ -61,7 +62,13 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/ad
             <input type="hidden" name="status" value={next} />
             <Submit
               className={`adm-btn ${next === "cancelled" || next === "returned" ? "adm-btn-danger" : position === 0 ? "adm-btn-primary" : ""}`}
-              confirm={next === "cancelled" || next === "returned" ? "Annuler ou retourner cette commande remet les articles en stock. Continuer ?" : undefined}
+              confirm={
+                next === "cancelled" || next === "returned"
+                  ? "Annuler ou retourner cette commande remet les articles en stock. Continuer ?"
+                  : next === "delivered"
+                    ? "Confirmer la remise au client ? Le bon de livraison est créé ou clos, et les garanties commencent aujourd’hui."
+                    : undefined
+              }
             >
               {ORDER_ACTION[next]}
             </Submit>
@@ -96,6 +103,8 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/ad
               <td className="whitespace-nowrap text-lg font-extrabold">{formatDZD(order.totalCents)}</td>
             </tr>
           </Table>
+
+          <OrderDocuments orderId={order.id} />
 
           <Card title="Paiements">
             {payments.length === 0 ? (

@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth";
 import { decodeCsv, parseCsv } from "@/lib/csv";
 import { db } from "@/lib/db";
-import { CONDITIONS, TAX_TYPES, categories, products } from "@/lib/db/schema";
+import { CONDITIONS, PRODUCT_KINDS, TAX_TYPES, categories, products } from "@/lib/db/schema";
 import { amount, int, isUuid, oneOf, parseSpecs, str, uuidOrNull } from "@/lib/forms";
 import { deleteImage, saveImage } from "@/lib/media";
 import { importProductRows, uniqueSlug } from "@/lib/product-admin";
@@ -56,6 +56,10 @@ export async function saveProduct(form: FormData) {
     descriptionFr: str(form, "descriptionFr", 8000),
     descriptionAr: str(form, "descriptionAr", 8000),
     descriptionEn: str(form, "descriptionEn", 8000),
+    kind: oneOf(form, "kind", PRODUCT_KINDS, "product"),
+    unit: str(form, "unit", 30) || "unité",
+    nameAr: str(form, "nameAr", 200),
+    nameEn: str(form, "nameEn", 200),
     specs: parseSpecs(str(form, "specs", 6000)),
     priceCents: price!,
     compareAtCents: amount(form, "compareAt"),

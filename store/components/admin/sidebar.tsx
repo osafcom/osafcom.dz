@@ -3,16 +3,21 @@
 import {
   Banknote,
   CalendarDays,
+  Contact,
   ExternalLink,
+  FileText,
   LayoutDashboard,
   LogOut,
   Menu,
   Package,
+  Receipt,
   RefreshCw,
   Rocket,
   Settings,
+  ShieldCheck,
   ShoppingCart,
   Tags,
+  Truck,
   Users,
   UserSquare2,
   X,
@@ -29,10 +34,25 @@ const groups = [
   {
     title: "Vente",
     links: [
+      { href: "/admin/devis", label: "Devis", icon: FileText, key: "requests" },
       { href: "/admin/commandes", label: "Commandes", icon: ShoppingCart, key: "orders" },
-      { href: "/admin/produits", label: "Produits", icon: Package },
-      { href: "/admin/categories", label: "Catégories", icon: Tags },
+      { href: "/admin/livraisons", label: "Livraisons", icon: Truck },
+      { href: "/admin/factures", label: "Factures", icon: Receipt },
       { href: "/admin/finances", label: "Finances", icon: Banknote },
+    ],
+  },
+  {
+    title: "Clients",
+    links: [
+      { href: "/admin/clients", label: "Clients", icon: Contact },
+      { href: "/admin/garanties", label: "Garanties & SAV", icon: ShieldCheck },
+    ],
+  },
+  {
+    title: "Catalogue",
+    links: [
+      { href: "/admin/produits", label: "Produits & services", icon: Package },
+      { href: "/admin/categories", label: "Catégories", icon: Tags },
     ],
   },
   {
@@ -55,9 +75,9 @@ const groups = [
 /** The phone's bottom bar; everything else is behind "Menu". */
 const tabs = [
   { href: "/admin", label: "Accueil", icon: LayoutDashboard },
+  { href: "/admin/devis", label: "Devis", icon: FileText, key: "requests" },
   { href: "/admin/commandes", label: "Commandes", icon: ShoppingCart, key: "orders" },
-  { href: "/admin/produits", label: "Produits", icon: Package },
-  { href: "/admin/prospects", label: "Prospects", icon: UserSquare2, key: "leads" },
+  { href: "/admin/clients", label: "Clients", icon: Contact },
 ];
 
 const Count = ({ value, className }: { value: number; className: string }) =>

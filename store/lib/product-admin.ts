@@ -68,6 +68,8 @@ export async function importProductRows(rows: Record<string, string>[]): Promise
       ...(row.condition || row.etat ? { condition: conditionFrom(row.condition || row.etat) } : {}),
       ...(row.summary || row.resume ? { summaryFr: (row.summary || row.resume).slice(0, 300) } : {}),
       ...(row.description ? { descriptionFr: row.description.slice(0, 8000) } : {}),
+      ...(row.type || row.genre ? { kind: (row.type || row.genre).toLowerCase().startsWith("serv") ? ("service" as const) : ("product" as const) } : {}),
+      ...(row.unit || row.unite ? { unit: (row.unit || row.unite).slice(0, 30) } : {}),
     };
     if (existing) {
       await db

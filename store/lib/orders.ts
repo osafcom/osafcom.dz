@@ -2,8 +2,10 @@ import "server-only";
 import { randomBytes } from "node:crypto";
 import { and, asc, eq, inArray, isNotNull, sql } from "drizzle-orm";
 import { z } from "zod";
+import { findOrCreateClient } from "./clients";
 import { db } from "./db";
 import { DELIVERY_MODES, PAYMENT_METHODS, orderEvents, orderItems, orders, products, transactions } from "./db/schema";
+import { statusFollowUp } from "./documents/flow";
 import { locales } from "./i18n/config";
 import { NEXT_STATUSES, RESTOCKING, type OrderStatus } from "./order-status";
 import { deliveryFee, getSettings } from "./settings";
@@ -90,7 +92,7 @@ export async function placeOrder(raw: unknown, options: { source?: "web" | "admi
         const rows = await tx
           .select()
           .from(products)
-          .where(and(inArray(products.id, ids), eq(products.active, true)))
+          .where(and(inArray(products.id, ids), eq(products.active, true), eq(products.kind, "product")))
           .orderBy(asc(products.id))
           .for("update");
         if (rows.length !== ids.length) throw new OrderError("gone");
@@ -109,6 +111,16 @@ export async function placeOrder(raw: unknown, options: { source?: "web" | "admi
           };
         });
         const subtotalCents = lines.reduce((sum, l) => sum + l.totalCents, 0);
+        const client = await findOrCreateClient(tx, {
+          name: input.name,
+          company: input.company,
+          phone,
+          email: input.email,
+          address: input.address,
+          commune: input.commune,
+          wilaya: input.wilaya,
+          nif: input.taxId,
+        });
 
         const [order] = await tx
           .insert(orders)
@@ -132,6 +144,7 @@ export async function placeOrder(raw: unknown, options: { source?: "web" | "admi
             locale: input.locale,
             source: options.source ?? "web",
             idempotencyKey: input.idempotencyKey,
+            clientId: client?.id,
           })
           .returning({ id: orders.id, reference: orders.reference, viewToken: orders.viewToken });
 
@@ -161,6 +174,7 @@ export async function placeOrder(raw: unknown, options: { source?: "web" | "admi
 }
 
 export async function transitionOrder(orderId: string, to: OrderStatus, userId: string | null): Promise<boolean> {
+  const followUp = await statusFollowUp(orderId, to);
   return db.transaction(async (tx) => {
     const [order] = await tx.select().from(orders).where(eq(orders.id, orderId)).for("update");
     if (!order || !NEXT_STATUSES[order.status].includes(to)) return false;
@@ -176,6 +190,7 @@ export async function transitionOrder(orderId: string, to: OrderStatus, userId: 
       }
     }
     await tx.insert(orderEvents).values({ orderId, userId, message: `Statut : ${order.status} → ${to}` });
+    await followUp(tx, userId);
     return true;
   });
 }

@@ -21,8 +21,9 @@ export default async function Products({ searchParams }: PageProps<"/admin/produ
   const search = await searchParams;
   const q = String(search.q ?? "").trim().slice(0, 60);
   const outOfStock = search.stock === "out";
+  const kind = search.type === "service" ? "service" : "product";
   const page = Math.max(1, Number(search.page) || 1);
-  const where = and(q ? searchCondition(q) : undefined, outOfStock ? and(eq(products.stock, 0), eq(products.active, true)) : undefined);
+  const where = and(eq(products.kind, kind), q ? searchCondition(q) : undefined, outOfStock ? and(eq(products.stock, 0), eq(products.active, true)) : undefined);
 
   const [rows, [{ total }]] = await Promise.all([
     db
@@ -35,12 +36,13 @@ export default async function Products({ searchParams }: PageProps<"/admin/produ
       .offset((page - 1) * PER_PAGE),
     db.select({ total: count() }).from(products).where(where),
   ]);
-  const link = (p: number) => `/admin/produits?${new URLSearchParams({ ...(q && { q }), ...(outOfStock && { stock: "out" }), page: String(p) })}`;
+  const link = (p: number) => `/admin/produits?${new URLSearchParams({ type: kind, ...(q && { q }), ...(outOfStock && { stock: "out" }), page: String(p) })}`;
 
   return (
     <>
-      <PageHeader title="Produits" subtitle={`${total} produit(s)`}>
+      <PageHeader title={kind === "service" ? "Services" : "Produits"} subtitle={`${total} ${kind === "service" ? "service(s), proposés sur la page devis" : "produit(s)"}`}>
         <form className="flex gap-2">
+          <input type="hidden" name="type" value={kind} />
           <input name="q" defaultValue={q} placeholder="Nom, marque, référence" className="adm-input w-56" />
           <button type="submit" className="adm-btn">
             Chercher
@@ -50,12 +52,19 @@ export default async function Products({ searchParams }: PageProps<"/admin/produ
           <Download className="size-4" />
           CSV
         </a>
-        <Link href="/admin/produits/nouveau" className="adm-btn adm-btn-primary">
+        <Link href={`/admin/produits/nouveau?type=${kind}`} className="adm-btn adm-btn-primary">
           <Plus className="size-4" />
-          Nouveau produit
+          {kind === "service" ? "Nouveau service" : "Nouveau produit"}
         </Link>
       </PageHeader>
       <Flash searchParams={searchParams} />
+      <div className="mb-4 flex gap-2">
+        {(["product", "service"] as const).map((k) => (
+          <Link key={k} href={`/admin/produits?type=${k}`} className={`adm-btn ${kind === k ? "adm-btn-dark" : ""}`}>
+            {k === "product" ? "Produits" : "Services"}
+          </Link>
+        ))}
+      </div>
 
       {outOfStock && (
         <p className="mb-3 text-sm">

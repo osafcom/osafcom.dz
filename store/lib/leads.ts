@@ -1,5 +1,6 @@
 import "server-only";
 import { z } from "zod";
+import { knownClientId } from "./clients";
 import { db } from "./db";
 import { LEAD_TYPES, leads } from "./db/schema";
 import { notifyTeam } from "./mail";
@@ -42,6 +43,7 @@ export async function createLead(raw: unknown): Promise<Lead | null> {
     .values({
       ...input,
       phone: normalizePhone(input.phone) ?? input.phone,
+      clientId: await knownClientId(input.phone, input.email),
       reference: reference(input.type === "quote" ? "DEV" : "L"),
     })
     .returning();

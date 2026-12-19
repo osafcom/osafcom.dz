@@ -25,6 +25,17 @@ export type StoreSettings = {
   defaultFee: Fee;
   wilayaFees: Record<string, Fee>;
   pickupEnabled: boolean;
+  // Quotes, delivery notes and invoices
+  legalForm: string;
+  capital: string;
+  activity: string;
+  vatExempt: boolean; // IFU regime: documents carry no TVA
+  stampOnCash: boolean; // add the droit de timbre to invoices paid in cash
+  quoteValidityDays: number;
+  paymentTerms: string;
+  deliveryTerms: string;
+  documentNote: string;
+  sealImage: string; // company stamp and signature, printed on documents
 };
 
 export const DEFAULT_SETTINGS: StoreSettings = {
@@ -46,6 +57,16 @@ export const DEFAULT_SETTINGS: StoreSettings = {
   defaultFee: { home: null, desk: null },
   wilayaFees: {},
   pickupEnabled: true,
+  legalForm: "SPAS",
+  capital: "",
+  activity: "Développement de logiciels et vente de matériel informatique",
+  vatExempt: false,
+  stampOnCash: true,
+  quoteValidityDays: 30,
+  paymentTerms: "Paiement à la livraison ou par virement (CCP, BaridiMob, banque).",
+  deliveryTerms: "Livraison sous 3 à 10 jours ouvrés après confirmation.",
+  documentNote: "",
+  sealImage: "",
 };
 
 export const getSettings = cache(async (): Promise<StoreSettings> => {

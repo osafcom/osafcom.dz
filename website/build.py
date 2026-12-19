@@ -151,8 +151,9 @@ env = Environment(loader=FileSystemLoader(str(SRC / "templates")), autoescape=se
 env.globals["href"] = href
 env.globals["is_ar"] = lambda s: bool(re.search(r"[؀-ۿ]", s))
 
-# The online store (../store). Build with STORE_URL= (empty) to publish the site without it.
-STORE_URL = os.environ.get("STORE_URL", "https://store.osafcom.dz").rstrip("/")
+# The online store (../store), served on the same domain by the proxy. Build with STORE_URL= (empty) to
+# publish the site without it.
+STORE_URL = os.environ.get("STORE_URL", "https://osafcom.dz").rstrip("/")
 # Where the contact form posts. The default is the store's lead inbox; a PHP host can use /contact.php.
 CONTACT_ENDPOINT = os.environ.get("CONTACT_ENDPOINT") or (f"{STORE_URL}/api/leads" if STORE_URL else "/contact.php")
 NAV_KEYS = ["projects", "services", *(["store"] if STORE_URL else []), "boutech", "capital", "about", "blog"]
@@ -166,7 +167,7 @@ def base_ctx(lang, slug, page, title, description, **extra):
         if k == "capital":
             nav.append({"key": k, "label": c["ui"]["nav"][k], "href": "https://sys.capital", "ext": True, "current": False})
         elif k == "store":
-            nav.append({"key": k, "label": c["ui"]["nav"][k], "href": f"{STORE_URL}/{lang}", "ext": False, "current": False})
+            nav.append({"key": k, "label": c["ui"]["nav"][k], "href": f"{STORE_URL}/{lang}/boutique", "ext": False, "current": False})
         else:
             nav.append({"key": k, "label": c["ui"]["nav"][k], "href": href(lang, k), "ext": False,
                         "current": slug == k or slug.startswith(k + "/")})
@@ -177,6 +178,7 @@ def base_ctx(lang, slug, page, title, description, **extra):
         "path": href(lang, slug), "title": title, "description": description, "alternates": alternates,
         "og_locale": OG_LOCALE[lang], "v": VERSION, "site": SITE, "footer": FOOTER[lang], "nav": nav, "langs": langs,
         "home_href": href(lang), "contact_href": href(lang, "contact"), "contact_endpoint": CONTACT_ENDPOINT, "with_3d": False, "noindex": False,
+        "quote_href": f"{STORE_URL}/{lang}/devis" if STORE_URL else "",
     }
     ctx.update(extra)
     return ctx
@@ -288,7 +290,8 @@ def write_sitemap(slugs):
             rows.append("  </url>")
     rows.append("</urlset>")
     (OUT / "sitemap.xml").write_text("\n".join(rows) + "\n", encoding="utf-8")
-    (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n", encoding="utf-8")
+    maps = [f"Sitemap: {SITE}/sitemap.xml", *([f"Sitemap: {SITE}/store-sitemap.xml"] if STORE_URL else [])]
+    (OUT / "robots.txt").write_text("User-agent: *\nAllow: /\n\n" + "\n".join(maps) + "\n", encoding="utf-8")
 
 
 def write_qr():

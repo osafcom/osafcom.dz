@@ -3,7 +3,8 @@
 import { redirect } from "next/navigation";
 import { requireOwner } from "@/lib/auth";
 import { erpConfig, importErpProducts, testErp } from "@/lib/erp";
-import { amount, str } from "@/lib/forms";
+import { amount, int, str } from "@/lib/forms";
+import { saveImage } from "@/lib/media";
 import { saveSettings, type Fee, type StoreSettings } from "@/lib/settings";
 import { normalizePhone } from "@/lib/text";
 import { wilayas } from "@/lib/wilayas";
@@ -17,6 +18,31 @@ export async function saveStoreInfo(form: FormData) {
   if (!phone || !whatsapp) redirect("/admin/reglages?flash=invalid");
   const patch: Partial<StoreSettings> = { phone: phone!, whatsapp: whatsapp!, pickupEnabled: form.get("pickupEnabled") === "on" };
   for (const key of TEXT) patch[key] = str(form, key, 200);
+  await saveSettings(patch);
+  redirect("/admin/reglages?flash=saved");
+}
+
+export async function saveDocumentSettings(form: FormData) {
+  await requireOwner();
+  const patch: Partial<StoreSettings> = {
+    legalForm: str(form, "legalForm", 60),
+    capital: str(form, "capital", 60),
+    activity: str(form, "activity", 200),
+    paymentTerms: str(form, "paymentTerms", 500),
+    deliveryTerms: str(form, "deliveryTerms", 500),
+    documentNote: str(form, "documentNote", 500),
+    quoteValidityDays: int(form, "quoteValidityDays", 30, 1, 365),
+    vatExempt: form.get("vatExempt") === "on",
+    stampOnCash: form.get("stampOnCash") === "on",
+  };
+  const seal = form.get("seal");
+  if (seal instanceof File && seal.size) {
+    try {
+      patch.sealImage = await saveImage(seal, { keepTransparency: true });
+    } catch {
+      redirect("/admin/reglages?flash=image");
+    }
+  } else if (form.get("removeSeal") === "on") patch.sealImage = "";
   await saveSettings(patch);
   redirect("/admin/reglages?flash=saved");
 }

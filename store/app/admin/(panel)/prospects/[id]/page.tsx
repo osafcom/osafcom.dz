@@ -1,5 +1,5 @@
 import { asc, desc, eq } from "drizzle-orm";
-import { Mail, MessageCircle, Phone } from "lucide-react";
+import { Mail, MessageCircle, Paperclip, Phone } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -7,9 +7,9 @@ import { Submit } from "@/components/admin/buttons";
 import { Badge, Card, Empty, Flash, PageHeader } from "@/components/admin/ui";
 import { requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { LEAD_STATUSES, leadActivities, leads, projects, users } from "@/lib/db/schema";
+import { LEAD_STATUSES, documents, leadActivities, leads, projects, users } from "@/lib/db/schema";
 import { formatDate, isUuid } from "@/lib/forms";
-import { DELIVERY_MODE, LEAD_STATUS, LEAD_TYPE } from "@/lib/labels";
+import { DELIVERY_MODE, DOC_STATUS, LEAD_STATUS, LEAD_TYPE } from "@/lib/labels";
 import { displayPhone } from "@/lib/text";
 import { wilayas } from "@/lib/wilayas";
 import { addActivity, convertToOrder, updateLead } from "../actions";
@@ -22,7 +22,7 @@ export default async function LeadPage({ params, searchParams }: PageProps<"/adm
   const [lead] = isUuid(id) ? await db.select().from(leads).where(eq(leads.id, id)) : [];
   if (!lead) notFound();
 
-  const [activities, team, projectList] = await Promise.all([
+  const [activities, team, projectList, papers] = await Promise.all([
     db
       .select({ a: leadActivities, by: users.name })
       .from(leadActivities)
@@ -31,13 +31,24 @@ export default async function LeadPage({ params, searchParams }: PageProps<"/adm
       .orderBy(desc(leadActivities.createdAt)),
     db.select({ id: users.id, name: users.name }).from(users).where(eq(users.active, true)).orderBy(asc(users.name)),
     db.select({ id: projects.id, name: projects.name }).from(projects).orderBy(asc(projects.name)),
+    db.select().from(documents).where(eq(documents.leadId, id)).orderBy(desc(documents.createdAt)),
   ]);
+  const request = papers.find((d) => d.kind === "request");
+  const quoteHref = request ? `/admin/devis/nouveau?demande=${request.id}` : lead.clientId ? `/admin/devis/nouveau?client=${lead.clientId}` : "/admin/devis/nouveau";
   const digits = lead.phone.replace(/\D/g, "");
   const convertible = lead.items.some((i) => i.productId) && lead.status !== "won" && lead.phone.startsWith("+213");
 
   return (
     <>
       <PageHeader title={lead.name} subtitle={`${lead.reference} · ${LEAD_TYPE[lead.type]} · ${lead.source} · ${formatDate(lead.createdAt, true)}`}>
+        <Link href={quoteHref} className="adm-btn adm-btn-primary">
+          Chiffrer un devis
+        </Link>
+        {lead.clientId && (
+          <Link href={`/admin/clients/${lead.clientId}`} className="adm-btn">
+            Fiche client
+          </Link>
+        )}
         <Link href="/admin/prospects" className="adm-btn">
           Retour
         </Link>
@@ -77,6 +88,12 @@ export default async function LeadPage({ params, searchParams }: PageProps<"/adm
               </div>
             )}
             {lead.message && <p className="mt-3 whitespace-pre-line rounded-lg bg-paper/70 p-3 text-sm">{lead.message}</p>}
+            {lead.attachment && (
+              <a href={`/admin/prospects/${lead.id}/piece`} className="adm-btn mt-3">
+                <Paperclip className="size-4" />
+                {lead.attachmentName || "Cahier des charges"}
+              </a>
+            )}
             {lead.items.length > 0 && (
               <ul className="mt-3 list-disc ps-5 text-sm">
                 {lead.items.map((i) => (
@@ -87,6 +104,22 @@ export default async function LeadPage({ params, searchParams }: PageProps<"/adm
               </ul>
             )}
           </Card>
+
+          {papers.length > 0 && (
+            <Card title="Documents">
+              <ul className="grid gap-2 text-sm">
+                {papers.map((d) => (
+                  <li key={d.id} className="flex flex-wrap items-center gap-2">
+                    <Link href={d.kind === "quote" ? `/admin/devis/${d.id}` : `/admin/documents/${d.id}/pdf`} className="font-mono font-semibold hover:text-accent">
+                      {d.number}
+                    </Link>
+                    <Badge tone={DOC_STATUS[d.status].tone}>{DOC_STATUS[d.status].label}</Badge>
+                    <span className="adm-muted">{formatDate(d.createdAt, true)}</span>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          )}
 
           <Card title="Suivi">
             <form action={addActivity} className="mb-4 flex gap-2">

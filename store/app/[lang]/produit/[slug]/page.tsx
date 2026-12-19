@@ -1,7 +1,7 @@
 import { FileText, MessageCircle, ShieldCheck, Truck } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { AddToCart } from "@/components/store/add-to-cart";
 import { CategoryIcon } from "@/components/store/category-icon";
 import { Gallery } from "@/components/store/gallery";
@@ -32,6 +32,8 @@ export default async function ProductPage({ params }: PageProps<"/[lang]/produit
   const found = await getProductBySlug(decodeURIComponent(slug));
   if (!found) notFound();
   const { product, category } = found;
+  // A service has no shop page: it is asked for on the quote page.
+  if (product.kind === "service") redirect(`/${lang}/devis?produit=${product.slug}`);
   const t = getDictionary(lang);
   const [related, store] = await Promise.all([relatedProducts(product), getSettings()]);
 

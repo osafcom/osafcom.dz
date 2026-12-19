@@ -45,6 +45,7 @@ export function searchCondition(q: string): SQL | undefined {
 export async function listProducts(filters: ProductFilters) {
   const where = and(
     eq(products.active, true),
+    eq(products.kind, "product"),
     filters.q ? searchCondition(filters.q) : undefined,
     filters.category ? eq(categories.slug, filters.category) : undefined,
     filters.brand ? eq(products.brand, filters.brand) : undefined,
@@ -91,7 +92,7 @@ export const listCategories = cache(() =>
       count: sql<number>`count(${products.id})::int`,
     })
     .from(categories)
-    .leftJoin(products, and(eq(products.categoryId, categories.id), eq(products.active, true)))
+    .leftJoin(products, and(eq(products.categoryId, categories.id), eq(products.active, true), eq(products.kind, "product")))
     .groupBy(categories.id)
     .orderBy(asc(categories.position), asc(categories.nameFr)),
 );
@@ -100,7 +101,7 @@ export async function listBrands(): Promise<string[]> {
   const rows = await db
     .selectDistinct({ brand: products.brand })
     .from(products)
-    .where(and(eq(products.active, true), ne(products.brand, "")))
+    .where(and(eq(products.active, true), eq(products.kind, "product"), ne(products.brand, "")))
     .orderBy(asc(products.brand));
   return rows.map((r) => r.brand);
 }
@@ -126,12 +127,12 @@ export const featuredProducts = (limit = 8) =>
   db
     .select()
     .from(products)
-    .where(and(eq(products.active, true), eq(products.featured, true)))
+    .where(and(eq(products.active, true), eq(products.kind, "product"), eq(products.featured, true)))
     .orderBy(desc(products.updatedAt))
     .limit(limit);
 
 export const latestProducts = (limit = 8) =>
-  db.select().from(products).where(eq(products.active, true)).orderBy(desc(products.createdAt)).limit(limit);
+  db.select().from(products).where(and(eq(products.active, true), eq(products.kind, "product"))).orderBy(desc(products.createdAt)).limit(limit);
 
 export function relatedProducts(product: Pick<Product, "id" | "categoryId">, limit = 4) {
   return db
@@ -146,4 +147,22 @@ export function relatedProducts(product: Pick<Product, "id" | "categoryId">, lim
     )
     .orderBy(desc(products.featured), desc(products.createdAt))
     .limit(limit);
+}
+
+/** What the quote page offers: every active service, and products matching a search. */
+export const listServices = () =>
+  db
+    .select()
+    .from(products)
+    .where(and(eq(products.active, true), eq(products.kind, "service")))
+    .orderBy(desc(products.featured), asc(products.name));
+
+export async function searchForQuote(q: string) {
+  const rows = await db
+    .select({ id: products.id, name: products.name, unit: products.unit, kind: products.kind })
+    .from(products)
+    .where(and(eq(products.active, true), searchCondition(q)))
+    .orderBy(asc(products.name))
+    .limit(8);
+  return rows;
 }

@@ -6,8 +6,10 @@ import {
   integer,
   jsonb,
   pgTable,
+  primaryKey,
   text,
   timestamp,
+  uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
 
@@ -19,6 +21,11 @@ const updatedAt = () => timestamp("updated_at", { withTimezone: true }).notNull(
 
 export const TAX_TYPES = ["TVA_19", "TVA_9", "EXEMPT"] as const;
 export const CONDITIONS = ["new", "refurbished", "used"] as const;
+export const PRODUCT_KINDS = ["product", "service"] as const;
+export const CLIENT_TYPES = ["individual", "company", "public"] as const;
+export const DOCUMENT_KINDS = ["request", "quote", "purchase_order", "delivery_note", "invoice", "credit_note"] as const;
+export const DOCUMENT_STATUSES = ["received", "quoted", "draft", "sent", "accepted", "declined", "issued", "prepared", "delivered", "cancelled"] as const;
+export const CLAIM_STATUSES = ["open", "diagnosing", "repairing", "replaced", "rejected", "closed"] as const;
 export const ORDER_STATUSES = ["new", "confirmed", "preparing", "shipped", "delivered", "cancelled", "returned"] as const;
 export const DELIVERY_MODES = ["home", "desk", "pickup"] as const;
 export const PAYMENT_METHODS = ["cod", "transfer"] as const;
@@ -39,6 +46,30 @@ export const CONTENT_STATUSES = ["idea", "draft", "scheduled", "published"] as c
 
 export type Spec = { label: string; value: string };
 export type LeadItem = { productId?: string; name: string; quantity: number };
+
+export const clients = pgTable(
+  "clients",
+  {
+    id: id(),
+    type: text("type", { enum: CLIENT_TYPES }).notNull().default("individual"),
+    name: text("name").notNull(), // the person, or the company's legal name
+    contactName: text("contact_name").notNull().default(""),
+    phone: text("phone").notNull().default(""),
+    email: text("email").notNull().default(""),
+    address: text("address").notNull().default(""),
+    wilaya: integer("wilaya"),
+    commune: text("commune").notNull().default(""),
+    legalForm: text("legal_form").notNull().default(""),
+    rc: text("rc").notNull().default(""),
+    nif: text("nif").notNull().default(""),
+    nis: text("nis").notNull().default(""),
+    ai: text("ai").notNull().default(""),
+    notes: text("notes").notNull().default(""),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("clients_phone_idx").on(t.phone), index("clients_email_idx").on(t.email)],
+);
 
 export const users = pgTable("users", {
   id: id(),
@@ -87,7 +118,11 @@ export const products = pgTable(
     id: id(),
     slug: text("slug").notNull().unique(),
     sku: text("sku").unique(),
+    kind: text("kind", { enum: PRODUCT_KINDS }).notNull().default("product"),
     name: text("name").notNull(),
+    nameAr: text("name_ar").notNull().default(""),
+    nameEn: text("name_en").notNull().default(""),
+    unit: text("unit").notNull().default("unité"),
     brand: text("brand").notNull().default(""),
     categoryId: uuid("category_id").references(() => categories.id, { onDelete: "set null" }),
     summaryFr: text("summary_fr").notNull().default(""),
@@ -136,7 +171,8 @@ export const orders = pgTable(
     deliveryCents: money("delivery_cents"), // null = confirmed by phone
     totalCents: money("total_cents").notNull(),
     locale: text("locale").notNull().default("fr"),
-    source: text("source", { enum: ["web", "admin"] }).notNull().default("web"),
+    source: text("source", { enum: ["web", "admin", "quote"] }).notNull().default("web"),
+    clientId: uuid("client_id").references(() => clients.id, { onDelete: "set null" }),
     idempotencyKey: text("idempotency_key").unique(),
     erpState: text("erp_state", { enum: ERP_STATES }).notNull().default("off"),
     erpOrderId: text("erp_order_id"),
@@ -247,6 +283,9 @@ export const leads = pgTable(
     assigneeId: uuid("assignee_id").references(() => users.id, { onDelete: "set null" }),
     projectId: uuid("project_id").references(() => projects.id, { onDelete: "set null" }),
     followUpOn: date("follow_up_on"),
+    clientId: uuid("client_id").references(() => clients.id, { onDelete: "set null" }),
+    attachment: text("attachment").notNull().default(""), // stored file name of a call for tenders (PDF)
+    attachmentName: text("attachment_name").notNull().default(""),
     lostReason: text("lost_reason").notNull().default(""),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
@@ -285,3 +324,85 @@ export const transactions = pgTable(
   },
   (t) => [index("transactions_order_idx").on(t.orderId), index("transactions_date_idx").on(t.occurredOn)],
 );
+
+// Commercial documents (quote requests, quotes, purchase orders, delivery notes, invoices).
+// Each keeps a signed snapshot of what was issued; the QR code on it leads back here.
+export const documents = pgTable(
+  "documents",
+  {
+    id: id(),
+    kind: text("kind", { enum: DOCUMENT_KINDS }).notNull(),
+    year: integer("year").notNull(),
+    seq: integer("seq").notNull(),
+    number: text("number").notNull().unique(),
+    status: text("status", { enum: DOCUMENT_STATUSES }).notNull(),
+    token: text("token").notNull().unique(), // secret part of the public link
+    clientId: uuid("client_id").references(() => clients.id, { onDelete: "set null" }),
+    leadId: uuid("lead_id").references(() => leads.id, { onDelete: "set null" }),
+    orderId: uuid("order_id").references(() => orders.id, { onDelete: "set null" }),
+    parentId: uuid("parent_id"), // request → quote → purchase order; invoice → credit note
+    data: jsonb("data").$type<import("../documents/types").DocumentData>().notNull(),
+    totalCents: money("total_cents").notNull().default(0),
+    signature: text("signature").notNull().default(""),
+    validUntil: date("valid_until"),
+    respondedAt: timestamp("responded_at", { withTimezone: true }),
+    response: jsonb("response").$type<{ name: string; phone: string; ip: string; note: string }>(),
+    createdBy: uuid("created_by").references(() => users.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    uniqueIndex("documents_number_idx").on(t.kind, t.year, t.seq),
+    index("documents_kind_status_idx").on(t.kind, t.status),
+    index("documents_client_idx").on(t.clientId),
+    index("documents_order_idx").on(t.orderId),
+  ],
+);
+
+export const documentCounters = pgTable(
+  "document_counters",
+  { kind: text("kind").notNull(), year: integer("year").notNull(), value: integer("value").notNull() },
+  (t) => [primaryKey({ columns: [t.kind, t.year] })],
+);
+
+export const warranties = pgTable(
+  "warranties",
+  {
+    id: id(),
+    clientId: uuid("client_id").references(() => clients.id, { onDelete: "set null" }),
+    orderId: uuid("order_id").references(() => orders.id, { onDelete: "set null" }),
+    documentId: uuid("document_id").references(() => documents.id, { onDelete: "set null" }), // the delivery note
+    productId: uuid("product_id").references(() => products.id, { onDelete: "set null" }),
+    name: text("name").notNull(),
+    serial: text("serial").notNull().default(""),
+    months: integer("months").notNull(),
+    startsOn: date("starts_on").notNull(),
+    endsOn: date("ends_on").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("warranties_ends_idx").on(t.endsOn), index("warranties_serial_idx").on(t.serial), index("warranties_client_idx").on(t.clientId)],
+);
+
+export const warrantyClaims = pgTable(
+  "warranty_claims",
+  {
+    id: id(),
+    warrantyId: uuid("warranty_id").notNull().references(() => warranties.id, { onDelete: "cascade" }),
+    status: text("status", { enum: CLAIM_STATUSES }).notNull().default("open"),
+    description: text("description").notNull(),
+    resolution: text("resolution").notNull().default(""),
+    openedAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("warranty_claims_status_idx").on(t.status)],
+);
+
+export const pushSubscriptions = pgTable("push_subscriptions", {
+  id: id(),
+  userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  endpoint: text("endpoint").notNull().unique(),
+  p256dh: text("p256dh").notNull(),
+  auth: text("auth").notNull(),
+  userAgent: text("user_agent").notNull().default(""),
+  createdAt: createdAt(),
+});

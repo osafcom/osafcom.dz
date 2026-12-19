@@ -9,7 +9,7 @@
     <p class="label" data-fade>{{ c.pages.services.label }}</p>
     {{ ui.big(c.pages.services.lines, 'h1', 'd-page mt-6') }}
     <p class="page-hero__lead" data-fade style="--d:300ms">{{ s.title }} {{ s.lead }}</p>
-    <div class="page-hero__actions" data-fade style="--d:420ms"><a class="btn btn-accent" href="{{ contact_href }}">{{ s.cta }} {{ ui.arrow_icon() }}</a></div>
+    <div class="page-hero__actions" data-fade style="--d:420ms"><a class="btn btn-accent" href="{{ contact_href }}">{{ s.cta }} {{ ui.arrow_icon() }}</a>{% if quote_href %} <a class="btn btn-line" href="{{ quote_href }}">{{ c.ui.quote }} {{ ui.arrow_icon() }}</a>{% endif %}</div>
   </div>
 </section>
 

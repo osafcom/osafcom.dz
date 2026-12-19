@@ -2,21 +2,41 @@
 
 One Next.js app with two faces:
 
-- **The store** (`store.osafcom.dz`): catalogue, cart, checkout, order tracking and quote
-  requests in French, Arabic and English. Cash on delivery, CCP, BaridiMob or bank transfer,
-  confirmed by phone. There is no online card payment.
-- **The Hub** (`hub.osafcom.dz`, or `/admin`): the team's private back office.
+- **The store** (`osafcom.dz/fr/boutique`, also `/ar` and `/en`): catalogue, cart, checkout, order
+  tracking and quote requests, on the same domain as the company website. Cash on delivery, CCP,
+  BaridiMob or bank transfer, confirmed by phone. There is no online card payment.
+- **The Hub** (`hub.osafcom.dz`, or `/admin`): the team's private back office. It keeps its own
+  name so that its session cookie never travels with the public pages.
 
 | Hub page | What it is for |
 | --- | --- |
 | Tableau de bord | What needs attention today, and the priority-1 projects |
-| Commandes | Confirm, ship, deliver; record payments; print a proforma invoice |
-| Produits, Catégories | The catalogue, with pictures and CSV import/export |
-| Finances | Money in and out, and what is still to collect |
+| Devis | Quotes: from a client's request or from scratch, signed, shared by WhatsApp or link |
+| Commandes | Confirm, deliver, invoice; record payments; the order's documents |
+| Livraisons, Factures | Delivery notes on the way; invoices and what is still to collect |
+| Finances | Money in and out |
+| Clients | One record per client: orders, documents, warranties |
+| Garanties & SAV | Every warranty, opened at delivery, and the after-sales claims |
+| Produits & services, Catégories | The catalogue, with pictures and CSV import/export |
 | Prospects | Quote requests and website messages as a sales pipeline |
 | Projets | Every product and client project: stage, next action, tasks, launch checklist |
 | Marketing | The publication calendar |
-| Équipe, Réglages | Accounts, legal details, delivery fees, ERP connection |
+| Équipe, Réglages | Accounts, legal details, documents, notifications, delivery fees, ERP |
+
+## From request to invoice
+
+1. A client builds a request on `/fr/devis` (products, services, their own specification as a
+   PDF) and downloads it, signed, with a QR code.
+2. In the Hub the request is priced into a **devis** and sent to the client.
+3. The client scans the QR code and accepts: the order and its **bon de commande** are created.
+4. The delivery is prepared with serial numbers: **bon de livraison**. Confirming it (or marking
+   the order delivered) starts the warranties.
+5. The **facture** is issued from the order, with the amount in words and the stamp duty on cash
+   payments. Numbers have no gaps; a wrong invoice is cancelled by a **facture d’avoir**.
+
+Every document carries an Ed25519 signature and a QR code to a page that checks it. This proves a
+paper came from the Hub unchanged; it is **not** the qualified electronic signature of law 15-04,
+which needs a certificate from an accredited provider.
 
 ## The Hub on a phone
 
@@ -24,6 +44,9 @@ The Hub installs as an app, without the App Store. On an iPhone, open `https://h
 Safari, tap **Share**, then **Add to Home Screen**. On Android, Chrome offers **Install app**.
 It needs a connection: offline it only shows a retry screen, and no business data is kept on the
 phone. The session lasts 14 days, then asks for the password again.
+
+Notifications (new order, quote request, quote accepted or refused, website message): in the
+installed app, open **Réglages → Notifications** and turn them on, once on each phone.
 
 ## Run it on your machine
 
@@ -43,7 +66,7 @@ interactively.
 
 ## Put it on the server
 
-Point `store.osafcom.dz` and `hub.osafcom.dz` (A records) at the server, then, from
+Point `osafcom.dz`, `hub.osafcom.dz` and `store.osafcom.dz` (A records) at the server, then, from
 `store/deploy/`:
 
 ```bash
@@ -57,7 +80,8 @@ Then connect the edge proxy (the Caddy that already serves osafcom.dz):
 
 1. In its `docker-compose.yml`, add `osafcom` to the caddy service's `networks`, and under the
    top-level `networks` add `osafcom: { name: osafcom-edge, external: true }`.
-2. Append [`deploy/Caddyfile.snippet`](deploy/Caddyfile.snippet) to its `Caddyfile`.
+2. Merge [`deploy/Caddyfile.snippet`](deploy/Caddyfile.snippet) into its `Caddyfile`: the
+   `osafcom.dz` block gains the store's paths.
 3. `docker compose up -d` there, then restart the Caddy container so it reads the new `Caddyfile`.
 
 Finally publish the website (`../website/site`): it links to the store and sends its contact
@@ -70,7 +94,9 @@ migrations run on start.
 
 ## First day with it
 
-1. **Réglages**: company details (RC, NIF, NIS, AI), bank and CCP, delivery fees per wilaya.
+1. **Réglages**: company details (RC, NIF, NIS, AI), bank and CCP, delivery fees per wilaya, and
+   under **Devis, bons et factures** the legal form, capital, terms and a picture of the stamp.
+   Fill these before sending the first document: what is printed cannot be changed afterwards.
 2. **Catégories** and **Produits**: add products, or import a CSV from Excel. Columns: `nom` and
    `prix` (DA, tax included), then optionally `référence`, `marque`, `catégorie`, `quantité`,
    `garantie`, `état`, `résumé`, `description` (the English names of the export work too). An

@@ -5,6 +5,8 @@
 const config = {
   poweredByHeader: false,
   turbopack: { root: import.meta.dirname },
+  // Loaded from node_modules at run time: PDFKit reads its own data files.
+  serverExternalPackages: ["pdfkit", "web-push"],
   // Product photos are sent through proxy.ts, which keeps only 10 MB of a request unless told
   // otherwise. Both limits stay above the 20 MB the product form accepts.
   experimental: { serverActions: { bodySizeLimit: "22mb" }, proxyClientMaxBodySize: "22mb" },

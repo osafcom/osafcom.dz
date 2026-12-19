@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { decodeCsv, parseCsv, toCsv } from "../lib/csv";
+import { computeTotals, stampDuty } from "../lib/documents/totals";
+import { amountInWords, numberToWords } from "../lib/documents/words";
 import { erpSteps } from "../lib/erp";
 import { parseSpecs } from "../lib/forms";
 import { formatDZD, htFromTtc, parseDZD, ttcFromHt } from "../lib/money";
@@ -96,4 +98,32 @@ test("passwords are hashed with a salt and verified", async () => {
   assert.equal(await verifyPassword("correct horse battery", a), true);
   assert.equal(await verifyPassword("wrong", a), false);
   assert.equal(await verifyPassword("x", "not-a-hash"), false);
+});
+
+test("stamp duty on cash payments follows the 2025 brackets", () => {
+  const dz = (n: number) => n * 100;
+  assert.deepEqual([300, 301, 30_000, 30_001, 50_000, 100_000, 100_001].map((n) => stampDuty(dz(n)) / 100), [0, 5, 300, 451.5, 750, 1500, 2002]);
+});
+
+test("document totals apply the discount per tax rate, then TVA and stamp duty", () => {
+  const lines = [
+    { quantity: 2, unitHtCents: 1_000_000, taxRate: 0.19 },
+    { quantity: 1, unitHtCents: 500_000, taxRate: 0.09 },
+  ];
+  const t = computeTotals(lines, { discountPercent: 10, cashStamp: true });
+  assert.deepEqual([t.grossCents, t.discountCents, t.htCents, t.taxCents, t.ttcCents, t.stampCents, t.netCents], [2_500_000, 250_000, 2_250_000, 382_500, 2_632_500, 26_400, 2_658_900]);
+  assert.equal(computeTotals(lines, { vatExempt: true }).ttcCents, 2_500_000);
+});
+
+test("amounts are written in French words", () => {
+  const words = [0, 21, 71, 80, 81, 99, 200, 201, 1000, 80_000, 200_000, 1_000_000].map(numberToWords);
+  assert.deepEqual(words, ["zéro", "vingt et un", "soixante et onze", "quatre-vingts", "quatre-vingt-un", "quatre-vingt-dix-neuf", "deux cents", "deux cent un", "mille", "quatre-vingt mille", "deux cent mille", "un million"]);
+  assert.equal(amountInWords(17_240_050), "Cent soixante-douze mille quatre cents dinars algériens et cinquante centimes");
+  assert.equal(amountInWords(100_000_000), "Un million de dinars algériens");
+});
+
+test("Arabic words keep their spaces and read right to left in documents", async () => {
+  const { visualOrder } = await import("../lib/documents/pdf");
+  assert.deepEqual(visualOrder("مطعم الشرفة"), ["الشرفة", " ", "مطعم"]);
+  assert.deepEqual(visualOrder("Client : مطعم الشرفة (Médéa)"), ["Client", " ", ":", " ", "الشرفة", " ", "مطعم", " ", "(Médéa)"]);
 });

@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://osafcom.dz/sitemap.xml
+Sitemap: https://osafcom.dz/store-sitemap.xml

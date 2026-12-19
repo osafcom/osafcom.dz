@@ -12,8 +12,8 @@ export async function GET() {
     .leftJoin(categories, eq(categories.id, products.categoryId))
     .orderBy(asc(products.name));
   const csv = toCsv(
-    ["name", "price", "sku", "brand", "category", "stock", "warranty", "condition", "summary", "description"],
-    rows.map(({ p, category }) => [p.name, p.priceCents / 100, p.sku, p.brand, category, p.stock, p.warrantyMonths, p.condition, p.summaryFr, p.descriptionFr]),
+    ["name", "price", "sku", "brand", "category", "stock", "warranty", "condition", "summary", "description", "type", "unit"],
+    rows.map(({ p, category }) => [p.name, p.priceCents / 100, p.sku, p.brand, category, p.stock, p.warrantyMonths, p.condition, p.summaryFr, p.descriptionFr, p.kind, p.unit]),
   );
   return new Response(csv, {
     headers: { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": 'attachment; filename="produits.csv"' },

@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import { QuoteForm } from "@/components/store/lead-form";
-import { getProductBySlug } from "@/lib/catalog";
+import { QuoteBuilder } from "@/components/store/quote-builder";
+import { getProductBySlug, listServices } from "@/lib/catalog";
 import { getDictionary, type Locale } from "@/lib/i18n";
+import { wilayas } from "@/lib/wilayas";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/devis">): Promise<Metadata> {
   const lang = (await params).lang as Locale;
@@ -14,18 +15,20 @@ export default async function QuotePage({ params, searchParams }: PageProps<"/[l
   const search = await searchParams;
   const t = getDictionary(lang);
   const slug = String(search.produit ?? "");
-  const found = slug ? await getProductBySlug(slug) : null;
+  const [found, services] = await Promise.all([slug ? getProductBySlug(slug) : null, listServices()]);
+  const localName = (p: (typeof services)[number]) => (lang === "ar" ? p.nameAr : lang === "en" ? p.nameEn : "") || p.name;
 
   return (
     <div className="wrap max-w-4xl py-8 sm:py-12">
       <h1 className="display d-page">{t.quote.title}</h1>
       <p className="mb-8 mt-4 max-w-2xl text-white/65">{t.quote.lead}</p>
-      <QuoteForm
+      <QuoteBuilder
         lang={lang}
         t={t.quote}
-        checkout={t.checkout}
+        services={services.map((s) => ({ id: s.id, name: localName(s), summary: (lang === "ar" ? s.summaryAr : lang === "en" ? s.summaryEn : s.summaryFr) || s.summaryFr, unit: s.unit }))}
         initialItems={found ? [{ productId: found.product.id, name: found.product.name, quantity: 1 }] : []}
         fromCart={search.panier === "1"}
+        wilayas={wilayas.map((w) => ({ code: w.code, name: lang === "ar" ? w.ar : w.fr }))}
       />
     </div>
   );

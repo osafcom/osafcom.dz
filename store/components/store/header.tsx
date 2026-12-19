@@ -1,13 +1,14 @@
 "use client";
 
-import { ArrowUpRight, Menu, Search, ShoppingBag, X } from "lucide-react";
+import { Menu, Search, ShoppingBag, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { locales, type Locale } from "@/lib/i18n/config";
+import { websiteUrl } from "@/lib/website";
 import { useCart } from "./cart";
 
-type Nav = { home: string; shop: string; quote: string; track: string; cart: string; site: string; menu: string; search: string; close: string };
+type Nav = { home: string; shop: string; quote: string; track: string; cart: string; site: string; menu: string; search: string; close: string; projects: string; services: string };
 
 const names: Record<Locale, string> = { fr: "FR", ar: "ع", en: "EN" };
 
@@ -39,21 +40,22 @@ export function Header({ lang, t, searchPlaceholder }: { lang: Locale; t: Nav; s
   return (
     <header className="no-print fixed inset-x-0 top-0 z-50 border-b border-white/[0.06] bg-night/85 backdrop-blur-xl">
       <div className="wrap flex h-[4.25rem] items-center gap-4 lg:gap-8">
-        <Link href={`/${lang}`} className="flex shrink-0 items-center gap-2.5" aria-label="OSAFCOM Store">
+        <a href={websiteUrl(lang)} className="flex shrink-0 items-center gap-2.5" aria-label="OSAFCOM">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/brand/osafcom-wordmark-dark.png" alt="OSAFCOM" className="h-5 w-auto" />
           <span className="label rounded-full border border-accent/50 px-2 py-0.5 text-accent">Store</span>
-        </Link>
+        </a>
         <nav className="hidden items-center gap-6 text-sm lg:flex">
           {links.map((l) => (
-            <Link key={l.href} href={l.href} aria-current={active(l.href) ? "page" : undefined} className="text-white/65 transition-colors hover:text-white aria-[current=page]:text-white">
+            <Link key={l.href} href={l.href} aria-current={active(l.href) ? "page" : undefined} className="whitespace-nowrap text-white/65 transition-colors hover:text-white aria-[current=page]:text-white">
               {l.label}
             </Link>
           ))}
-          <a href="https://osafcom.dz" className="inline-flex items-center gap-1 text-white/45 hover:text-white">
-            {t.site}
-            <ArrowUpRight className="size-3.5 rtl:-scale-x-100" />
-          </a>
+          {(["projects", "services"] as const).map((page) => (
+            <a key={page} href={websiteUrl(lang, page)} className="hidden text-white/45 transition-colors hover:text-white xl:block">
+              {t[page]}
+            </a>
+          ))}
         </nav>
         <div className="ms-auto flex items-center gap-2 sm:gap-3">
           {search("hidden w-64 md:block xl:w-80")}
@@ -80,14 +82,19 @@ export function Header({ lang, t, searchPlaceholder }: { lang: Locale; t: Nav; s
           <div className="wrap py-6">
             {search("mb-6 md:hidden")}
             <nav className="grid">
-              {[{ href: `/${lang}`, label: t.home }, ...links].map((l) => (
+              <a href={websiteUrl(lang)} className="display border-b border-white/10 py-4 text-3xl">
+                {t.home}
+              </a>
+              {links.map((l) => (
                 <Link key={l.href} href={l.href} onClick={() => setOpen(false)} className="display border-b border-white/10 py-4 text-3xl">
                   {l.label}
                 </Link>
               ))}
-              <a href="https://osafcom.dz" className="py-4 text-white/60">
-                {t.site} ↗
-              </a>
+              {(["projects", "services", "about"] as const).map((page) => (
+                <a key={page} href={websiteUrl(lang, page)} className="py-2 text-white/60">
+                  {page === "about" ? t.site : t[page]}
+                </a>
+              ))}
             </nav>
             <div className="mt-6 flex gap-2">
               {locales.map((locale) => (
