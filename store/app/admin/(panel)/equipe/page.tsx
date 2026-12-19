@@ -8,6 +8,7 @@ import { users } from "@/lib/db/schema";
 import { formatDate } from "@/lib/forms";
 import { MIN_PASSWORD_LENGTH } from "@/lib/password";
 import { addUser, changeOwnPassword, resetPassword, setActive } from "./actions";
+import { TeamStats } from "@/components/admin/stats";
 
 export const metadata: Metadata = { title: "Équipe" };
 
@@ -26,6 +27,7 @@ export default async function Team({ searchParams }: PageProps<"/admin/equipe">)
     <>
       <PageHeader title="Équipe" subtitle="Les personnes qui ont accès au Hub." />
       <Flash searchParams={searchParams} />
+      <TeamStats />
       <Table head={["Nom", "Rôle", "Dernière connexion", "Accès", ""]}>
         {rows.map((u) => (
           <tr key={u.id}>

@@ -10,6 +10,7 @@ import { isExpired } from "@/lib/documents/store";
 import { formatDate, today } from "@/lib/forms";
 import { DOC_STATUS } from "@/lib/labels";
 import { formatDZD } from "@/lib/money";
+import { QuoteStats } from "@/components/admin/stats";
 
 export const metadata: Metadata = { title: "Devis" };
 
@@ -37,6 +38,7 @@ export default async function QuotesPage({ searchParams }: PageProps<"/admin/dev
         </Link>
       </PageHeader>
       <Flash searchParams={searchParams} />
+      <QuoteStats />
 
       {requests.length > 0 && (
         <Card title={`Demandes à chiffrer (${requests.length})`} className="mb-5">

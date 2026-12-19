@@ -11,6 +11,7 @@ import { getSettings, type StoreSettings } from "@/lib/settings";
 import { displayPhone } from "@/lib/text";
 import { wilayas } from "@/lib/wilayas";
 import { importFromErp, saveDeliveryFees, saveDocumentSettings, saveStoreInfo, testErpConnection, testEmail } from "./actions";
+import { DocumentStats } from "@/components/admin/stats";
 
 export const metadata: Metadata = { title: "Réglages" };
 
@@ -46,6 +47,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/admin/r
     <>
       <PageHeader title="Réglages" subtitle={owner ? "Informations affichées sur la boutique et les factures." : "Lecture seule : seul un propriétaire peut modifier."} />
       <Flash searchParams={searchParams} />
+      <DocumentStats />
 
       <Card title="E-mail" className="mb-5">
         {mailConfigured() ? (

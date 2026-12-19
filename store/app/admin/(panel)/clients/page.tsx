@@ -9,6 +9,7 @@ import { formatDate } from "@/lib/forms";
 import { displayPhone } from "@/lib/text";
 import { wilayas } from "@/lib/wilayas";
 import { addClient } from "./actions";
+import { ClientStats } from "@/components/admin/stats";
 
 export const metadata: Metadata = { title: "Clients" };
 
@@ -27,6 +28,7 @@ export default async function ClientsPage({ searchParams }: PageProps<"/admin/cl
         </form>
       </PageHeader>
       <Flash searchParams={searchParams} />
+      <ClientStats />
 
       <details className="adm-card mb-5 p-4">
         <summary className="flex cursor-pointer items-center gap-2 font-semibold">

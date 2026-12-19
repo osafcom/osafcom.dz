@@ -11,6 +11,7 @@ import { formatDate, today } from "@/lib/forms";
 import { HEALTH, PROJECT_KIND, PROJECT_STAGE } from "@/lib/labels";
 import portfolio from "@/lib/portfolio.json";
 import { createProject, importPortfolio } from "./actions";
+import { ProjectStats } from "@/components/admin/stats";
 
 export const metadata: Metadata = { title: "Projets" };
 
@@ -46,6 +47,7 @@ export default async function Projects({ searchParams }: PageProps<"/admin/proje
         )}
       </PageHeader>
       <Flash searchParams={searchParams} />
+      <ProjectStats />
 
       <Card className="mb-5">
         <form action={createProject} className="flex flex-wrap items-end gap-3">

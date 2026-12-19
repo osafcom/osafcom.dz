@@ -14,6 +14,7 @@ import { getDocument, isExpired } from "@/lib/documents/store";
 import { formatDate } from "@/lib/forms";
 import { DOC_STATUS } from "@/lib/labels";
 import { answerForClientAction, cancelQuoteAction, sendQuoteAction } from "../actions";
+import { OneQuoteStats } from "@/components/admin/stats";
 
 export const metadata: Metadata = { title: "Devis" };
 
@@ -33,6 +34,7 @@ export default async function QuotePage({ params, searchParams }: PageProps<"/ad
         </Link>
       </PageHeader>
       <Flash searchParams={searchParams} />
+      <OneQuoteStats quote={quote} />
 
       <div className="adm-card mb-5 flex flex-wrap items-center gap-3 p-4">
         <Badge tone={DOC_STATUS[state].tone}>{DOC_STATUS[state].label}</Badge>

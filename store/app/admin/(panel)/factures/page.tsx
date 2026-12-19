@@ -7,6 +7,7 @@ import { db } from "@/lib/db";
 import { documents, transactions } from "@/lib/db/schema";
 import { formatDate, today } from "@/lib/forms";
 import { formatDZD } from "@/lib/money";
+import { MoneyStats } from "@/components/admin/stats";
 
 export const metadata: Metadata = { title: "Factures" };
 
@@ -25,19 +26,12 @@ export default async function InvoicesPage({ searchParams }: PageProps<"/admin/f
         .groupBy(transactions.orderId)
     : [];
   const paidOf = (orderId: string | null) => Number(payments.find((p) => p.orderId === orderId)?.paid ?? 0);
-  const issued = rows.filter((r) => r.kind === "invoice" && r.status === "issued");
-  const month = today().slice(0, 7);
-  const billed = issued.filter((r) => r.data.issuedAt.startsWith(month)).reduce((s, r) => s + r.totalCents, 0);
-  const due = issued.reduce((s, r) => s + Math.max(0, r.totalCents - paidOf(r.orderId)), 0);
 
   return (
     <>
       <PageHeader title="Factures" subtitle="Numérotées sans trou ; une erreur se corrige par un avoir." />
       <Flash searchParams={searchParams} />
-      <div className="mb-5 grid grid-cols-2 gap-3">
-        <Stat label="Facturé ce mois" value={formatDZD(billed)} />
-        <Stat label="Reste à encaisser" value={formatDZD(due)} />
-      </div>
+      <MoneyStats focus="invoices" />
       {rows.length === 0 ? (
         <Card>
           <Empty>Aucune facture. Depuis une commande, choisissez « Facturer ».</Empty>

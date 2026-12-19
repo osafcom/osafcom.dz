@@ -10,6 +10,7 @@ import { formatDate, today } from "@/lib/forms";
 import { CHANNEL, CONTENT_STATUS } from "@/lib/labels";
 import { formatDZD } from "@/lib/money";
 import { addContent, deleteContent, updateContent } from "./actions";
+import { MarketingStats } from "@/components/admin/stats";
 
 export const metadata: Metadata = { title: "Marketing" };
 
@@ -41,6 +42,7 @@ export default async function Marketing({ searchParams }: PageProps<"/admin/mark
     <>
       <PageHeader title="Marketing" subtitle={`Budget prévu ce mois : ${formatDZD(monthBudget)}`} />
       <Flash searchParams={searchParams} />
+      <MarketingStats />
 
       <Card title="Nouveau contenu" className="mb-5">
         <form action={addContent} className="grid items-end gap-3 sm:grid-cols-2 xl:grid-cols-6">

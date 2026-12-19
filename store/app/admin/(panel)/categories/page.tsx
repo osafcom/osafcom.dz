@@ -5,6 +5,7 @@ import { categoryIcons } from "@/components/store/category-icon";
 import { requireUser } from "@/lib/auth";
 import { listCategories } from "@/lib/catalog";
 import { deleteCategory, saveCategory } from "../produits/actions";
+import { CatalogStats } from "@/components/admin/stats";
 
 export const metadata: Metadata = { title: "Catégories" };
 
@@ -49,6 +50,7 @@ export default async function Categories({ searchParams }: PageProps<"/admin/cat
     <>
       <PageHeader title="Catégories" subtitle="Elles organisent la boutique et la page d’accueil." />
       <Flash searchParams={searchParams} />
+      <CatalogStats view="categories" />
       <Card title="Ajouter une catégorie">
         <form action={saveCategory} className={grid}>
           <Fields />

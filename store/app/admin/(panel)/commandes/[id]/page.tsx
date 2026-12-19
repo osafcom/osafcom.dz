@@ -19,6 +19,7 @@ import { getOrder } from "@/lib/orders";
 import { displayPhone } from "@/lib/text";
 import { wilayas } from "@/lib/wilayas";
 import { changeStatus, recordPayment, saveNotes, sendToErp, updateDelivery } from "../actions";
+import { OneOrderStats } from "@/components/admin/stats";
 
 export const metadata: Metadata = { title: "Commande" };
 
@@ -52,6 +53,7 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/ad
         </Link>
       </PageHeader>
       <Flash searchParams={searchParams} />
+      <OneOrderStats orderId={order.id} />
 
       <div className="adm-card mb-5 flex flex-wrap items-center gap-3 p-4">
         <Badge tone={ORDER_STATUS[order.status].tone}>{ORDER_STATUS[order.status].label}</Badge>

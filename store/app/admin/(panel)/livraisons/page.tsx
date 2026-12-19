@@ -9,6 +9,7 @@ import { documents } from "@/lib/db/schema";
 import { formatDate } from "@/lib/forms";
 import { DOC_STATUS } from "@/lib/labels";
 import { confirmDelivery } from "../commandes/documents";
+import { CareStats } from "@/components/admin/stats";
 
 export const metadata: Metadata = { title: "Livraisons" };
 
@@ -20,6 +21,7 @@ export default async function DeliveriesPage({ searchParams }: PageProps<"/admin
     <>
       <PageHeader title="Livraisons" subtitle={`${waiting} bon(s) à remettre`} />
       <Flash searchParams={searchParams} />
+      <CareStats view="deliveries" />
       {notes.length === 0 ? (
         <Card>
           <Empty>Aucun bon de livraison. Ouvrez une commande et choisissez « Préparer la livraison ».</Empty>

@@ -13,6 +13,7 @@ import { DELIVERY_MODE, DOC_STATUS, LEAD_STATUS, LEAD_TYPE } from "@/lib/labels"
 import { displayPhone } from "@/lib/text";
 import { wilayas } from "@/lib/wilayas";
 import { addActivity, convertToOrder, updateLead } from "../actions";
+import { OneLeadStats } from "@/components/admin/stats";
 
 export const metadata: Metadata = { title: "Prospect" };
 
@@ -72,6 +73,7 @@ export default async function LeadPage({ params, searchParams }: PageProps<"/adm
         )}
       </PageHeader>
       <Flash searchParams={searchParams} />
+      <OneLeadStats leadId={lead.id} />
 
       <div className="grid items-start gap-5 xl:grid-cols-[1.3fr_1fr]">
         <div className="grid gap-5">

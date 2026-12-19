@@ -11,6 +11,7 @@ import { PROJECT_HEALTH, PROJECT_KINDS, PROJECT_STAGES, TASK_AREAS, content, lea
 import { formatDate, today } from "@/lib/forms";
 import { CHANNEL, CONTENT_STATUS, HEALTH, LEAD_STATUS, PROJECT_KIND, PROJECT_STAGE, TASK_AREA, TASK_STATUS } from "@/lib/labels";
 import { addLaunchChecklist, addTask, deleteProject, deleteTask, saveProject, setTaskStatus } from "../actions";
+import { OneProjectStats } from "@/components/admin/stats";
 
 export const metadata: Metadata = { title: "Projet" };
 
@@ -73,6 +74,7 @@ export default async function ProjectPage({ params, searchParams }: PageProps<"/
         )}
       </PageHeader>
       <Flash searchParams={searchParams} />
+      <OneProjectStats projectId={project.id} />
 
       <div className="grid items-start gap-5 xl:grid-cols-[1fr_1.1fr]">
         <div className="grid gap-5">

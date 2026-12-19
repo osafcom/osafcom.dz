@@ -2,6 +2,7 @@
 
 import {
   Banknote,
+  BarChart3,
   CalendarDays,
   Contact,
   ExternalLink,
@@ -29,7 +30,10 @@ import { useEffect, useState, useTransition } from "react";
 const groups = [
   {
     title: "Pilotage",
-    links: [{ href: "/admin", label: "Tableau de bord", icon: LayoutDashboard }],
+    links: [
+      { href: "/admin", label: "Tableau de bord", icon: LayoutDashboard },
+      { href: "/admin/statistiques", label: "Statistiques", icon: BarChart3 },
+    ],
   },
   {
     title: "Vente",

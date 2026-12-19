@@ -149,3 +149,47 @@ test("missing legal mentions are listed for the seller and a professional buyer"
   assert.deepEqual(missingMentions(full, { name: "Amine", address: "Alger" }, false), { seller: [], buyer: [] });
   assert.deepEqual(missingMentions({ ...full, nis: "" }, { name: "SARL Y" }, true), { seller: ["NIS"], buyer: ["forme juridique", "activité", "adresse", "RC", "NIF", "NIS"] });
 });
+
+test("statistics periods start on the first day of a month", async () => {
+  const s = await import("../lib/stats/compute");
+  assert.equal(s.monthsBefore("2026-01", 1), "2025-12");
+  assert.deepEqual(["mois", "trimestre", "annee", "12m", "tout"].map((p) => s.periodStart(s.periodFrom(p), "2026-12-19")), ["2026-12-01", "2026-10-01", "2026-01-01", "2026-01-01", ""]);
+  assert.equal(s.periodFrom("nonsense"), "12m");
+  assert.equal(s.dayOf(new Date("2026-03-31T23:30:00Z")), "2026-04-01"); // Algiers is an hour ahead
+});
+
+test("statistics count money owed, quotes won and prospects converted", async () => {
+  const s = await import("../lib/stats/compute");
+  const doc = (kind: string, status: string, total: number, issued: string, extra: Record<string, unknown> = {}) =>
+    ({ id: `${kind}-${issued}-${total}`, kind, status, number: "N", totalCents: total, createdAt: new Date(issued), respondedAt: null, validUntil: null, clientId: null, orderId: null, data: { issuedAt: issued, buyer: { name: "A" }, lines: [] }, ...extra }) as unknown as import("../lib/stats/compute").Doc;
+  const tx = (direction: string, amountCents: number, occurredOn: string, orderId: string | null = null, status = "confirmed") =>
+    ({ direction, amountCents, occurredOn, orderId, status, method: "cash", category: "sale", projectId: null }) as unknown as import("../lib/stats/compute").Tx;
+
+  const money = s.moneyStats(
+    [doc("invoice", "issued", 10_000, "2026-12-01", { orderId: "o1" }), doc("invoice", "issued", 5_000, "2026-08-01", { orderId: "o2" }), doc("invoice", "cancelled", 999, "2026-12-02")],
+    [tx("in", 4_000, "2026-12-03", "o1"), tx("out", 1_500, "2026-12-04"), tx("in", 7_000, "2026-12-05", "o1", "cancelled")],
+    "2026-12-19",
+    "2026-01-01",
+  );
+  assert.deepEqual([money.billed, money.invoices, money.collected, money.spent, money.due, money.unpaid, money.oldest], [15_000, 2, 4_000, 1_500, 11_000, 2, 140]);
+  assert.deepEqual(money.aging.map((a) => a.value), [6_000, 0, 0, 5_000]);
+  assert.deepEqual([money.billedByMonth.at(-1), money.billedByMonth.at(-5)], [10_000, 5_000]);
+
+  const quotes = s.quoteStats(
+    [
+      doc("quote", "accepted", 100, "2026-12-01", { respondedAt: new Date("2026-12-04T10:00:00Z") }),
+      doc("quote", "declined", 200, "2026-12-02"),
+      doc("quote", "sent", 300, "2026-11-01", { validUntil: "2026-11-15" }),
+      doc("quote", "sent", 400, "2026-12-03", { validUntil: "2027-01-02" }),
+      doc("quote", "draft", 500, "2026-12-03"),
+    ],
+    "2026-12-19",
+    "",
+  );
+  assert.deepEqual([quotes.issued, quotes.accepted, quotes.declined, quotes.expired, quotes.pending, quotes.drafts, quotes.acceptance, quotes.pendingValue], [4, 1, 1, 1, 1, 1, 33, 400]);
+
+  const lead = (status: string, valueCents: number) => ({ status, valueCents, createdAt: new Date("2026-12-01"), updatedAt: new Date("2026-12-01"), followUpOn: "2026-12-10", source: "website", type: "contact", needs: [], lostReason: "" }) as unknown as import("../lib/stats/compute").Lead;
+  const leads = s.leadStats([lead("new", 100), lead("won", 200), lead("lost", 0), lead("lost", 0)], "2026-12-19", "");
+  assert.deepEqual([leads.open, leads.pipeline, leads.conversion, leads.overdue, leads.unanswered], [1, 100, 33, 1, 1]);
+  assert.deepEqual(s.tally([{ k: "b" }, { k: "a" }, { k: "b" }, { k: "" }], (r) => r.k), [{ label: "b", value: 2 }, { label: "a", value: 1 }]);
+});

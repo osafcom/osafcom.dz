@@ -12,6 +12,7 @@ import { formatDate, today } from "@/lib/forms";
 import { ORDER_STATUS, TX_CATEGORY, TX_METHOD } from "@/lib/labels";
 import { formatDZD } from "@/lib/money";
 import { addTransaction, cancelTransaction } from "./actions";
+import { MoneyStats, PaymentStats } from "@/components/admin/stats";
 
 export const metadata: Metadata = { title: "Finances" };
 
@@ -52,6 +53,10 @@ export default async function Finances({ searchParams }: PageProps<"/admin/finan
         <Stat label="Solde du mois" value={formatDZD(income - spent)} />
         <Stat label="À encaisser" value={formatDZD(owedTotal)} hint={`${owed.length} commande(s)`} />
       </div>
+
+      <h2 className="adm-h2 mb-3 mt-6">Sur 12 mois</h2>
+      <MoneyStats focus="cash" />
+      <PaymentStats />
 
       <Card title="Nouvelle écriture" className="mt-5">
         <form action={addTransaction} className="grid items-end gap-3 sm:grid-cols-3 xl:grid-cols-6">

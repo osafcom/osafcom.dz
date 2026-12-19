@@ -11,6 +11,7 @@ import { formatDate, today } from "@/lib/forms";
 import { LEAD_STATUS, LEAD_TYPE } from "@/lib/labels";
 import { formatDZD } from "@/lib/money";
 import { addLead } from "./actions";
+import { LeadStats } from "@/components/admin/stats";
 
 export const metadata: Metadata = { title: "Prospects" };
 
@@ -50,6 +51,7 @@ export default async function Leads({ searchParams }: PageProps<"/admin/prospect
         </form>
       </PageHeader>
       <Flash searchParams={searchParams} />
+      <LeadStats />
 
       <details className="adm-card mb-5 p-4">
         <summary className="flex items-center gap-2 font-semibold">

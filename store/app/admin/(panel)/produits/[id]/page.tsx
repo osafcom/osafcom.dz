@@ -12,6 +12,7 @@ import { products } from "@/lib/db/schema";
 import { isUuid } from "@/lib/forms";
 import { storeUrl } from "@/lib/site";
 import { deleteProduct } from "../actions";
+import { OneProductStats } from "@/components/admin/stats";
 
 export const metadata: Metadata = { title: "Produit" };
 
@@ -42,6 +43,7 @@ export default async function EditProduct({ params, searchParams }: PageProps<"/
         </form>
       </PageHeader>
       <Flash searchParams={searchParams} />
+      <OneProductStats productId={product.id} />
       <ProductForm key={product.updatedAt.getTime()} product={product} />
     </>
   );

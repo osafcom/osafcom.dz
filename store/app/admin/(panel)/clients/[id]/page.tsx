@@ -13,6 +13,7 @@ import { formatDZD } from "@/lib/money";
 import { displayPhone } from "@/lib/text";
 import { wilayas } from "@/lib/wilayas";
 import { updateClient } from "../actions";
+import { OneClientStats } from "@/components/admin/stats";
 
 export const metadata: Metadata = { title: "Client" };
 
@@ -54,6 +55,7 @@ export default async function ClientPage({ params, searchParams }: PageProps<"/a
         </Link>
       </PageHeader>
       <Flash searchParams={searchParams} />
+      <OneClientStats clientId={client.id} />
 
       <div className="grid items-start gap-5 xl:grid-cols-[1.4fr_1fr]">
         <div className="grid gap-5">

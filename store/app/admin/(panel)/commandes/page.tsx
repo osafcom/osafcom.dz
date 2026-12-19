@@ -11,6 +11,7 @@ import { formatDZD } from "@/lib/money";
 import { paymentState } from "@/lib/order-status";
 import { displayPhone, normalizePhone } from "@/lib/text";
 import { wilayas } from "@/lib/wilayas";
+import { OrderStats } from "@/components/admin/stats";
 
 export const metadata: Metadata = { title: "Commandes" };
 
@@ -74,6 +75,7 @@ export default async function Orders({ searchParams }: PageProps<"/admin/command
         </form>
       </PageHeader>
       <Flash searchParams={searchParams} />
+      <OrderStats />
 
       <nav className="mb-4 flex flex-wrap gap-2">
         <Link href={link({ q })} className={`adm-btn ${!status && !erp ? "adm-btn-dark" : ""}`}>

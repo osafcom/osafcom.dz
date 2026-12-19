@@ -233,6 +233,21 @@
   .adm-table td { padding: 0.7rem 0.9rem; border-bottom: 1px solid #efefea; vertical-align: middle; }
   .adm-table tr:last-child td { border-bottom: 0; }
   .adm-table tbody tr:hover { background: #fafaf7; }
+  /* Statistics: monthly columns and ranked bars. */
+  .viz-cols { display: flex; align-items: stretch; gap: 3px; height: 10rem; }
+  .viz-col { position: relative; display: flex; flex: 1; flex-direction: column; min-width: 0; outline: none; }
+  .viz-bars { display: flex; flex: 1; align-items: flex-end; justify-content: center; gap: 2px; border-bottom: 1px solid #d6d6ce; }
+  .viz-col:hover .viz-bars, .viz-col:focus-visible .viz-bars { background: #f1f1ec; }
+  .viz-bars > span { flex: 1; max-width: 1.4rem; border-radius: 4px 4px 0 0; }
+  .viz-x { margin-top: 4px; overflow: hidden; text-align: center; white-space: nowrap; font-size: 0.62rem; color: #77777d; }
+  .viz-tip { position: absolute; bottom: calc(100% - 1.5rem); left: 50%; z-index: 20; display: none; transform: translateX(-50%); border-radius: 0.5rem; background: #17171b; padding: 0.45rem 0.6rem; white-space: nowrap; font-size: 0.72rem; line-height: 1.55; color: #fff; pointer-events: none; }
+  .viz-col:nth-child(-n + 3) .viz-tip { left: 0; transform: none; }
+  .viz-col:nth-last-child(-n + 3) .viz-tip { right: 0; left: auto; transform: none; }
+  .viz-col:hover .viz-tip, .viz-col:focus-visible .viz-tip { display: grid; }
+  .viz-tip i, .viz-legend i { display: inline-block; width: 0.6rem; height: 0.6rem; margin-inline-end: 0.35rem; border-radius: 2px; }
+  .viz-legend { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; margin-top: 0.6rem; font-size: 0.75rem; color: #55555b; }
+  .viz-track { height: 0.45rem; margin-top: 0.2rem; border-radius: 9999px; background: #eeeee9; }
+  .viz-track > div { height: 100%; border-radius: 9999px; }
   .badge { display: inline-flex; align-items: center; gap: 0.3rem; border-radius: 9999px; padding: 0.15rem 0.6rem; font-size: 0.72rem; font-weight: 600; white-space: nowrap; }
   .badge-gray { background: #ececE7; color: #4a4a50; }
   .badge-blue { background: #e3edfb; color: #10488f; }

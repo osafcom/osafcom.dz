@@ -8,6 +8,7 @@ import { documents, leads, orders, products, projects, tasks, transactions, warr
 import { formatDate, today } from "@/lib/forms";
 import { HEALTH, LEAD_STATUS, ORDER_STATUS, PROJECT_STAGE } from "@/lib/labels";
 import { formatDZD } from "@/lib/money";
+import { DashboardTrends } from "@/components/admin/stats";
 
 export const metadata: Metadata = { title: "Tableau de bord" };
 
@@ -219,6 +220,8 @@ export default async function Dashboard({ searchParams }: PageProps<"/admin">) {
           )}
         </Card>
       </div>
+
+      <DashboardTrends />
     </>
   );
 }

@@ -10,6 +10,7 @@ import { clients, warranties, warrantyClaims } from "@/lib/db/schema";
 import { formatDate, today } from "@/lib/forms";
 import { CLAIM_STATUS } from "@/lib/labels";
 import { openClaim, updateClaim } from "./actions";
+import { CareStats } from "@/components/admin/stats";
 
 export const metadata: Metadata = { title: "Garanties" };
 
@@ -61,6 +62,7 @@ export default async function WarrantiesPage({ searchParams }: PageProps<"/admin
         </form>
       </PageHeader>
       <Flash searchParams={searchParams} />
+      <CareStats view="warranties" />
 
       {claims.length > 0 && (
         <Card title={`Réclamations en cours (${claims.length})`} className="mb-5">

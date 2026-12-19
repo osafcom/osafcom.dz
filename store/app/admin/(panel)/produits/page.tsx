@@ -11,6 +11,7 @@ import { categories, products } from "@/lib/db/schema";
 import { formatDZD } from "@/lib/money";
 import { imageUrl } from "@/lib/product";
 import { importCsv } from "./actions";
+import { CatalogStats, SalesStats } from "@/components/admin/stats";
 
 export const metadata: Metadata = { title: "Produits" };
 
@@ -58,6 +59,8 @@ export default async function Products({ searchParams }: PageProps<"/admin/produ
         </Link>
       </PageHeader>
       <Flash searchParams={searchParams} />
+      <CatalogStats />
+      <SalesStats />
       <div className="mb-4 flex gap-2">
         {(["product", "service"] as const).map((k) => (
           <Link key={k} href={`/admin/produits?type=${k}`} className={`adm-btn ${kind === k ? "adm-btn-dark" : ""}`}>
