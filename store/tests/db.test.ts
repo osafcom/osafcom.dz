@@ -35,7 +35,7 @@ describe("orders and ERP", { skip: !url && "TEST_DATABASE_URL is not set" }, () 
   });
 
   beforeEach(async () => {
-    await client`truncate orders, order_items, order_events, products, categories, transactions, settings, rate_limits, clients, documents, document_counters, warranties, warranty_claims, push_subscriptions, leads, users cascade`;
+    await client`truncate orders, order_items, order_events, products, categories, transactions, settings, rate_limits, clients, documents, document_counters, warranties, warranty_claims, push_subscriptions, leads, suppliers, filings, journal_entries, users cascade`;
   });
 
   after(async () => {

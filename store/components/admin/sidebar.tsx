@@ -3,6 +3,13 @@
 import {
   Banknote,
   BarChart3,
+  BookOpenCheck,
+  Building2,
+  Gavel,
+  Landmark,
+  NotebookPen,
+  Scale,
+  ShoppingBasket,
   CalendarDays,
   Contact,
   ExternalLink,
@@ -51,6 +58,26 @@ const groups = [
       { href: "/admin/clients", label: "Clients", icon: Contact },
       { href: "/admin/garanties", label: "Garanties & SAV", icon: ShieldCheck },
     ],
+  },
+  {
+    title: "Achats",
+    links: [
+      { href: "/admin/achats", label: "Achats & dépenses", icon: ShoppingBasket },
+      { href: "/admin/fournisseurs", label: "Fournisseurs", icon: Building2 },
+      { href: "/admin/consultations", label: "Comparer les offres", icon: Scale },
+    ],
+  },
+  {
+    title: "Comptabilité & fiscalité",
+    links: [
+      { href: "/admin/declarations", label: "Déclarations G50", icon: Landmark },
+      { href: "/admin/bilan", label: "Bilan, TCR & IBS", icon: BookOpenCheck },
+      { href: "/admin/ecritures", label: "Écritures", icon: NotebookPen },
+    ],
+  },
+  {
+    title: "Marchés publics",
+    links: [{ href: "/admin/marches", label: "Appels d’offres", icon: Gavel }],
   },
   {
     title: "Catalogue",

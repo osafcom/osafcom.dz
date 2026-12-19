@@ -59,6 +59,7 @@ export default async function Finances({ searchParams }: PageProps<"/admin/finan
       <PaymentStats />
 
       <Card title="Nouvelle écriture" className="mt-5">
+        <p className="adm-muted mb-3 text-xs">Les paiements de G50 et d’IBS s’enregistrent dans la déclaration : ils apparaissent ici automatiquement.</p>
         <form action={addTransaction} className="grid items-end gap-3 sm:grid-cols-3 xl:grid-cols-6">
           <label className="adm-field">
             Sens

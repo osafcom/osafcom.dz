@@ -19,7 +19,7 @@ export function formatDZD(cents: number, locale: "fr" | "ar" | "en" = "fr"): str
   const number = new Intl.NumberFormat(locale === "en" ? "en-US" : "fr-FR", {
     minimumFractionDigits: hasCents ? 2 : 0,
     maximumFractionDigits: 2,
-  }).format(cents / 100);
+  }).format(cents / 100 || 0); // never "-0"
   if (locale === "ar") return `${number} دج`;
   if (locale === "en") return `DZD ${number}`;
   return `${number} DA`;

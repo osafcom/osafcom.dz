@@ -340,6 +340,28 @@ export async function renderPdf(doc: Document): Promise<Buffer> {
     y = w.text(`${amountInWords(t.netCents)}${data.vatExempt ? "" : " toutes taxes comprises"}.`, MARGIN, y, WIDTH, { bold: true });
   }
 
+  // Signature and stamp (article 4). An empty "stamp here" label alone is not worth a second page,
+  // unless the document is one the law wants stamped.
+  const legal = doc.kind === "invoice" || doc.kind === "credit_note" || doc.kind === "delivery_note";
+  const room = doc.kind === "delivery_note" ? 88 : seal ? 78 : 50;
+  const signature = () => {
+    w.text("Cachet et signature du vendeur", MARGIN + half + 14, y, half, { size: 8, bold: true, color: MUTED, align: "right" });
+    if (seal) pdf.image(seal, MARGIN + WIDTH - 130, y + 12, { fit: [130, 64], align: "right" });
+  };
+  // On a priced document the signature sits beside the terms, so it rarely needs a page of its own.
+  const beside = priced && doc.kind !== "request" && (!!seal || legal);
+  const termsWidth = beside ? WIDTH - 180 : WIDTH;
+  let signedTo = 0; // where the signature ends, on the page it is on
+  let signedPage = 0;
+  if (beside) {
+    if (y + 10 + room > BOTTOM) newPage();
+    y += 10;
+    signature();
+    signedTo = y + room;
+    signedPage = pdf.bufferedPageRange().count;
+    y -= 10;
+  }
+
   // Terms
   const sections: [string, string][] = [
     ["Votre besoin", data.message ?? ""],
@@ -356,27 +378,23 @@ export async function renderPdf(doc: Document): Promise<Buffer> {
   for (const [heading, body] of sections) {
     if (!body) continue;
     if (y + 30 > BOTTOM) newPage();
-    y = w.text(heading, MARGIN, y + 10, WIDTH, { size: 8, bold: true, color: MUTED });
-    for (const line of w.wrap(body, WIDTH, {})) {
+    y = w.text(heading, MARGIN, y + 10, termsWidth, { size: 8, bold: true, color: MUTED });
+    for (const line of w.wrap(body, termsWidth, {})) {
       if (y + 13 > BOTTOM) newPage();
-      y = w.text(line, MARGIN, y, WIDTH);
+      y = w.text(line, MARGIN, y, termsWidth);
     }
   }
+  if (signedPage === pdf.bufferedPageRange().count) y = Math.max(y, signedTo);
 
-  // Signature and stamp (article 4). An empty "stamp here" label alone is not worth a second page,
-  // unless the document is one the law wants stamped.
-  const legal = doc.kind === "invoice" || doc.kind === "credit_note" || doc.kind === "delivery_note";
-  const room = doc.kind === "delivery_note" ? 88 : seal ? 78 : 50;
   const fits = y + room <= BOTTOM;
-  if (doc.kind !== "request" && (fits || seal || legal)) {
+  if (!beside && doc.kind !== "request" && (fits || seal || legal)) {
     if (!fits) newPage();
     y += 10;
     if (doc.kind === "delivery_note") {
       w.text("Réception par le client (nom, date, signature)", MARGIN, y, half, { size: 8, bold: true, color: MUTED });
       pdf.roundedRect(MARGIN, y + 14, half, 62, 6).strokeColor(RULE).stroke();
     }
-    w.text("Cachet et signature du vendeur", MARGIN + half + 14, y, half, { size: 8, bold: true, color: MUTED, align: "right" });
-    if (seal) pdf.image(seal, MARGIN + WIDTH - 130, y + 12, { fit: [130, 64], align: "right" });
+    signature();
   }
 
   // On every page: its number. After the first, which carries the letterhead: the company's identity

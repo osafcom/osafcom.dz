@@ -61,6 +61,7 @@ export const TX_CATEGORY: Labels<typeof TX_CATEGORIES> = {
   salary: "Salaires",
   hosting: "Hébergement",
   other: "Autre",
+  tax: "Impôts et taxes",
 };
 
 export const TX_METHOD: Labels<typeof TX_METHODS> = {

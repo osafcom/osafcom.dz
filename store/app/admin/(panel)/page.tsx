@@ -2,12 +2,16 @@ import { and, asc, count, desc, eq, gte, inArray, isNotNull, lte, ne, notInArray
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Badge, Card, Empty, Flash, PageHeader, Stat } from "@/components/admin/ui";
+import { declarations, stateOf } from "@/lib/accounting/g50";
+import { loadFacts } from "@/lib/accounting/load";
 import { requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { documents, leads, orders, products, projects, tasks, transactions, warranties, warrantyClaims } from "@/lib/db/schema";
+import { documents, leads, markets, orders, products, projects, tasks, transactions, warranties, warrantyClaims } from "@/lib/db/schema";
 import { formatDate, today } from "@/lib/forms";
 import { HEALTH, LEAD_STATUS, ORDER_STATUS, PROJECT_STAGE } from "@/lib/labels";
+import { deadlines } from "@/lib/markets";
 import { formatDZD } from "@/lib/money";
+import { monthName } from "@/lib/stats/compute";
 import { DashboardTrends } from "@/components/admin/stats";
 
 export const metadata: Metadata = { title: "Tableau de bord" };
@@ -81,6 +85,14 @@ export default async function Dashboard({ searchParams }: PageProps<"/admin">) {
   const openFollowUps = followUps.filter((l) => !(l.type === "quote" && requests.some((r) => r.leadId === l.id)));
   const todo = newOrders.length + openFollowUps.length + dueTasks.length + requests.length + toDeliver.length + claims.length;
 
+  // Returns past their date, and tender dates within two weeks.
+  const [facts, tenders] = await Promise.all([loadFacts(), db.select().from(markets).where(notInArray(markets.stage, ["lost", "abandoned"]))]);
+  const late = declarations(facts.sales, facts.purchases, facts.movements, { startMonth: facts.tax.startMonth, openingCreditCents: facts.tax.openingVatCreditCents, until: day }).filter(
+    (d) => stateOf(d, facts.filings.find((f) => f.kind === "g50" && f.period === d.month), day) === "late",
+  );
+  const horizon = new Date(Date.parse(`${day}T12:00:00Z`) + 14 * 86_400_000).toISOString().slice(0, 10);
+  const coming = tenders.flatMap((m) => deadlines(m, day).filter((x) => x.date <= horizon).map((x) => ({ ...x, m }))).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 5);
+
   return (
     <>
       <PageHeader title={`Bonjour ${user.name.split(" ")[0]}`} subtitle="Ce qui demande votre attention aujourd’hui." />
@@ -103,6 +115,27 @@ export default async function Dashboard({ searchParams }: PageProps<"/admin">) {
             Voir
           </Link>
         </p>
+      )}
+
+      {late.length > 0 && (
+        <p role="alert" className="mt-4 rounded-xl border border-rose-300 bg-rose-50 px-4 py-3 text-sm text-rose-900">
+          <strong>G50 en retard :</strong> {late.map((d) => monthName(d.month, true)).join(", ")} — TVA à payer {formatDZD(late.reduce((sum, d) => sum + d.dueCents, 0))}.{" "}
+          <Link href="/admin/declarations" className="font-semibold underline">
+            Voir les déclarations
+          </Link>
+        </p>
+      )}
+      {coming.length > 0 && (
+        <ul className="mt-4 grid gap-1 rounded-xl border border-sky-300 bg-sky-50 px-4 py-3 text-sm text-sky-950">
+          {coming.map((c, i) => (
+            <li key={i}>
+              <strong>{formatDate(c.date)}</strong> · {c.label} ·{" "}
+              <Link href={`/admin/marches/${c.m.id}`} className="underline">
+                {c.m.authority} — {c.m.title}
+              </Link>
+            </li>
+          ))}
+        </ul>
       )}
 
       <div className="mt-5 grid items-start gap-5 xl:grid-cols-2">

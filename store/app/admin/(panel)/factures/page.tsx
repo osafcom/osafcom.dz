@@ -29,7 +29,11 @@ export default async function InvoicesPage({ searchParams }: PageProps<"/admin/f
 
   return (
     <>
-      <PageHeader title="Factures" subtitle="Numérotées sans trou ; une erreur se corrige par un avoir." />
+      <PageHeader title="Factures" subtitle="Numérotées sans trou ; une erreur se corrige par un avoir.">
+        <Link href="/admin/factures/anterieure" className="adm-btn">
+          Saisir une facture antérieure
+        </Link>
+      </PageHeader>
       <Flash searchParams={searchParams} />
       <MoneyStats focus="invoices" />
       {rows.length === 0 ? (

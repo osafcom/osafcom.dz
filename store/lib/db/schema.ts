@@ -33,7 +33,7 @@ export const DELIVERY_MODES = ["home", "desk", "pickup"] as const;
 export const PAYMENT_METHODS = ["cod", "transfer"] as const;
 export const ERP_STATES = ["off", "pending", "synced", "failed"] as const;
 export const TX_DIRECTIONS = ["in", "out"] as const;
-export const TX_CATEGORIES = ["sale", "refund", "service", "purchase", "delivery", "marketing", "salary", "hosting", "other"] as const;
+export const TX_CATEGORIES = ["sale", "refund", "service", "purchase", "delivery", "marketing", "salary", "hosting", "other", "tax"] as const;
 export const TX_METHODS = ["cash", "ccp", "baridimob", "bank", "cheque", "cib", "edahabia", "other"] as const;
 export const TX_STATUSES = ["pending", "confirmed", "cancelled"] as const;
 export const LEAD_TYPES = ["contact", "quote", "manual"] as const;
@@ -321,6 +321,8 @@ export const transactions = pgTable(
     note: text("note").notNull().default(""),
     orderId: uuid("order_id").references(() => orders.id, { onDelete: "set null" }),
     projectId: uuid("project_id").references(() => projects.id, { onDelete: "set null" }),
+    purchaseId: uuid("purchase_id").references(() => purchases.id, { onDelete: "set null" }), // a supplier paid
+    filingId: uuid("filing_id").references(() => filings.id, { onDelete: "cascade" }), // the payment of a G50 or IBS return
     occurredOn: date("occurred_on").notNull(),
     createdBy: uuid("created_by").references(() => users.id, { onDelete: "set null" }),
     createdAt: createdAt(),
@@ -348,6 +350,7 @@ export const documents = pgTable(
     totalCents: money("total_cents").notNull().default(0),
     signature: text("signature").notNull().default(""),
     validUntil: date("valid_until"),
+    taxNature: text("tax_nature", { enum: ["auto", "services", "goods"] }).notNull().default("auto"), // when its TVA is due
     respondedAt: timestamp("responded_at", { withTimezone: true }),
     response: jsonb("response").$type<{ name: string; phone: string; ip: string; note: string }>(),
     createdBy: uuid("created_by").references(() => users.id, { onDelete: "set null" }),
@@ -451,4 +454,172 @@ export const paymentAttempts = pgTable(
     updatedAt: updatedAt(),
   },
   (t) => [index("payment_attempts_request_idx").on(t.requestId), index("payment_attempts_gateway_idx").on(t.gatewayOrderId)],
+);
+
+// ------------------------------------------------------------------ purchases, accounting and tax
+
+export const suppliers = pgTable("suppliers", {
+  id: id(),
+  name: text("name").notNull(),
+  rc: text("rc").notNull().default(""),
+  nif: text("nif").notNull().default(""),
+  nis: text("nis").notNull().default(""),
+  ai: text("ai").notNull().default(""),
+  address: text("address").notNull().default(""),
+  phone: text("phone").notNull().default(""),
+  email: text("email").notNull().default(""),
+  rib: text("rib").notNull().default(""),
+  notes: text("notes").notNull().default(""),
+  createdAt: createdAt(),
+});
+
+/** A supplier's invoice or an expense. `account` is its SCF account (607, 626, 2154…). */
+export const purchases = pgTable(
+  "purchases",
+  {
+    id: id(),
+    supplierId: uuid("supplier_id").references(() => suppliers.id, { onDelete: "set null" }),
+    number: text("number").notNull().default(""),
+    date: date("date").notNull(),
+    account: text("account").notNull(),
+    label: text("label").notNull(),
+    htCents: money("ht_cents").notNull(),
+    vatCents: money("vat_cents").notNull().default(0),
+    stampCents: money("stamp_cents").notNull().default(0),
+    deductible: boolean("deductible").notNull().default(true), // whether its TVA may be deducted
+    assetYears: integer("asset_years").notNull().default(0), // depreciation, for fixed assets
+    marketId: uuid("market_id").references(() => markets.id, { onDelete: "set null" }),
+    attachment: text("attachment").notNull().default(""),
+    attachmentName: text("attachment_name").notNull().default(""),
+    notes: text("notes").notNull().default(""),
+    createdBy: uuid("created_by").references(() => users.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+  },
+  (t) => [index("purchases_date_idx").on(t.date), index("purchases_supplier_idx").on(t.supplierId)],
+);
+
+export type NeedLine = { label: string; quantity: number; unit: string };
+
+/** Offers asked from several suppliers for one need, compared line by line. */
+export const consultations = pgTable("consultations", {
+  id: id(),
+  title: text("title").notNull(),
+  marketId: uuid("market_id").references(() => markets.id, { onDelete: "set null" }),
+  lines: jsonb("lines").$type<NeedLine[]>().notNull().default([]),
+  createdAt: createdAt(),
+});
+
+export const offers = pgTable(
+  "offers",
+  {
+    id: id(),
+    consultationId: uuid("consultation_id").notNull().references(() => consultations.id, { onDelete: "cascade" }),
+    supplierId: uuid("supplier_id").references(() => suppliers.id, { onDelete: "set null" }),
+    supplierName: text("supplier_name").notNull(),
+    prices: jsonb("prices").$type<(number | null)[]>().notNull().default([]), // unit price HT per need line, centimes
+    deliveryDays: integer("delivery_days"),
+    notes: text("notes").notNull().default(""),
+    chosen: boolean("chosen").notNull().default(false),
+    createdAt: createdAt(),
+  },
+  (t) => [index("offers_consultation_idx").on(t.consultationId)],
+);
+
+/** What was declared and paid for a period: a G50 month ("2026-02") or a year ("2025"). */
+export const filings = pgTable(
+  "filings",
+  {
+    id: id(),
+    kind: text("kind", { enum: ["g50", "g4"] }).notNull(),
+    period: text("period").notNull(),
+    filedOn: date("filed_on"),
+    paidOn: date("paid_on"),
+    collectedCents: money("collected_cents").notNull().default(0), // TVA collected declared
+    deductibleCents: money("deductible_cents").notNull().default(0), // TVA deducted
+    paidCents: money("paid_cents").notNull().default(0), // net paid, penalties included
+    stampCents: money("stamp_cents").notNull().default(0), // droit de timbre declared
+    ibsCents: money("ibs_cents").notNull().default(0), // IBS instalment paid with the G50
+    otherCents: money("other_cents").notNull().default(0), // IRG on salaries
+    note: text("note").notNull().default(""),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex("filings_period_idx").on(t.kind, t.period)],
+);
+
+export type EntryLine = { account: string; debitCents: number; creditCents: number };
+
+/** Entries typed by hand: opening balances and adjustments. Balanced debit and credit. */
+export const journalEntries = pgTable(
+  "journal_entries",
+  {
+    id: id(),
+    date: date("date").notNull(),
+    label: text("label").notNull(),
+    opening: boolean("opening").notNull().default(false),
+    lines: jsonb("lines").$type<EntryLine[]>().notNull(),
+    createdBy: uuid("created_by").references(() => users.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+  },
+  (t) => [index("journal_entries_date_idx").on(t.date)],
+);
+
+// ------------------------------------------------------------------ public procurement
+
+export const MARKET_PROCEDURES = ["open_tender", "restricted_tender", "consultation", "negotiated"] as const;
+export const MARKET_STAGES = [
+  "detected", "study", "specs", "decision", "candidacy", "technical", "financial", "submission", "opening", "evaluation",
+  "provisional", "appeals", "final", "contract", "service_order", "execution", "invoicing", "reception", "collection", "closed",
+  "lost", "abandoned",
+] as const;
+
+export type ChecklistItem = { group: string; label: string; done: boolean; note?: string };
+export type PriceLine = { label: string; unit: string; quantity: number; costCents: number; priceCents: number };
+export type Bidder = { name: string; amountCents: number; technical: number | null; note?: string };
+
+export const markets = pgTable(
+  "markets",
+  {
+    id: id(),
+    reference: text("reference").notNull().default(""), // the authority's number for the call or contract
+    title: text("title").notNull(),
+    authority: text("authority").notNull(), // le service contractant
+    clientId: uuid("client_id").references(() => clients.id, { onDelete: "set null" }),
+    procedure: text("procedure", { enum: MARKET_PROCEDURES }).notNull().default("open_tender"),
+    stage: text("stage", { enum: MARKET_STAGES }).notNull().default("detected"),
+    lot: text("lot").notNull().default(""),
+    publishedOn: date("published_on"),
+    withdrawBy: date("withdraw_by"),
+    submitBy: date("submit_by"),
+    submitTime: text("submit_time").notNull().default(""),
+    openingOn: date("opening_on"),
+    preparationDays: integer("preparation_days").notNull().default(21),
+    estimatedCents: money("estimated_cents").notNull().default(0),
+    guaranteeCents: money("guarantee_cents").notNull().default(0), // caution de soumission
+    offerCents: money("offer_cents").notNull().default(0), // our bid, incl. tax
+    suitability: jsonb("suitability").$type<Record<string, number>>().notNull().default({}),
+    checklist: jsonb("checklist").$type<ChecklistItem[]>().notNull().default([]),
+    prices: jsonb("prices").$type<PriceLine[]>().notNull().default([]),
+    bidders: jsonb("bidders").$type<Bidder[]>().notNull().default([]),
+    provisionalOn: date("provisional_on"), // first publication of the provisional award
+    appealDays: integer("appeal_days").notNull().default(10),
+    finalOn: date("final_on"),
+    contractNumber: text("contract_number").notNull().default(""),
+    contractOn: date("contract_on"),
+    contractCents: money("contract_cents").notNull().default(0),
+    serviceOrderOn: date("service_order_on"),
+    executionDays: integer("execution_days"),
+    progress: integer("progress").notNull().default(0),
+    provisionalReceptionOn: date("provisional_reception_on"),
+    warrantyMonths: integer("warranty_months").notNull().default(12),
+    finalReceptionOn: date("final_reception_on"),
+    performanceCents: money("performance_cents").notNull().default(0), // caution de bonne exécution
+    retentionPct: integer("retention_pct").notNull().default(0), // retenue de garantie
+    invoiceId: uuid("invoice_id").references(() => documents.id, { onDelete: "set null" }),
+    lossReason: text("loss_reason").notNull().default(""),
+    notes: text("notes").notNull().default(""),
+    createdBy: uuid("created_by").references(() => users.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("markets_stage_idx").on(t.stage), index("markets_submit_idx").on(t.submitBy)],
 );
