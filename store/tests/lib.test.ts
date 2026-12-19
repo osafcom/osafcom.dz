@@ -127,3 +127,25 @@ test("Arabic words keep their spaces and read right to left in documents", async
   assert.deepEqual(visualOrder("مطعم الشرفة"), ["الشرفة", " ", "مطعم"]);
   assert.deepEqual(visualOrder("Client : مطعم الشرفة (Médéa)"), ["Client", " ", ":", " ", "الشرفة", " ", "مطعم", " ", "(Médéa)"]);
 });
+
+test("SATIM's answer counts as paid only for this order and amount", async () => {
+  const { readAnswer } = await import("../lib/payments/satim");
+  const expected = { orderNumber: "ABCDEFGH12", amountCents: 500_000 };
+  const read = (raw: Record<string, unknown>) => readAnswer(raw, expected);
+  const ok = { ErrorCode: "0", OrderStatus: 2, OrderNumber: "ABCDEFGH12", Amount: 500_000, params: { respCode: "00" } };
+  assert.equal(read(ok).outcome, "paid");
+  assert.equal(read({ ...ok, Amount: 100 }).outcome, "pending");
+  assert.equal(read({ ...ok, OrderNumber: "SOMEONE" }).outcome, "pending");
+  assert.deepEqual([read({ ...ok, OrderStatus: 3 }).outcome, read({ ...ok, OrderStatus: 3 }).rejected], ["cancelled", true]);
+  assert.equal(read({ ErrorCode: "0", OrderStatus: 6, params: { respCode: "51" } }).outcome, "failed");
+  assert.equal(read({ ErrorCode: "0", OrderStatus: 0 }).outcome, "pending");
+  assert.equal(read({ ErrorCode: "2", ErrorMessage: "already confirmed" }).outcome, "pending");
+  assert.equal(read({ ErrorCode: "6" }).outcome, "failed");
+});
+
+test("missing legal mentions are listed for the seller and a professional buyer", async () => {
+  const { missingMentions } = await import("../lib/documents/compliance");
+  const full = { name: "X", legalForm: "SPAS", activity: "Vente", address: "Médéa", rc: "1", nif: "2", nis: "3" };
+  assert.deepEqual(missingMentions(full, { name: "Amine", address: "Alger" }, false), { seller: [], buyer: [] });
+  assert.deepEqual(missingMentions({ ...full, nis: "" }, { name: "SARL Y" }, true), { seller: ["NIS"], buyer: ["forme juridique", "activité", "adresse", "RC", "NIF", "NIS"] });
+});

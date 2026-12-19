@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth";
 import { cancelInvoice, createDeliveryNote, createInvoice, createPurchaseOrder, markDelivered } from "@/lib/documents/flow";
 import { pushOrder, syncErpStatus } from "@/lib/erp";
-import { isUuid, str } from "@/lib/forms";
+import { isUuid, isoDate, str } from "@/lib/forms";
 import { transitionOrder } from "@/lib/orders";
 
 function ids(form: FormData) {
@@ -60,7 +60,7 @@ export async function confirmDelivery(form: FormData) {
 export async function makeInvoice(form: FormData) {
   const user = await requireUser();
   const { orderId } = ids(form);
-  const invoice = await createInvoice(user.id, orderId, str(form, "method", 20));
+  const invoice = await createInvoice(user.id, orderId, str(form, "method", 20), isoDate(form, "due") ?? undefined);
   redirect(`/admin/commandes/${orderId}?flash=${invoice ? "invoiced" : "transition"}`);
 }
 

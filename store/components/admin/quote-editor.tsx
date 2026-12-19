@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { findClientsAction, findProductsAction, saveQuoteAction } from "@/app/admin/(panel)/devis/actions";
 import { computeTotals } from "@/lib/documents/totals";
 import { formatDZD, htFromTtc, parseDZD, type TaxType } from "@/lib/money";
+import { QuantityInput } from "@/components/quantity-input";
 import { Submit } from "./buttons";
 
 export type EditorClient = { id: string; name: string; contactName: string; phone: string };
@@ -145,7 +146,7 @@ export function QuoteEditor({ initial, vatExempt }: { initial: EditorState; vatE
               </label>
               <label className="adm-field sm:col-span-2">
                 Quantité
-                <input type="number" min={1} value={line.quantity} onChange={(e) => change(line.key, { quantity: Math.max(1, Number(e.target.value) || 1) })} className="adm-input" />
+                <QuantityInput value={line.quantity} onChange={(quantity) => change(line.key, { quantity })} max={99999} className="adm-input" />
               </label>
               <label className="adm-field sm:col-span-2">
                 Unité
@@ -200,10 +201,11 @@ export function QuoteEditor({ initial, vatExempt }: { initial: EditorState; vatE
                   onClick={() => {
                     const rate = vatExempt ? 0 : p.taxType === "TVA_9" ? 0.09 : p.taxType === "EXEMPT" ? 0 : 0.19;
                     const ht = p.priceCents ? (vatExempt ? p.priceCents : htFromTtc(p.priceCents, p.taxType as TaxType)) : 0;
-                    setLines((list) => [
+                    // Picking it again adds one more, instead of a second line.
+                    setLines((list) => (list.some((l) => l.productId === p.id) ? list.map((l) => (l.productId === p.id ? { ...l, quantity: l.quantity + 1 } : l)) : [
                       ...list.filter((l) => l.name.trim()),
                       { key: newKey(), productId: p.id, name: p.name, description: "", quantity: 1, unit: p.unit, price: ht ? String(ht / 100) : "", taxRate: rate, warrantyMonths: p.warrantyMonths },
-                    ]);
+                    ]));
                     productSearch.setQuery("");
                   }}
                 >

@@ -24,7 +24,9 @@ export function sellerParty(s: StoreSettings): Seller {
     activity: s.activity || undefined,
     address: s.addressFr || undefined,
     phone: s.phone ? displayPhone(s.phone) : undefined,
+    fax: s.fax || undefined,
     email: s.email || undefined,
+    website: "osafcom.dz",
     rc: s.rc || undefined,
     nif: s.nif || undefined,
     nis: s.nis || undefined,
@@ -497,10 +499,10 @@ export async function statusFollowUp(orderId: string, to: OrderStatus): Promise<
   };
 }
 
-export const PAYMENT_LABEL: Record<string, string> = { cash: "Espèces", transfer: "Virement bancaire", ccp: "CCP", baridimob: "BaridiMob", cheque: "Chèque" };
+export const PAYMENT_LABEL: Record<string, string> = { cash: "Espèces", transfer: "Virement bancaire", card: "Carte CIB / Edahabia", ccp: "CCP", baridimob: "BaridiMob", cheque: "Chèque" };
 
 /** One invoice per order; a mistake is corrected with a credit note, never by editing it. */
-export async function createInvoice(userId: string, orderId: string, paymentMethod: string): Promise<Document | null> {
+export async function createInvoice(userId: string, orderId: string, paymentMethod: string, paymentDate?: string): Promise<Document | null> {
   const source = await orderLines(orderId);
   if (!source || source.order.status === "cancelled" || source.order.status === "returned") return null;
   const store = await getSettings();
@@ -520,6 +522,7 @@ export async function createInvoice(userId: string, orderId: string, paymentMeth
       discountPercent: source.discountPercent,
       vatExempt: source.vatExempt,
       paymentMethod: PAYMENT_LABEL[method],
+      paymentDate: /^\d{4}-\d{2}-\d{2}$/.test(paymentDate ?? "") ? paymentDate : today(),
       paymentTerms: source.paymentTerms,
       notes: store.documentNote || undefined,
       references: [

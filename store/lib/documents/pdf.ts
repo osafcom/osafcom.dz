@@ -5,24 +5,27 @@ import QRCode from "qrcode";
 import { formatDate } from "../forms";
 import { readImage } from "../media";
 import { formatDZD } from "../money";
+import { MIN_CENTS, amountDue, payableInvoice, paymentsEnabled } from "../payments/service";
+import { storeUrl } from "../site";
 import { getSettings } from "../settings";
 import { fingerprint } from "./sign";
+import { legalLine } from "./legal";
 import type { Document } from "./store";
 import { DOCUMENT_TITLE, documentUrl } from "./titles";
 import { amountInWords } from "./words";
 
-const INK = "#0b0b0e";
-const ACCENT = "#f55e11";
-const MUTED = "#6b6b72";
-const RULE = "#dddde0";
-const MARGIN = 40;
-const PAGE_WIDTH = 595.28;
-const PAGE_HEIGHT = 841.89;
-const WIDTH = PAGE_WIDTH - 2 * MARGIN;
+export const INK = "#0b0b0e";
+export const ACCENT = "#f55e11";
+export const MUTED = "#6b6b72";
+export const RULE = "#dddde0";
+export const MARGIN = 40;
+export const PAGE_WIDTH = 595.28;
+export const PAGE_HEIGHT = 841.89;
+export const WIDTH = PAGE_WIDTH - 2 * MARGIN;
 const BOTTOM = PAGE_HEIGHT - MARGIN - 96; // the footer with the QR code sits below
 
 const file = (name: string) => path.join(process.cwd(), "node_modules/@fontsource/rubik/files", name);
-const FONTS = {
+export const FONTS = {
   regular: file("rubik-latin-400-normal.woff"),
   bold: file("rubik-latin-700-normal.woff"),
   arabic: file("rubik-arabic-400-normal.woff"),
@@ -56,7 +59,7 @@ export function visualOrder(line: string): string[] {
 type Style = { size?: number; bold?: boolean; color?: string; align?: "left" | "right" | "center"; lineGap?: number };
 
 /** Text with its own line breaking, so Arabic names print correctly beside French. */
-class Writer {
+export class Writer {
   constructor(readonly pdf: PDFKit.PDFDocument) {}
 
   private font(run: string, bold: boolean) {
@@ -73,7 +76,8 @@ class Writer {
     const lines: string[] = [];
     for (const paragraph of clean(text).split("\n")) {
       let line = "";
-      for (const word of paragraph.split(/\s+/).filter(Boolean)) {
+      // A space between two digits separates thousands: never break there.
+      for (const word of paragraph.split(/(?<!\d)\s+|\s+(?!\d)/).filter(Boolean)) {
         const next = line ? `${line} ${word}` : word;
         if (this.width(next, style) <= width || !line) line = next;
         else {
@@ -108,7 +112,7 @@ class Writer {
   }
 }
 
-const money = (cents: number) => clean(formatDZD(cents));
+export const money = (cents: number) => clean(formatDZD(cents));
 
 const PHRASE: Partial<Record<Document["kind"], string>> = {
   quote: "Arrêté le présent devis à la somme de :",
@@ -117,6 +121,14 @@ const PHRASE: Partial<Record<Document["kind"], string>> = {
   credit_note: "Arrêté le présent avoir à la somme de :",
 };
 
+export const registry = (p: { rc?: string; nif?: string; nis?: string; ai?: string }) =>
+  [p.rc && `RC : ${p.rc}`, p.nif && `NIF : ${p.nif}`, p.nis && `NIS : ${p.nis}`, p.ai && `AI : ${p.ai}`].filter(Boolean).join(" · ");
+
+/**
+ * The document on A4. Over several pages, each one repeats who issued it and its number, the table's
+ * head, and carries the running total from one page to the next ("À reporter" / "Report"). The
+ * totals, the amount in words and the stamp appear once, at the end.
+ */
 export async function renderPdf(doc: Document): Promise<Buffer> {
   const store = await getSettings();
   const seal = store.sealImage ? await readImage(store.sealImage) : null;
@@ -124,6 +136,12 @@ export async function renderPdf(doc: Document): Promise<Buffer> {
   const priced = doc.kind !== "request" && doc.kind !== "delivery_note";
   const url = documentUrl(doc.token);
   const qr = await QRCode.toBuffer(url, { margin: 0, width: 300, color: { dark: INK, light: "#ffffff" } });
+  const logo = path.join(process.cwd(), "public/brand/osafcom-wordmark.png");
+  // An unpaid invoice carries a second QR code, to pay it by card.
+  const payable = paymentsEnabled() && payableInvoice(doc) && (await amountDue(doc.orderId!, doc.id)) >= MIN_CENTS;
+  const payUrl = `${storeUrl()}/fr/d/${doc.token}/payer`;
+  const payQr = payable ? await QRCode.toBuffer(payUrl, { margin: 0, width: 300, color: { dark: INK, light: "#ffffff" } }) : null;
+  const title = DOCUMENT_TITLE[doc.kind].toUpperCase();
 
   const pdf = new PDFDocument({ size: "A4", margin: 0, bufferPages: true, info: { Title: `${DOCUMENT_TITLE[doc.kind]} ${doc.number}`, Author: data.seller.name } });
   const chunks: Buffer[] = [];
@@ -135,34 +153,34 @@ export async function renderPdf(doc: Document): Promise<Buffer> {
   for (const [name, source] of Object.entries(FONTS)) pdf.registerFont(name, source);
   const w = new Writer(pdf);
 
-  // Header
-  pdf.image(path.join(process.cwd(), "public/brand/osafcom-wordmark.png"), MARGIN, MARGIN, { width: 130 });
-  let right = w.text(DOCUMENT_TITLE[doc.kind].toUpperCase(), MARGIN + 250, MARGIN - 2, WIDTH - 250, { size: 18, bold: true, align: "right" });
+  // Header of the first page
+  pdf.image(logo, MARGIN, MARGIN, { width: 130 });
+  let right = w.text(title, MARGIN + 250, MARGIN - 2, WIDTH - 250, { size: 18, bold: true, align: "right" });
   right = w.text(`N° ${doc.number}`, MARGIN + 250, right + 2, WIDTH - 250, { size: 11, bold: true, color: ACCENT, align: "right" });
   right = w.text(`Date : ${formatDate(data.issuedAt)}`, MARGIN + 250, right + 2, WIDTH - 250, { align: "right", color: MUTED });
   if (data.validUntil && doc.kind === "quote") right = w.text(`Valable jusqu’au ${formatDate(data.validUntil)}`, MARGIN + 250, right, WIDTH - 250, { align: "right", color: MUTED });
   for (const ref of data.references ?? []) right = w.text(`${ref.label} : ${ref.number}`, MARGIN + 250, right, WIDTH - 250, { align: "right", color: MUTED });
 
-  // Seller and client
-  const boxY = Math.max(right + 14, MARGIN + 70);
+  // Seller and buyer, with the mentions of décret exécutif 05-468, article 3
+  const boxY = Math.max(right + 14, MARGIN + 56);
   const half = (WIDTH - 14) / 2;
-  const party = (title: string, lines: [string, Style?][], x: number) => {
-    let y = w.text(title, x + 10, boxY + 9, half - 20, { size: 7.5, bold: true, color: MUTED });
+  const party = (heading: string, lines: [string, Style?][], x: number) => {
+    let y = w.text(heading, x + 10, boxY + 9, half - 20, { size: 7.5, bold: true, color: MUTED });
     for (const [line, style] of lines) if (line) y = w.text(line, x + 10, y + 1, half - 20, style);
     return y + 8;
   };
-  const identity = (p: typeof data.buyer) => [p.rc && `RC : ${p.rc}`, p.nif && `NIF : ${p.nif}`, p.nis && `NIS : ${p.nis}`, p.ai && `AI : ${p.ai}`].filter(Boolean).join(" · ");
   const partyLines = (p: typeof data.seller): [string, Style?][] => [
     [p.name, { bold: true, size: 10.5 }],
-    [[p.legalForm, p.capital && `capital ${p.capital}`].filter(Boolean).join(" au "), { color: MUTED }],
-    [p.activity ?? "", { color: MUTED }],
+    [legalLine(p), { color: MUTED }],
+    [p.activity ? `Activité : ${p.activity}` : "", { color: MUTED }],
     [p.contactName ? `À l’attention de ${p.contactName}` : ""],
     [p.address ?? ""],
-    [[p.phone, p.email].filter(Boolean).join(" · ")],
-    [identity(p), { color: MUTED, size: 8 }],
+    [[p.phone && `Tél : ${p.phone}`, p.fax && `Fax : ${p.fax}`].filter(Boolean).join(" · ")],
+    [[p.email, p.website].filter(Boolean).join(" · ")],
+    [registry(p), { size: 8 }],
   ];
-  const left = party("ÉMETTEUR", partyLines(data.seller), MARGIN);
-  const rightBox = party(doc.kind === "request" ? "DEMANDEUR" : "CLIENT", partyLines(data.buyer), MARGIN + half + 14);
+  const left = party("VENDEUR", partyLines(data.seller), MARGIN);
+  const rightBox = party(doc.kind === "request" ? "DEMANDEUR" : "ACHETEUR", partyLines(data.buyer), MARGIN + half + 14);
   const boxHeight = Math.max(left, rightBox) - boxY;
   pdf.roundedRect(MARGIN, boxY, half, boxHeight, 6).strokeColor(RULE).stroke();
   pdf.roundedRect(MARGIN + half + 14, boxY, half, boxHeight, 6).strokeColor(RULE).stroke();
@@ -194,8 +212,21 @@ export async function renderPdf(doc: Document): Promise<Buffer> {
   };
   const newPage = () => {
     pdf.addPage();
-    y = MARGIN;
+    pdf.image(logo, MARGIN, MARGIN, { width: 80 });
+    w.text(`${title} N° ${doc.number} (suite)`, MARGIN + 150, MARGIN - 2, WIDTH - 150, { size: 11, bold: true, align: "right" });
+    w.text(`${formatDate(data.issuedAt)} · ${data.buyer.name}`, MARGIN + 150, MARGIN + 14, WIDTH - 150, { color: MUTED, align: "right" });
+    y = MARGIN + 40;
   };
+  let carried = 0; // HT of the lines written so far
+  const carry = (label: string) => {
+    if (!priced) return;
+    pdf.rect(MARGIN, y, WIDTH, 17).fill("#f7f7f5");
+    w.text(label, MARGIN + 5, y + 4, WIDTH - 150, { bold: true, size: 8.5 });
+    w.text(money(carried), MARGIN + WIDTH - 140, y + 4, 135, { bold: true, size: 8.5, align: "right" });
+    y += 17;
+  };
+  const reserve = priced ? 17 : 0; // room for "À reporter"
+
   if (data.lines.length) header();
   for (const line of data.lines) {
     const detail = [line.description, line.warrantyMonths ? `Garantie ${line.warrantyMonths} mois` : "", line.serials?.length ? `N° de série : ${line.serials.join(", ")}` : ""]
@@ -205,9 +236,11 @@ export async function renderPdf(doc: Document): Promise<Buffer> {
       ? [line.name, String(line.quantity), line.unit, money(line.unitHtCents), line.taxRate ? `${Math.round(line.taxRate * 100)} %` : "—", money(line.quantity * line.unitHtCents)]
       : [line.name, String(line.quantity), line.unit];
     const height = Math.max(w.height(cells[0], columns[0].width - 10) + (detail ? w.height(detail, columns[0].width - 10, { size: 7.5 }) : 0), 13) + 10;
-    if (y + height > BOTTOM) {
+    if (y + height > BOTTOM - reserve) {
+      carry("À reporter (total HT)");
       newPage();
       header();
+      carry("Report (total HT)");
     }
     let x = MARGIN;
     cells.forEach((cell, i) => {
@@ -216,10 +249,11 @@ export async function renderPdf(doc: Document): Promise<Buffer> {
       x += columns[i].width;
     });
     y += height;
+    carried += line.quantity * line.unitHtCents;
     pdf.moveTo(MARGIN, y).lineTo(MARGIN + WIDTH, y).strokeColor(RULE).lineWidth(0.6).stroke();
   }
 
-  // Totals
+  // Totals, on one page with the amount in words
   if (priced) {
     const t = data.totals;
     const rows: [string, number, boolean?][] = [
@@ -230,13 +264,26 @@ export async function renderPdf(doc: Document): Promise<Buffer> {
       ...(t.stampCents ? ([["Droit de timbre", t.stampCents]] as [string, number][]) : []),
       ["Net à payer", t.netCents, true],
     ];
-    if (y + rows.length * 16 + 50 > BOTTOM) newPage();
+    if (y + rows.length * 15 + 80 > BOTTOM) {
+      carry("À reporter (total HT)");
+      newPage();
+      carry("Report (total HT)");
+    }
     y += 10;
+    const totalsTop = y;
     for (const [label, value, strong] of rows) {
       if (strong) pdf.rect(MARGIN + WIDTH - 230, y - 3, 230, 21).fill("#fdeee6");
       w.text(label, MARGIN + WIDTH - 224, y + (strong ? 2 : 0), 110, { bold: strong, size: strong ? 11 : 9 });
       w.text(money(value), MARGIN + WIDTH - 116, y + (strong ? 2 : 0), 110, { bold: strong, size: strong ? 11 : 9, align: "right" });
       y += strong ? 24 : 15;
+    }
+    if (payQr) {
+      // Beside the totals, where the page is empty.
+      pdf.image(payQr, MARGIN, totalsTop, { width: 72 });
+      let at = w.text("Payer en ligne", MARGIN + 82, totalsTop + 6, WIDTH - 82 - 240, { bold: true, size: 10.5 });
+      at = w.text("Scannez pour payer par carte CIB ou Edahabia, sur la page sécurisée de la SATIM.", MARGIN + 82, at + 2, WIDTH - 82 - 240, { size: 8, color: MUTED });
+      pdf.link(MARGIN, totalsTop, WIDTH - 240, Math.max(72, at - totalsTop), payUrl);
+      y = Math.max(y, totalsTop + 76);
     }
     if (data.vatExempt) y = w.text("TVA non applicable (régime de l’impôt forfaitaire unique).", MARGIN, y + 2, WIDTH, { size: 8, color: MUTED });
     y = w.text(PHRASE[doc.kind] ?? "", MARGIN, y + 8, WIDTH, { color: MUTED });
@@ -247,6 +294,7 @@ export async function renderPdf(doc: Document): Promise<Buffer> {
   const sections: [string, string][] = [
     ["Votre besoin", data.message ?? ""],
     ["Mode de paiement", data.paymentMethod ?? ""],
+    ["Date de règlement", data.paymentDate ? formatDate(data.paymentDate) : ""],
     ["Conditions de paiement", doc.kind === "delivery_note" ? "" : (data.paymentTerms ?? "")],
     ["Livraison", doc.kind === "quote" || doc.kind === "purchase_order" ? (data.deliveryTerms ?? "") : ""],
     [
@@ -256,31 +304,34 @@ export async function renderPdf(doc: Document): Promise<Buffer> {
     ["Coordonnées bancaires", doc.kind === "quote" || doc.kind === "invoice" ? [data.seller.bankName, data.seller.rib && `RIB ${data.seller.rib}`, data.seller.ccp && `CCP ${data.seller.ccp}`, data.seller.accountHolder].filter(Boolean).join(" · ") : ""],
     ["Observations", data.notes ?? ""],
   ];
-  for (const [title, body] of sections) {
+  for (const [heading, body] of sections) {
     if (!body) continue;
     if (y + 30 > BOTTOM) newPage();
-    y = w.text(title, MARGIN, y + 10, WIDTH, { size: 8, bold: true, color: MUTED });
+    y = w.text(heading, MARGIN, y + 10, WIDTH, { size: 8, bold: true, color: MUTED });
     for (const line of w.wrap(body, WIDTH, {})) {
       if (y + 13 > BOTTOM) newPage();
       y = w.text(line, MARGIN, y, WIDTH);
     }
   }
 
-  // Signatures. An empty "stamp here" label alone is not worth a second page.
-  const room = doc.kind === "delivery_note" ? 88 : seal ? 78 : 22;
+  // Signature and stamp (article 4). An empty "stamp here" label alone is not worth a second page,
+  // unless the document is one the law wants stamped.
+  const legal = doc.kind === "invoice" || doc.kind === "credit_note" || doc.kind === "delivery_note";
+  const room = doc.kind === "delivery_note" ? 88 : seal ? 78 : 50;
   const fits = y + room <= BOTTOM;
-  if (doc.kind !== "request" && (fits || seal || doc.kind === "delivery_note")) {
+  if (doc.kind !== "request" && (fits || seal || legal)) {
     if (!fits) newPage();
     y += 10;
     if (doc.kind === "delivery_note") {
       w.text("Réception par le client (nom, date, signature)", MARGIN, y, half, { size: 8, bold: true, color: MUTED });
       pdf.roundedRect(MARGIN, y + 14, half, 62, 6).strokeColor(RULE).stroke();
     }
-    w.text("Cachet et signature", MARGIN + half + 14, y, half, { size: 8, bold: true, color: MUTED, align: "right" });
+    w.text("Cachet et signature du vendeur", MARGIN + half + 14, y, half, { size: 8, bold: true, color: MUTED, align: "right" });
     if (seal) pdf.image(seal, MARGIN + WIDTH - 130, y + 12, { fit: [130, 64], align: "right" });
   }
 
-  // Footer on every page; the QR code and signature on the last one
+  // On every page: the company's identity and the page number. On the last one: the QR code.
+  const identity = [data.seller.name, legalLine(data.seller), data.seller.address, registry(data.seller)].filter(Boolean).join(" · ");
   const range = pdf.bufferedPageRange();
   for (let i = range.start; i < range.start + range.count; i++) {
     pdf.switchToPage(i);
@@ -293,10 +344,12 @@ export async function renderPdf(doc: Document): Promise<Buffer> {
       at = w.text(`Signé électroniquement par ${data.seller.name} · empreinte ${fingerprint(doc.signature)}`, MARGIN + 80, at + 2, 330, { size: 7.5, color: MUTED });
       w.text(url, MARGIN + 80, at + 2, 330, { size: 7, color: MUTED });
     }
-    w.text(`${doc.number} · page ${i - range.start + 1}/${range.count}`, MARGIN + WIDTH - 150, PAGE_HEIGHT - MARGIN - 6, 150, { size: 7.5, color: MUTED, align: "right" });
+    w.text(`${doc.number} · page ${i - range.start + 1}/${range.count}`, MARGIN + WIDTH - 150, PAGE_HEIGHT - MARGIN - 8, 150, { size: 7.5, color: MUTED, align: "right" });
+    w.text(identity, MARGIN, PAGE_HEIGHT - MARGIN + 6, WIDTH, { size: 6.5, color: MUTED, align: "center" });
     if (doc.status === "cancelled") {
-      pdf.save().rotate(-35, { origin: [PAGE_WIDTH / 2, PAGE_HEIGHT / 2] }).opacity(0.12);
-      w.text("ANNULÉ", 0, PAGE_HEIGHT / 2 - 50, PAGE_WIDTH, { size: 90, bold: true, color: "#b3152f", align: "center" });
+      // The decree's wording for an invoice (article 10), written across the page.
+      pdf.save().rotate(-45, { origin: [PAGE_WIDTH / 2, PAGE_HEIGHT / 2] }).opacity(0.16);
+      w.text(doc.kind === "invoice" ? "FACTURE ANNULÉE" : "ANNULÉ", -100, PAGE_HEIGHT / 2 - 40, PAGE_WIDTH + 200, { size: 70, bold: true, color: "#b3152f", align: "center" });
       pdf.restore();
     }
   }

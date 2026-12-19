@@ -33,6 +33,7 @@ export function Footer({ lang, t, store }: { lang: Locale; t: Dictionary; store:
           { href: `/${lang}/boutique`, label: t.nav.shop },
           { href: `/${lang}/devis`, label: t.nav.quote },
           { href: `/${lang}/suivi`, label: t.nav.track },
+          { href: `/${lang}/conditions`, label: t.footer.terms },
         ])}
         {column(t.footer.company, [
           { href: "https://osafcom.dz", label: t.nav.site },

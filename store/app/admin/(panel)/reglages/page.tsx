@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Submit } from "@/components/admin/buttons";
 import { Notifications } from "@/components/admin/notifications";
+import { mailConfigured, mailFrom, supportEmail } from "@/lib/mail";
 import { Card, Flash, PageHeader } from "@/components/admin/ui";
 import { requireUser } from "@/lib/auth";
 import { erpConfig } from "@/lib/erp";
@@ -9,7 +10,7 @@ import { imageUrl } from "@/lib/product";
 import { getSettings, type StoreSettings } from "@/lib/settings";
 import { displayPhone } from "@/lib/text";
 import { wilayas } from "@/lib/wilayas";
-import { importFromErp, saveDeliveryFees, saveDocumentSettings, saveStoreInfo, testErpConnection } from "./actions";
+import { importFromErp, saveDeliveryFees, saveDocumentSettings, saveStoreInfo, testErpConnection, testEmail } from "./actions";
 
 export const metadata: Metadata = { title: "Réglages" };
 
@@ -19,6 +20,7 @@ const FIELDS: [keyof StoreSettings & string, string][] = [
   ["addressFr", "Adresse (français)"],
   ["addressAr", "Adresse (arabe)"],
   ["legalName", "Raison sociale"],
+  ["fax", "Fax (facultatif)"],
   ["rc", "Registre de commerce (RC)"],
   ["nif", "NIF"],
   ["nis", "NIS"],
@@ -41,6 +43,23 @@ export default async function SettingsPage({ searchParams }: PageProps<"/admin/r
     <>
       <PageHeader title="Réglages" subtitle={owner ? "Informations affichées sur la boutique et les factures." : "Lecture seule : seul un propriétaire peut modifier."} />
       <Flash searchParams={searchParams} />
+
+      <Card title="E-mail" className="mb-5">
+        {mailConfigured() ? (
+          <div className="flex flex-wrap items-center gap-3 text-sm">
+            <p className="min-w-0 flex-1">
+              Envoi actif depuis <strong>{mailFrom()}</strong>. Les réponses arrivent à <strong>{supportEmail()}</strong>.
+            </p>
+            {owner && (
+              <form action={testEmail}>
+                <Submit className="adm-btn">Envoyer un test à {supportEmail()}</Submit>
+              </form>
+            )}
+          </div>
+        ) : (
+          <p className="adm-muted text-sm">L’envoi d’e-mails n’est pas configuré sur ce serveur (RESEND_API_KEY).</p>
+        )}
+      </Card>
 
       <Card title="Notifications" className="mb-5">
         <Notifications publicKey={await publicPushKey()} />

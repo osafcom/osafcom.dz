@@ -20,6 +20,7 @@ export const clientInput = z.object({
   wilaya: z.coerce.number().int().min(1).max(69).optional(),
   commune: z.string().trim().max(120).default(""),
   legalForm: z.string().trim().max(60).default(""),
+  activity: z.string().trim().max(200).default(""),
   rc: z.string().trim().max(60).default(""),
   nif: z.string().trim().max(60).default(""),
   nis: z.string().trim().max(60).default(""),
@@ -122,7 +123,7 @@ export async function clientHistory(id: string) {
 export const wilayaName = (code: number | null | undefined) => wilayas.find((w) => w.code === code)?.fr ?? "";
 
 /** The client as printed on a document. */
-type PartyFields = Pick<Client, "name"> & Partial<Pick<Client, "contactName" | "legalForm" | "address" | "commune" | "wilaya" | "phone" | "email" | "rc" | "nif" | "nis" | "ai">>;
+type PartyFields = Pick<Client, "name"> & Partial<Pick<Client, "contactName" | "legalForm" | "activity" | "address" | "commune" | "wilaya" | "phone" | "email" | "rc" | "nif" | "nis" | "ai">>;
 
 /** What a visitor typed, for the document they get back: never the stored record, which may be someone else's. */
 export const typedParty = (raw: ClientInput): Party => buyerParty(toRow(clientInput.parse(raw)));
@@ -133,6 +134,7 @@ export function buyerParty(client: PartyFields): Party {
     name: client.name,
     contactName: client.contactName || undefined,
     legalForm: client.legalForm || undefined,
+    activity: client.activity || undefined,
     address: address || undefined,
     phone: client.phone ? displayPhone(client.phone) : undefined,
     email: client.email || undefined,

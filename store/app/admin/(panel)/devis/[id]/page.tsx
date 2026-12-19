@@ -1,5 +1,5 @@
 import { and, eq } from "drizzle-orm";
-import { Mail, Pencil, Send } from "lucide-react";
+import { Pencil, Send } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -13,7 +13,7 @@ import { documents } from "@/lib/db/schema";
 import { getDocument, isExpired } from "@/lib/documents/store";
 import { formatDate } from "@/lib/forms";
 import { DOC_STATUS } from "@/lib/labels";
-import { answerForClientAction, cancelQuoteAction, emailQuoteAction, sendQuoteAction } from "../actions";
+import { answerForClientAction, cancelQuoteAction, sendQuoteAction } from "../actions";
 
 export const metadata: Metadata = { title: "Devis" };
 
@@ -78,16 +78,7 @@ export default async function QuotePage({ params, searchParams }: PageProps<"/ad
       {quote.status !== "draft" && quote.status !== "cancelled" && (
         <Card title="Envoyer au client" className="mb-5">
           <p className="adm-muted mb-3 text-sm">Le client vérifie le devis avec le QR code et l’accepte en ligne ; la commande arrive alors ici.</p>
-          <ShareDocument doc={quote} />
-          {quote.data.buyer.email && (
-            <form action={emailQuoteAction} className="mt-2">
-              {hidden}
-              <Submit className="adm-btn">
-                <Mail className="size-4" />
-                Envoyer à {quote.data.buyer.email}
-              </Submit>
-            </form>
-          )}
+          <ShareDocument doc={quote} back={`/admin/devis/${quote.id}`} />
         </Card>
       )}
 

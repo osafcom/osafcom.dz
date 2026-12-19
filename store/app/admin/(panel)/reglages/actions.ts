@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { requireOwner } from "@/lib/auth";
+import { send, supportEmail } from "@/lib/mail";
 import { erpConfig, importErpProducts, testErp } from "@/lib/erp";
 import { amount, int, str } from "@/lib/forms";
 import { saveImage } from "@/lib/media";
@@ -9,7 +10,7 @@ import { saveSettings, type Fee, type StoreSettings } from "@/lib/settings";
 import { normalizePhone } from "@/lib/text";
 import { wilayas } from "@/lib/wilayas";
 
-const TEXT = ["storeName", "email", "addressFr", "addressAr", "legalName", "rc", "nif", "nis", "ai", "bankName", "ccp", "rib", "accountHolder"] as const;
+const TEXT = ["storeName", "email", "addressFr", "addressAr", "legalName", "fax", "rc", "nif", "nis", "ai", "bankName", "ccp", "rib", "accountHolder"] as const;
 
 export async function saveStoreInfo(form: FormData) {
   await requireOwner();
@@ -83,4 +84,11 @@ export async function importFromErp() {
     detail = error instanceof Error ? error.message : "Erreur";
   }
   redirect(detail ? `/admin/reglages?flash=erp&detail=${encodeURIComponent(detail.slice(0, 200))}` : `/admin/produits?flash=imported&n=${count}`);
+}
+
+/** Proves the mail settings work, by writing to the support address only. */
+export async function testEmail() {
+  await requireOwner();
+  const problem = await send({ to: supportEmail(), subject: "Test e-mail · OSAFCOM Hub", lines: ["L’envoi d’e-mails fonctionne depuis le Hub."] });
+  redirect(`/admin/reglages?${new URLSearchParams(problem ? { flash: "nomail", why: problem.slice(0, 200) } : { flash: "testmail" })}`);
 }

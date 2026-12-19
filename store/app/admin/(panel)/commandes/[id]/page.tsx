@@ -5,6 +5,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Submit } from "@/components/admin/buttons";
 import { OrderDocuments } from "@/components/admin/order-documents";
+import { OrderPayments } from "@/components/admin/order-payments";
 import { Badge, Card, Empty, Flash, PageHeader, Table } from "@/components/admin/ui";
 import { requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -105,6 +106,7 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/ad
           </Table>
 
           <OrderDocuments orderId={order.id} />
+          <OrderPayments orderId={order.id} phone={order.phone} email={order.email} />
 
           <Card title="Paiements">
             {payments.length === 0 ? (

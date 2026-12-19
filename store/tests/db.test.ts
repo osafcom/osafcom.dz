@@ -345,6 +345,100 @@ describe("orders and ERP", { skip: !url && "TEST_DATABASE_URL is not set" }, () 
     assert.deepEqual(rows.map((d) => d.status), ["cancelled", "cancelled"]);
   });
 
+  test("a payment link is paid once through SATIM, and only for what is due", async () => {
+    const payments = await import("../lib/payments/service");
+    const { checkCaptcha, newCaptcha } = await import("../lib/payments/captcha");
+    let answer: Record<string, unknown> = {};
+    const registered: URLSearchParams[] = [];
+    const bank = createServer((req, res) => {
+      let body = "";
+      req.on("data", (c) => (body += c));
+      req.on("end", () => {
+        const params = new URLSearchParams(body);
+        res.setHeader("content-type", "application/json");
+        if (req.url === "/register.do") {
+          registered.push(params);
+          res.end(JSON.stringify({ errorCode: "0", orderId: `gw-${registered.length}`, formUrl: "http://127.0.0.1/pay" }));
+        } else res.end(JSON.stringify(answer));
+      });
+    });
+    await new Promise<void>((resolve) => bank.listen(0, "127.0.0.1", resolve));
+    const url = `http://127.0.0.1:${(bank.address() as { port: number }).port}`;
+    Object.assign(process.env, { SATIM_API: `${url}/register.do`, SATIM_CONFIRM: `${url}/confirm.do`, SATIM_USER: "test", SATIM_PASS: "test", SATIM_IDTERM: "E000000000" });
+    try {
+      const { reference } = await place((await product()).id);
+      const [order] = await lib.db.select().from(lib.schema.orders).where(eq(lib.schema.orders.reference, reference));
+      const request = await payments.openRequest({ orderId: order.id, amountCents: order.totalCents });
+      assert.equal((await payments.openRequest({ orderId: order.id, amountCents: order.totalCents })).id, request.id, "one open link per amount");
+
+      // Declined first: nothing is recorded and the link stays usable.
+      assert.ok((await payments.startPayment(request.token, { lang: "fr", email: "" })).ok);
+      let found = (await payments.getPayment(request.token))!;
+      answer = { ErrorCode: "0", OrderStatus: 6, params: { respCode: "51", respCode_desc: "Solde insuffisant" } };
+      assert.equal((await payments.settlePayment(request.token, found.attempts[0].orderNumber))!.attempt.status, "failed");
+
+      assert.ok((await payments.startPayment(request.token, { lang: "fr", email: "" })).ok);
+      found = (await payments.getPayment(request.token))!;
+      const attempt = found.attempts.find((a) => a.status === "pending")!;
+      const sent = registered.at(-1)!;
+      assert.deepEqual([sent.get("amount"), sent.get("currency"), sent.get("orderNumber")!.length], [String(order.totalCents), "012", 10]);
+      assert.match(sent.get("returnUrl")!, new RegExp(`/fr/payer/${request.token}/retour/${attempt.orderNumber}$`));
+      assert.equal(JSON.parse(sent.get("jsonParams")!).force_terminal_id, "E000000000");
+
+      answer = { ErrorCode: "0", OrderStatus: 2, OrderNumber: attempt.orderNumber, Amount: order.totalCents, approvalCode: "123456", Pan: "628058**1234", params: { respCode: "00", respCode_desc: "Accepté" } };
+      assert.equal((await payments.settlePayment(request.token, attempt.orderNumber))!.paidNow, true);
+      assert.equal((await payments.settlePayment(request.token, attempt.orderNumber))!.paidNow, false, "recorded once");
+      const money = await lib.db.select().from(lib.schema.transactions).where(eq(lib.schema.transactions.orderId, order.id));
+      assert.deepEqual(money.map((t) => [t.method, t.amountCents, t.reference]), [["edahabia", order.totalCents, "123456"]]);
+      assert.equal(await payments.amountDue(order.id, null), 0);
+      assert.deepEqual(await payments.startPayment(request.token, { lang: "fr", email: "" }), { ok: false, error: "paid" });
+
+      const challenge = await newCaptcha(request.token, "40213");
+      assert.ok(await checkCaptcha(request.token, challenge.token, "40213"));
+      assert.ok(!(await checkCaptcha(request.token, challenge.token, "40214")));
+      assert.ok(!(await checkCaptcha("another-link", challenge.token, "40213")));
+    } finally {
+      for (const key of ["SATIM_API", "SATIM_CONFIRM", "SATIM_USER", "SATIM_PASS", "SATIM_IDTERM"]) delete process.env[key];
+      bank.close();
+    }
+  });
+
+  test("a long invoice runs over several pages and is e-mailed with its PDF", async () => {
+    const flow = await import("../lib/documents/flow");
+    const { renderPdf } = await import("../lib/documents/pdf");
+    const { emailDocument } = await import("../lib/documents/email");
+    const [user] = await lib.db.insert(lib.schema.users).values({ email: "u@osafcom.test", name: "U", passwordHash: "x" }).returning();
+    const { reference } = await place((await product()).id);
+    const [order] = await lib.db.select().from(lib.schema.orders).where(eq(lib.schema.orders.reference, reference));
+    const invoice = (await flow.createInvoice(user.id, order.id, "transfer", "2027-01-15"))!;
+    assert.equal(invoice.data.paymentDate, "2027-01-15");
+    const lines = Array.from({ length: 60 }, (_, i) => ({ name: `Article ${i + 1}`, quantity: 1, unit: "unité", unitHtCents: 100_000, taxRate: 0.19 }));
+    const pages = async (doc: typeof invoice) => (await renderPdf(doc)).toString("latin1").match(/\/Type \/Page\b(?!s)/g)!.length;
+    assert.equal(await pages(invoice), 1);
+    assert.ok((await pages({ ...invoice, data: { ...invoice.data, lines } })) >= 2);
+
+    const sent: { to: string[]; attachments: { filename: string; content: string }[] }[] = [];
+    const mail = createServer((req, res) => {
+      let body = "";
+      req.on("data", (c) => (body += c));
+      req.on("end", () => {
+        sent.push(JSON.parse(body));
+        res.end("{}");
+      });
+    });
+    await new Promise<void>((resolve) => mail.listen(0, "127.0.0.1", resolve));
+    Object.assign(process.env, { RESEND_API_KEY: "test", RESEND_URL: `http://127.0.0.1:${(mail.address() as { port: number }).port}` });
+    try {
+      assert.equal(await emailDocument(invoice, "client@example.test"), null);
+      assert.deepEqual([sent[0].to, sent[0].attachments[0].filename], [["client@example.test"], `${invoice.number}.pdf`]);
+      assert.equal(Buffer.from(sent[0].attachments[0].content, "base64").subarray(0, 5).toString(), "%PDF-");
+    } finally {
+      delete process.env.RESEND_API_KEY;
+      delete process.env.RESEND_URL;
+      mail.close();
+    }
+  });
+
   test("a spreadsheet creates products, then updates only the columns it fills", async () => {
     const { importProductRows } = await import("../lib/product-admin");
     const { parseCsv } = await import("../lib/csv");

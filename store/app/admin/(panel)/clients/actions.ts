@@ -42,6 +42,7 @@ export async function updateClient(form: FormData) {
       commune: str(form, "commune", 120),
       wilaya: wilaya >= 1 && wilaya <= 69 ? wilaya : null,
       legalForm: str(form, "legalForm", 60),
+      activity: str(form, "activity", 200),
       rc: str(form, "rc", 60),
       nif: str(form, "nif", 60),
       nis: str(form, "nis", 60),

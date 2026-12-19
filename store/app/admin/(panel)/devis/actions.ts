@@ -1,18 +1,16 @@
 "use server";
 
-import { eq, inArray } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth";
-import { searchForQuote } from "@/lib/catalog";
+import { searchCondition } from "@/lib/catalog";
 import { findOrCreateClient, searchClients } from "@/lib/clients";
 import { db } from "@/lib/db";
 import { documents, products } from "@/lib/db/schema";
 import { issueQuote, respondToQuote, saveQuote } from "@/lib/documents/flow";
 import { getDocument } from "@/lib/documents/store";
-import { documentUrl } from "@/lib/documents/titles";
 import { isUuid, str } from "@/lib/forms";
-import { sendMail } from "@/lib/mail";
 
 export async function findClientsAction(query: string) {
   await requireUser();
@@ -22,9 +20,10 @@ export async function findClientsAction(query: string) {
 
 export async function findProductsAction(query: string) {
   await requireUser();
-  const found = await searchForQuote(String(query).slice(0, 80));
-  if (!found.length) return [];
-  const rows = await db.select().from(products).where(inArray(products.id, found.map((f) => f.id)));
+  // Goods and services alike.
+  const condition = searchCondition(String(query).slice(0, 80));
+  if (!condition) return [];
+  const rows = await db.select().from(products).where(and(eq(products.active, true), condition)).orderBy(asc(products.name)).limit(8);
   return rows.map((p) => ({ id: p.id, name: p.name, unit: p.unit, priceCents: p.priceCents, taxType: p.taxType, warrantyMonths: p.warrantyMonths, stock: p.stock }));
 }
 
@@ -64,22 +63,6 @@ export async function sendQuoteAction(form: FormData) {
   const sent = await issueQuote(user.id, id);
   revalidatePath("/admin", "layout");
   redirect(`/admin/devis/${id}?flash=${sent ? "quotesent" : "transition"}`);
-}
-
-export async function emailQuoteAction(form: FormData) {
-  await requireUser();
-  const doc = await getDocument(quoteId(form));
-  if (!doc || doc.status === "draft" || !doc.data.buyer.email) redirect(`/admin/devis/${quoteId(form)}?flash=invalid`);
-  const ok = await sendMail(doc!.data.buyer.email!, `Devis ${doc!.number} · ${doc!.data.seller.name}`, [
-    "Bonjour,",
-    "",
-    `Veuillez trouver notre devis ${doc!.number} : ${documentUrl(doc!.token)}`,
-    "Vous pouvez le télécharger, le vérifier et l’accepter en ligne depuis cette page.",
-    "",
-    doc!.data.seller.name,
-    doc!.data.seller.phone ?? "",
-  ]);
-  redirect(`/admin/devis/${doc!.id}?flash=${ok ? "mailed" : "nomail"}`);
 }
 
 /** The team records an answer given by phone or in person. */

@@ -7,7 +7,7 @@ osafcom.dz {
 	header >Strict-Transport-Security "max-age=31536000"
 	import hardened
 
-	@store path_regexp ^/((fr|ar|en)/(boutique|produit|panier|commander|merci|suivi|devis|d)(/.*)?|api/.*|media/.*|_next/.*|brand/.*|store-sitemap\.xml)$
+	@store path_regexp ^/((fr|ar|en)/(boutique|produit|panier|commander|merci|suivi|devis|d|payer|conditions)(/.*)?|api/.*|media/.*|_next/.*|brand/.*|store-sitemap\.xml)$
 	redir /fr /fr/boutique
 	redir /fr/ /fr/boutique
 

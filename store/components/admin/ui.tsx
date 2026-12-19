@@ -107,12 +107,16 @@ const FLASH: Record<string, [ok: boolean, text: string]> = {
   last: [false, "Il doit rester au moins un compte propriétaire actif."],
   quotesent: [true, "Devis émis et signé. Partagez-le avec le client."],
   mailed: [true, "E-mail envoyé au client."],
-  nomail: [false, "E-mail non envoyé : l’envoi d’e-mails n’est pas configuré sur ce serveur. Partagez le lien."],
+  nomail: [false, "E-mail non envoyé ({why}). Partagez le lien."],
+  testmail: [true, "E-mail de test envoyé. Vérifiez la boîte de réception (et les indésirables)."],
   delivered: [true, "Livraison enregistrée et garanties ouvertes."],
   invoiced: [true, "Facture émise."],
   credited: [true, "Facture annulée par un avoir."],
   nodelivery: [false, "Rien à livrer : toutes les quantités sont déjà sur un bon de livraison."],
   notified: [true, "Notification envoyée."],
+  paylink: [true, "Lien de paiement créé. Envoyez-le au client."],
+  payamount: [false, "Montant non valide : au moins 50 DA, au plus le reste dû."],
+  paypending: [false, "La SATIM n’a pas confirmé ce paiement."],
 };
 
 export async function Flash({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
@@ -124,7 +128,7 @@ export async function Flash({ searchParams }: { searchParams: Promise<Record<str
   return (
     <p role="status" className={`no-print mb-4 flex items-center gap-2.5 rounded-xl border px-4 py-3 text-sm font-medium ${ok ? "border-emerald-300 bg-emerald-50 text-emerald-900" : "border-rose-300 bg-rose-50 text-rose-900"}`}>
       <Icon className="size-4 shrink-0" />
-      {text.replace("{n}", String(Number(search.n) || 0))}
+      {text.replace("{n}", String(Number(search.n) || 0)).replace("{why}", String(search.why ?? "").slice(0, 200) || "envoi impossible")}
     </p>
   );
 }

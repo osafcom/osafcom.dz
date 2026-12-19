@@ -26,6 +26,8 @@ export const CLIENT_TYPES = ["individual", "company", "public"] as const;
 export const DOCUMENT_KINDS = ["request", "quote", "purchase_order", "delivery_note", "invoice", "credit_note"] as const;
 export const DOCUMENT_STATUSES = ["received", "quoted", "draft", "sent", "accepted", "declined", "issued", "prepared", "delivered", "cancelled"] as const;
 export const CLAIM_STATUSES = ["open", "diagnosing", "repairing", "replaced", "rejected", "closed"] as const;
+export const PAYMENT_REQUEST_STATUSES = ["open", "paid", "cancelled"] as const;
+export const PAYMENT_ATTEMPT_STATUSES = ["pending", "paid", "failed", "cancelled"] as const;
 export const ORDER_STATUSES = ["new", "confirmed", "preparing", "shipped", "delivered", "cancelled", "returned"] as const;
 export const DELIVERY_MODES = ["home", "desk", "pickup"] as const;
 export const PAYMENT_METHODS = ["cod", "transfer"] as const;
@@ -60,6 +62,7 @@ export const clients = pgTable(
     wilaya: integer("wilaya"),
     commune: text("commune").notNull().default(""),
     legalForm: text("legal_form").notNull().default(""),
+    activity: text("activity").notNull().default(""), // on a professional's invoice
     rc: text("rc").notNull().default(""),
     nif: text("nif").notNull().default(""),
     nis: text("nis").notNull().default(""),
@@ -406,3 +409,46 @@ export const pushSubscriptions = pgTable("push_subscriptions", {
   userAgent: text("user_agent").notNull().default(""),
   createdAt: createdAt(),
 });
+
+// Online payment by CIB or Edahabia card, through SATIM.
+
+/** An amount the team, or an invoice's QR code, asks a client to pay online. */
+export const paymentRequests = pgTable(
+  "payment_requests",
+  {
+    id: id(),
+    token: text("token").notNull().unique(), // in the link sent to the client
+    orderId: uuid("order_id").notNull().references(() => orders.id, { onDelete: "cascade" }),
+    documentId: uuid("document_id").references(() => documents.id, { onDelete: "set null" }), // the invoice being paid
+    amountCents: money("amount_cents").notNull(),
+    status: text("status", { enum: PAYMENT_REQUEST_STATUSES }).notNull().default("open"),
+    createdBy: uuid("created_by").references(() => users.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("payment_requests_order_idx").on(t.orderId)],
+);
+
+/** One trip to SATIM's payment page. The bank's answer is kept as it came. */
+export const paymentAttempts = pgTable(
+  "payment_attempts",
+  {
+    id: id(),
+    requestId: uuid("request_id").notNull().references(() => paymentRequests.id, { onDelete: "cascade" }),
+    orderNumber: text("order_number").notNull().unique(), // ours, at most 10 characters
+    gatewayOrderId: text("gateway_order_id"), // SATIM's orderId
+    amountCents: money("amount_cents").notNull(),
+    status: text("status", { enum: PAYMENT_ATTEMPT_STATUSES }).notNull().default("pending"),
+    locale: text("locale").notNull().default("fr"),
+    email: text("email").notNull().default(""), // where the receipt goes
+    respCode: text("resp_code"),
+    message: text("message"),
+    approvalCode: text("approval_code"),
+    pan: text("pan"), // masked by SATIM
+    answer: jsonb("answer"),
+    paidAt: timestamp("paid_at", { withTimezone: true }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("payment_attempts_request_idx").on(t.requestId), index("payment_attempts_gateway_idx").on(t.gatewayOrderId)],
+);

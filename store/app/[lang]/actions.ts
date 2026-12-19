@@ -7,7 +7,10 @@ import { createQuoteRequest } from "@/lib/documents/flow";
 import { notifyNewLead } from "@/lib/leads";
 import { deleteAttachment, saveAttachment } from "@/lib/media";
 import { pushTeam } from "@/lib/push";
-import { notifyTeam } from "@/lib/mail";
+import { notifyTeam, send } from "@/lib/mail";
+import { fill, getDictionary } from "@/lib/i18n";
+import { isLocale, type Locale } from "@/lib/i18n/config";
+import { storeUrl } from "@/lib/site";
 import { formatDZD } from "@/lib/money";
 import { findOrderForCustomer, getOrder, placeOrder, type OrderErrorCode } from "@/lib/orders";
 import type { OrderStatus } from "@/lib/order-status";
@@ -25,10 +28,30 @@ function json(value: string): unknown {
   }
 }
 
+/**
+ * An acknowledgement to the address a visitor typed. It carries nothing else they typed, and each
+ * address gets a few an hour at most, so that the forms cannot be used to send messages to others.
+ */
+async function acknowledge(to: string, locale: string, subject: "requestSubject" | "orderSubject", values: { ref: string; total?: string }, url: string) {
+  if (!to || !(await allow(`mail:${to.toLowerCase()}`, 3, 3600))) return;
+  const lang: Locale = isLocale(locale) ? locale : "fr";
+  const t = getDictionary(lang).email;
+  const order = subject === "orderSubject";
+  const problem = await send({
+    to,
+    subject: fill(t[subject], values),
+    lines: [t.hello, fill(order ? t.orderText : t.requestText, values)],
+    button: { label: order ? t.orderButton : t.requestButton, url },
+    rtl: lang === "ar",
+  });
+  if (problem) console.error(`Acknowledgement not sent: ${problem}`);
+}
+
 async function announceOrder(id: string) {
   const found = await getOrder(id);
   if (!found) return;
   const { order, items } = found;
+  await acknowledge(order.email, order.locale, "orderSubject", { ref: order.reference, total: formatDZD(order.totalCents) }, `${storeUrl()}/${order.locale}/suivi`);
   await pushTeam("Nouvelle commande", `${order.reference} · ${order.customerName} · ${formatDZD(order.totalCents)}`, `/admin/commandes/${order.id}`);
   await notifyTeam(`Nouvelle commande ${order.reference} : ${formatDZD(order.totalCents)}`, [
     `${order.customerName}, ${displayPhone(order.phone)}`,
@@ -78,7 +101,7 @@ export async function quoteRequestAction(_: QuoteState, form: FormData): Promise
     attachment = saved;
   }
   const company = text(form, "clientType") === "company";
-  const fields = ["name", "phone", "email", "address", "rc", "nif", "nis", "ai", "message", "locale"];
+  const fields = ["name", "phone", "email", "address", "legalForm", "activity", "rc", "nif", "nis", "ai", "message", "locale"];
   const created = await createQuoteRequest({
     ...Object.fromEntries(fields.map((f) => [f, text(form, f)])),
     company: company ? text(form, "company") : "",
@@ -96,6 +119,7 @@ export async function quoteRequestAction(_: QuoteState, form: FormData): Promise
   after(async () => {
     await Promise.all([
       notifyNewLead(lead),
+      acknowledge(lead.email, lead.locale, "requestSubject", { ref: document.number }, `${storeUrl()}/${lead.locale}/d/${document.token}`),
       pushTeam("Nouvelle demande de devis", `${document.number} · ${lead.company || lead.name}`, `/admin/prospects/${lead.id}`),
     ]);
   });

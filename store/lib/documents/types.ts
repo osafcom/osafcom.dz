@@ -9,7 +9,9 @@ export type Party = {
   activity?: string;
   address?: string;
   phone?: string;
+  fax?: string;
   email?: string;
+  website?: string;
   rc?: string;
   nif?: string;
   nis?: string;
@@ -53,6 +55,7 @@ export type DocumentData = {
   discountPercent: number;
   vatExempt: boolean; // IFU regime: no TVA is charged
   paymentMethod?: string;
+  paymentDate?: string; // YYYY-MM-DD: when the invoice is, or was, to be settled
   paymentTerms?: string;
   deliveryTerms?: string;
   notes?: string;

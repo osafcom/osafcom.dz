@@ -150,6 +150,7 @@ export default async function ClientPage({ params, searchParams }: PageProps<"/a
             {field("phone", "Téléphone")}
             {field("email", "E-mail", { type: "email" })}
             {field("legalForm", "Forme juridique")}
+            {field("activity", "Nature de l’activité")}
             {field("address", "Adresse")}
             {field("commune", "Commune")}
             <label className="adm-field">

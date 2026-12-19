@@ -159,10 +159,17 @@ export const listServices = () =>
 
 export async function searchForQuote(q: string) {
   const rows = await db
-    .select({ id: products.id, name: products.name, unit: products.unit, kind: products.kind })
+    .select({ id: products.id, name: products.name, brand: products.brand, priceCents: products.priceCents, images: products.images })
     .from(products)
-    .where(and(eq(products.active, true), searchCondition(q)))
+    // Services are offered as cards on the page: this search is for goods.
+    .where(and(eq(products.active, true), eq(products.kind, "product"), searchCondition(q)))
     .orderBy(asc(products.name))
     .limit(8);
-  return rows;
+  return rows.map(({ images, ...row }) => ({ ...row, image: images[0] ?? "" }));
+}
+
+/** Whether the quote page has any goods to search. */
+export async function hasProducts(): Promise<boolean> {
+  const [row] = await db.select({ id: products.id }).from(products).where(and(eq(products.active, true), eq(products.kind, "product"))).limit(1);
+  return !!row;
 }

@@ -1,18 +1,21 @@
 "use client";
 
-import { CheckCircle2, Download, Minus, Plus, Search, X } from "lucide-react";
+import { Check, CheckCircle2, Download, Minus, Package, Plus, Search, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { quoteRequestAction, searchCatalogAction, type QuoteState } from "@/app/[lang]/actions";
+import { QuantityInput } from "@/components/quantity-input";
 import type { Locale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/fr";
+import { formatDZD } from "@/lib/money";
+import { imageUrl } from "@/lib/product";
 import { useCart } from "./cart";
 
 type Item = { productId: string; name: string; quantity: number };
 type Service = { id: string; name: string; summary: string; unit: string };
-type Found = { id: string; name: string; unit: string };
+type Found = { id: string; name: string; brand: string; priceCents: number; image: string };
 
-const FIELDS = ["name", "company", "phone", "email", "wilaya", "address", "rc", "nif", "nis", "ai", "message"] as const;
+const FIELDS = ["name", "company", "phone", "email", "wilaya", "address", "legalForm", "activity", "rc", "nif", "nis", "ai", "message"] as const;
 type Field = (typeof FIELDS)[number];
 
 export function QuoteBuilder({
@@ -21,6 +24,7 @@ export function QuoteBuilder({
   services,
   initialItems,
   fromCart,
+  searchable,
   wilayas,
 }: {
   lang: Locale;
@@ -28,6 +32,7 @@ export function QuoteBuilder({
   services: Service[];
   initialItems: Item[];
   fromCart: boolean;
+  searchable: boolean;
   wilayas: { code: number; name: string }[];
 }) {
   const { lines, ready } = useCart();
@@ -38,6 +43,9 @@ export function QuoteBuilder({
   const [results, setResults] = useState<Found[] | null>(null);
   const [fileTooBig, setFileTooBig] = useState(false);
   const latest = useRef(0);
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(0);
+  const box = useRef<HTMLDivElement>(null);
   // Controlled fields survive a rejected submission.
   const [values, setValues] = useState<Record<Field, string>>(Object.fromEntries(FIELDS.map((f) => [f, ""])) as Record<Field, string>);
   const bind = (name: Field) => ({
@@ -60,11 +68,38 @@ export function QuoteBuilder({
     return () => clearTimeout(timer);
   }, [query]);
 
+  const selected = (productId: string) => items.find((i) => i.productId === productId);
   const add = (productId: string, name: string) => {
     setItems((list) => (list.some((i) => i.productId === productId) ? list.map((i) => (i.productId === productId ? { ...i, quantity: i.quantity + 1 } : i)) : [...list, { productId, name, quantity: 1 }]));
   };
   const setQuantity = (productId: string, quantity: number) =>
     setItems((list) => (quantity < 1 ? list.filter((i) => i.productId !== productId) : list.map((i) => (i.productId === productId ? { ...i, quantity: Math.min(9999, quantity) } : i))));
+
+  // The list closes when the visitor touches anything else.
+  useEffect(() => {
+    const away = (e: PointerEvent) => {
+      if (!box.current?.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("pointerdown", away);
+    return () => document.removeEventListener("pointerdown", away);
+  }, []);
+
+  const pick = (found: Found) => {
+    add(found.id, found.name);
+    setQuery("");
+    setOpen(false);
+  };
+  const onSearchKey = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter") e.preventDefault();
+    if (e.key === "Escape") setOpen(false);
+    if (!results?.length) return;
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      setOpen(true);
+      setActive((i) => (i + (e.key === "ArrowDown" ? 1 : -1) + results.length) % results.length);
+    }
+    if (e.key === "Enter" && open) pick(results[Math.min(active, results.length - 1)]);
+  };
 
   if (state.done) {
     const { number, token } = state.done;
@@ -96,75 +131,122 @@ export function QuoteBuilder({
         <h2 className="text-lg font-bold">{t.items}</h2>
         {services.length > 0 && (
           <div>
-            <p className="label mb-2 text-white/45">{t.services}</p>
+            <p className="label text-white/45">{t.services}</p>
+            <p className="mb-2 text-xs text-white/45">{t.serviceHint}</p>
             <ul className="grid gap-2 sm:grid-cols-2">
-              {services.map((s) => (
-                <li key={s.id}>
-                  <button type="button" onClick={() => add(s.id, s.name)} className="flex h-full w-full items-start gap-3 rounded-xl border border-white/10 p-3 text-start hover:border-accent/60">
-                    <Plus className="mt-0.5 size-4 shrink-0 text-accent" />
-                    <span>
-                      <span className="block font-semibold">{s.name}</span>
-                      {s.summary && <span className="mt-0.5 block text-xs text-white/50">{s.summary}</span>}
-                    </span>
-                  </button>
+              {services.map((s) => {
+                const on = !!selected(s.id);
+                return (
+                  <li key={s.id}>
+                    <button
+                      type="button"
+                      aria-pressed={on}
+                      onClick={() => (on ? setQuantity(s.id, 0) : add(s.id, s.name))}
+                      className={`flex h-full w-full items-start gap-3 rounded-xl border p-3 text-start transition-colors ${on ? "border-accent bg-accent/10" : "border-white/10 hover:border-accent/60"}`}
+                    >
+                      <span className={`mt-0.5 grid size-5 shrink-0 place-items-center rounded-full ${on ? "bg-accent text-night" : "border border-white/25 text-accent"}`}>
+                        {on ? <Check className="size-3.5" /> : <Plus className="size-3.5" />}
+                      </span>
+                      <span>
+                        <span className="block font-semibold">{s.name}</span>
+                        {s.summary && <span className="mt-0.5 block text-xs text-white/50">{s.summary}</span>}
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        )}
+
+        {searchable && (
+          <div ref={box} className="relative">
+            <Search className="pointer-events-none absolute start-3.5 top-3.5 size-4 text-white/40" />
+            <input
+              type="search"
+              role="combobox"
+              aria-expanded={open && !!results}
+              aria-controls="quote-results"
+              aria-autocomplete="list"
+              autoComplete="off"
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setOpen(true);
+                setActive(0);
+              }}
+              onFocus={() => setOpen(true)}
+              onKeyDown={onSearchKey}
+              placeholder={t.search}
+              aria-label={t.search}
+              className="input !ps-10"
+            />
+            {open && results && (
+              <ul id="quote-results" role="listbox" className="absolute z-20 mt-1 max-h-80 w-full overflow-y-auto rounded-xl border border-white/15 bg-coal p-1 shadow-2xl">
+                {results.length === 0 && <li className="p-3 text-sm text-white/50">{t.noResult}</li>}
+                {results.map((r, i) => {
+                  const picked = selected(r.id);
+                  return (
+                    <li key={r.id} role="option" aria-selected={i === active}>
+                      <button type="button" onClick={() => pick(r)} onPointerEnter={() => setActive(i)} className={`flex w-full items-center gap-3 rounded-lg px-2 py-2 text-start text-sm ${i === active ? "bg-white/10" : ""}`}>
+                        {r.image ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={imageUrl(r.image)} alt="" className="size-11 shrink-0 rounded-md bg-white object-contain p-0.5" />
+                        ) : (
+                          <span className="grid size-11 shrink-0 place-items-center rounded-md bg-white/5 text-white/30">
+                            <Package className="size-5" />
+                          </span>
+                        )}
+                        <span className="min-w-0 flex-1">
+                          <span className="line-clamp-2 font-medium">{r.name}</span>
+                          <span className="block text-xs text-white/45">
+                            {[r.brand, r.priceCents ? formatDZD(r.priceCents) : ""].filter(Boolean).join(" · ")}
+                          </span>
+                        </span>
+                        {picked ? (
+                          <span className="flex shrink-0 items-center gap-1 text-xs font-semibold text-accent">
+                            <Check className="size-3.5" />
+                            {t.added} ×{picked.quantity}
+                          </span>
+                        ) : (
+                          <Plus className="size-4 shrink-0 text-accent" />
+                        )}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
+        )}
+
+        {items.length === 0 ? (
+          <p className="text-sm text-white/45">{t.empty}</p>
+        ) : (
+          <div>
+            <p className="label mb-1 text-white/45" aria-live="polite">
+              {t.selection} ({items.length})
+            </p>
+            <ul className="divide-y divide-white/10 rounded-xl border border-white/10 px-3">
+              {items.map((item) => (
+                <li key={item.productId} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-2.5">
+                  <span className="min-w-0 flex-1 basis-40 text-sm">
+                    {item.name}
+                    {services.some((s) => s.id === item.productId) && <span className="ms-2 rounded-full border border-white/15 px-2 py-0.5 text-[0.65rem] text-white/50">{t.service}</span>}
+                  </span>
+                  <span className="ms-auto flex items-center gap-1 rounded-full border border-white/15 p-1">
+                    <button type="button" onClick={() => setQuantity(item.productId, item.quantity - 1)} aria-label={item.quantity > 1 ? `${t.quantity} -` : t.remove} className="grid size-9 place-items-center rounded-full hover:bg-white/10">
+                      {item.quantity > 1 ? <Minus className="size-3.5" /> : <Trash2 className="size-3.5 text-white/50" />}
+                    </button>
+                    <QuantityInput value={item.quantity} onChange={(n) => setQuantity(item.productId, n)} aria-label={t.quantity} className="w-12 bg-transparent text-center text-sm outline-none" />
+                    <button type="button" onClick={() => setQuantity(item.productId, item.quantity + 1)} aria-label={`${t.quantity} +`} className="grid size-9 place-items-center rounded-full hover:bg-white/10">
+                      <Plus className="size-3.5" />
+                    </button>
+                  </span>
                 </li>
               ))}
             </ul>
           </div>
-        )}
-        <div className="relative">
-          <Search className="pointer-events-none absolute start-3.5 top-3.5 size-4 text-white/40" />
-          <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t.search} className="input !ps-10" onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} />
-          {results && (
-            <ul className="absolute z-20 mt-1 max-h-72 w-full overflow-y-auto rounded-xl border border-white/15 bg-coal p-1 shadow-2xl">
-              {results.length === 0 && <li className="p-3 text-sm text-white/50">{t.noResult}</li>}
-              {results.map((r) => (
-                <li key={r.id}>
-                  <button
-                    type="button"
-                    className="w-full rounded-lg px-3 py-2 text-start text-sm hover:bg-white/10"
-                    onClick={() => {
-                      add(r.id, r.name);
-                      setQuery("");
-                    }}
-                  >
-                    {r.name}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-        {items.length === 0 ? (
-          <p className="text-sm text-white/45">{t.empty}</p>
-        ) : (
-          <ul className="divide-y divide-white/10">
-            {items.map((item) => (
-              <li key={item.productId} className="flex items-center gap-3 py-2.5">
-                <span className="min-w-0 flex-1 text-sm">{item.name}</span>
-                <span className="flex items-center gap-1 rounded-full border border-white/15 p-1">
-                  <button type="button" onClick={() => setQuantity(item.productId, item.quantity - 1)} aria-label={`${t.quantity} -`} className="grid size-7 place-items-center rounded-full hover:bg-white/10">
-                    <Minus className="size-3.5" />
-                  </button>
-                  <input
-                    type="number"
-                    min={1}
-                    max={9999}
-                    value={item.quantity}
-                    aria-label={t.quantity}
-                    onChange={(e) => setQuantity(item.productId, Number(e.target.value) || 1)}
-                    className="w-12 bg-transparent text-center text-sm outline-none"
-                  />
-                  <button type="button" onClick={() => setQuantity(item.productId, item.quantity + 1)} aria-label={`${t.quantity} +`} className="grid size-7 place-items-center rounded-full hover:bg-white/10">
-                    <Plus className="size-3.5" />
-                  </button>
-                </span>
-                <button type="button" onClick={() => setQuantity(item.productId, 0)} aria-label={t.remove} className="p-1 text-white/40 hover:text-white">
-                  <X className="size-4" />
-                </button>
-              </li>
-            ))}
-          </ul>
         )}
         <label className="field">
           {t.message}
@@ -234,6 +316,12 @@ export function QuoteBuilder({
           <details className="sm:col-span-2">
             <summary className="cursor-pointer text-sm text-white/60">{t.legal}</summary>
             <div className="mt-3 grid gap-4 sm:grid-cols-2">
+              {(["legalForm", "activity"] as const).map((field) => (
+                <label key={field} className="field">
+                  {t[field]}
+                  <input {...bind(field)} className="input" />
+                </label>
+              ))}
               {(["rc", "nif", "nis", "ai"] as const).map((field) => (
                 <label key={field} className="field">
                   {field.toUpperCase()}

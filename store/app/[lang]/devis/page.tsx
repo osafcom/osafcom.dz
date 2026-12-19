@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { QuoteBuilder } from "@/components/store/quote-builder";
-import { getProductBySlug, listServices } from "@/lib/catalog";
+import { getProductBySlug, hasProducts, listServices } from "@/lib/catalog";
 import { getDictionary, type Locale } from "@/lib/i18n";
 import { wilayas } from "@/lib/wilayas";
 
@@ -15,7 +15,7 @@ export default async function QuotePage({ params, searchParams }: PageProps<"/[l
   const search = await searchParams;
   const t = getDictionary(lang);
   const slug = String(search.produit ?? "");
-  const [found, services] = await Promise.all([slug ? getProductBySlug(slug) : null, listServices()]);
+  const [found, services, goods] = await Promise.all([slug ? getProductBySlug(slug) : null, listServices(), hasProducts()]);
   const localName = (p: (typeof services)[number]) => (lang === "ar" ? p.nameAr : lang === "en" ? p.nameEn : "") || p.name;
 
   return (
@@ -27,6 +27,7 @@ export default async function QuotePage({ params, searchParams }: PageProps<"/[l
         t={t.quote}
         services={services.map((s) => ({ id: s.id, name: localName(s), summary: (lang === "ar" ? s.summaryAr : lang === "en" ? s.summaryEn : s.summaryFr) || s.summaryFr, unit: s.unit }))}
         initialItems={found ? [{ productId: found.product.id, name: found.product.name, quantity: 1 }] : []}
+        searchable={goods}
         fromCart={search.panier === "1"}
         wilayas={wilayas.map((w) => ({ code: w.code, name: lang === "ar" ? w.ar : w.fr }))}
       />

@@ -1,16 +1,18 @@
 import { and, desc, eq } from "drizzle-orm";
-import { BadgeCheck, Download, ShieldAlert, ShieldCheck } from "lucide-react";
+import { BadgeCheck, CreditCard, Download, ShieldAlert, ShieldCheck } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AnswerForm } from "@/components/store/answer-form";
 import { db } from "@/lib/db";
 import { documents, warranties } from "@/lib/db/schema";
+import { legalLine } from "@/lib/documents/legal";
 import { verifyDocument } from "@/lib/documents/sign";
 import { getDocumentByToken, isExpired, type DocumentKind } from "@/lib/documents/store";
 import type { Party } from "@/lib/documents/types";
 import { formatDate, today } from "@/lib/forms";
 import { fill, getDictionary, type Locale } from "@/lib/i18n";
 import { formatDZD } from "@/lib/money";
+import { MIN_CENTS, amountDue, payableInvoice, paymentsEnabled } from "@/lib/payments/service";
 import { getSettings } from "@/lib/settings";
 import { displayPhone } from "@/lib/text";
 
@@ -34,6 +36,8 @@ function PartyCard({ title, party }: { title: string; party: Party }) {
       <p className="label mb-2 text-white/45">{title}</p>
       <p className="font-semibold">{party.name}</p>
       <div className="mt-1 text-sm text-white/60">
+        {legalLine(party) && <p>{legalLine(party)}</p>}
+        {party.activity && <p>{party.activity}</p>}
         {party.contactName && <p>{party.contactName}</p>}
         {party.address && <p>{party.address}</p>}
         {(party.phone || party.email) && <p dir="ltr">{[party.phone, party.email].filter(Boolean).join(" · ")}</p>}
@@ -66,6 +70,8 @@ export default async function DocumentPage({ params }: PageProps<"/[lang]/d/[tok
   const expired = isExpired(doc);
   const { totals } = data;
   const money = (cents: number) => formatDZD(cents, lang);
+  // An unpaid invoice can be settled online from here (the printed QR code leads to it too).
+  const due = payableInvoice(doc) && paymentsEnabled() ? await amountDue(doc.orderId!, doc.id) : null;
 
   return (
     <div className="wrap max-w-4xl py-8 sm:py-12">
@@ -84,10 +90,24 @@ export default async function DocumentPage({ params }: PageProps<"/[lang]/d/[tok
             {doc.kind === "quote" && data.validUntil && ` · ${t.validUntil} ${formatDate(data.validUntil)}`}
           </p>
         </div>
-        <a href={`/api/d/${doc.token}/pdf`} className="btn btn-accent">
-          <Download className="size-4" />
-          {t.download}
-        </a>
+        <div className="flex flex-wrap items-center gap-2">
+          {due !== null &&
+            (due >= MIN_CENTS ? (
+              <a href={`/${lang}/d/${doc.token}/payer`} className="btn btn-accent">
+                <CreditCard className="size-4" />
+                {getDictionary(lang).pay.payNow} <span dir="ltr">{money(due)}</span>
+              </a>
+            ) : (
+              <span className="flex items-center gap-2 text-sm text-emerald-300">
+                <BadgeCheck className="size-4" />
+                {getDictionary(lang).pay.alreadyPaid}
+              </span>
+            ))}
+          <a href={`/api/d/${doc.token}/pdf`} className={`btn ${due && due >= MIN_CENTS ? "btn-line" : "btn-accent"}`}>
+            <Download className="size-4" />
+            {t.download}
+          </a>
+        </div>
       </div>
 
       <div className="mt-6 grid gap-3 sm:grid-cols-2">
