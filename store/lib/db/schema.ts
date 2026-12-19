@@ -1,17 +1,4 @@
-import {
-  bigint,
-  boolean,
-  date,
-  index,
-  integer,
-  jsonb,
-  pgTable,
-  primaryKey,
-  text,
-  timestamp,
-  uniqueIndex,
-  uuid,
-} from "drizzle-orm/pg-core";
+import { bigint, boolean, date, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid, type AnyPgColumn } from "drizzle-orm/pg-core";
 
 // All money is stored in centimes (integers), the same convention as SYS Capital.
 const money = (name: string) => bigint(name, { mode: "number" });
@@ -176,6 +163,7 @@ export const orders = pgTable(
     locale: text("locale").notNull().default("fr"),
     source: text("source", { enum: ["web", "admin", "quote"] }).notNull().default("web"),
     clientId: uuid("client_id").references(() => clients.id, { onDelete: "set null" }),
+    marketId: uuid("market_id").references((): AnyPgColumn => markets.id, { onDelete: "set null" }), // the public contract it executes
     idempotencyKey: text("idempotency_key").unique(),
     erpState: text("erp_state", { enum: ERP_STATES }).notNull().default("off"),
     erpOrderId: text("erp_order_id"),
@@ -184,7 +172,7 @@ export const orders = pgTable(
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
-  (t) => [index("orders_status_idx").on(t.status, t.createdAt), index("orders_phone_idx").on(t.phone)],
+  (t) => [index("orders_status_idx").on(t.status, t.createdAt), index("orders_phone_idx").on(t.phone), index("orders_market_idx").on(t.marketId)],
 );
 
 export const orderItems = pgTable(
@@ -346,6 +334,7 @@ export const documents = pgTable(
     leadId: uuid("lead_id").references(() => leads.id, { onDelete: "set null" }),
     orderId: uuid("order_id").references(() => orders.id, { onDelete: "set null" }),
     parentId: uuid("parent_id"), // request → quote → purchase order; invoice → credit note
+    marketId: uuid("market_id").references((): AnyPgColumn => markets.id, { onDelete: "set null" }), // a quote made for a public tender
     data: jsonb("data").$type<import("../documents/types").DocumentData>().notNull(),
     totalCents: money("total_cents").notNull().default(0),
     signature: text("signature").notNull().default(""),
@@ -614,7 +603,7 @@ export const markets = pgTable(
     finalReceptionOn: date("final_reception_on"),
     performanceCents: money("performance_cents").notNull().default(0), // caution de bonne exécution
     retentionPct: integer("retention_pct").notNull().default(0), // retenue de garantie
-    invoiceId: uuid("invoice_id").references(() => documents.id, { onDelete: "set null" }),
+    invoiceId: uuid("invoice_id").references(() => documents.id, { onDelete: "set null" }), // the final invoice, handed in four copies
     lossReason: text("loss_reason").notNull().default(""),
     notes: text("notes").notNull().default(""),
     createdBy: uuid("created_by").references(() => users.id, { onDelete: "set null" }),

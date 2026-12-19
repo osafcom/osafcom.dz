@@ -1,3 +1,4 @@
+import { desc, eq } from "drizzle-orm";
 import { FilePlus2, MessageCircle, Phone } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -7,8 +8,11 @@ import { Badge, Card, Empty, Flash, PageHeader } from "@/components/admin/ui";
 import { requireUser } from "@/lib/auth";
 import { clientHistory, getClient } from "@/lib/clients";
 import { DOCUMENT_TITLE } from "@/lib/documents/titles";
+import { db } from "@/lib/db";
+import { markets } from "@/lib/db/schema";
 import { formatDate, isUuid, today } from "@/lib/forms";
 import { DOC_STATUS, LEAD_STATUS, ORDER_STATUS, PROJECT_STAGE } from "@/lib/labels";
+import { STAGE } from "@/lib/markets";
 import { formatDZD } from "@/lib/money";
 import { displayPhone } from "@/lib/text";
 import { wilayas } from "@/lib/wilayas";
@@ -23,6 +27,7 @@ export default async function ClientPage({ params, searchParams }: PageProps<"/a
   const client = isUuid(id) ? await getClient(id) : null;
   if (!client) notFound();
   const history = await clientHistory(id);
+  const tenders = await db.select().from(markets).where(eq(markets.clientId, client.id)).orderBy(desc(markets.createdAt));
   const invoiced = history.documents.filter((d) => d.kind === "invoice" && d.status === "issued").reduce((sum, d) => sum + d.totalCents, 0);
 
   const field = (name: keyof typeof client, label: string, props: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
@@ -59,6 +64,21 @@ export default async function ClientPage({ params, searchParams }: PageProps<"/a
 
       <div className="grid items-start gap-5 xl:grid-cols-[1.4fr_1fr]">
         <div className="grid gap-5">
+          {tenders.length > 0 && (
+            <Card title="Marchés publics">
+              <ul className="divide-y divide-black/5 text-sm">
+                {tenders.map((m) => (
+                  <li key={m.id} className="flex flex-wrap items-center gap-2 py-2">
+                    <Link href={`/admin/marches/${m.id}`} className="min-w-0 flex-1 font-semibold hover:text-accent">
+                      {m.title}
+                    </Link>
+                    <Badge>{STAGE[m.stage]}</Badge>
+                    <span className="font-semibold">{formatDZD(m.contractCents || m.offerCents)}</span>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          )}
           <Card title="Commandes">
             {history.orders.length === 0 ? (
               <Empty>Aucune commande.</Empty>

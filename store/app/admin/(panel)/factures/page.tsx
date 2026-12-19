@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Badge, Card, Empty, Flash, PageHeader, Stat, Table } from "@/components/admin/ui";
 import { requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { documents, transactions } from "@/lib/db/schema";
+import { documents, markets, orders, transactions } from "@/lib/db/schema";
 import { formatDate, today } from "@/lib/forms";
 import { formatDZD } from "@/lib/money";
 import { MoneyStats } from "@/components/admin/stats";
@@ -26,6 +26,7 @@ export default async function InvoicesPage({ searchParams }: PageProps<"/admin/f
         .groupBy(transactions.orderId)
     : [];
   const paidOf = (orderId: string | null) => Number(payments.find((p) => p.orderId === orderId)?.paid ?? 0);
+  const tenders = orderIds.length ? await db.select({ orderId: orders.id, id: markets.id, title: markets.title }).from(orders).innerJoin(markets, eq(markets.id, orders.marketId)).where(inArray(orders.id, orderIds)) : [];
 
   return (
     <>
@@ -52,7 +53,16 @@ export default async function InvoicesPage({ searchParams }: PageProps<"/admin/f
                     {r.number}
                   </a>
                 </td>
-                <td>{r.data.buyer.name}</td>
+                <td>
+                  {r.data.buyer.name}
+                  {tenders
+                    .filter((t) => t.orderId === r.orderId)
+                    .map((t) => (
+                      <Link key={t.id} href={`/admin/marches/${t.id}?onglet=ventes`} className="block text-xs text-accent">
+                        Marché : {t.title}
+                      </Link>
+                    ))}
+                </td>
                 <td className="whitespace-nowrap">{formatDate(r.data.issuedAt)}</td>
                 <td className="whitespace-nowrap font-semibold">
                   {r.kind === "credit_note" ? "−" : ""}

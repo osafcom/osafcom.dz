@@ -42,6 +42,7 @@ export async function createDocument(
     leadId?: string | null;
     orderId?: string | null;
     parentId?: string | null;
+    marketId?: string | null;
     createdBy?: string | null;
   },
 ): Promise<Document> {

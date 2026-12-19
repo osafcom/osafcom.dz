@@ -10,7 +10,7 @@ import { savePurchase } from "./actions";
 
 const amountValue = (cents?: number) => (cents ? String(cents / 100) : "");
 
-export async function PurchaseForm({ purchase }: { purchase?: typeof purchases.$inferSelect }) {
+export async function PurchaseForm({ purchase, marketId }: { purchase?: typeof purchases.$inferSelect; marketId?: string }) {
   const [supplierList, marketList] = await Promise.all([
     db.select({ id: suppliers.id, name: suppliers.name }).from(suppliers).orderBy(asc(suppliers.name)),
     db.select({ id: markets.id, title: markets.title }).from(markets).orderBy(desc(markets.createdAt)).limit(100),
@@ -83,7 +83,7 @@ export async function PurchaseForm({ purchase }: { purchase?: typeof purchases.$
         </label>
         <label className="adm-field">
           Marché concerné
-          <select name="marketId" defaultValue={purchase?.marketId ?? ""} className="adm-input">
+          <select name="marketId" defaultValue={purchase?.marketId ?? marketId ?? ""} className="adm-input">
             <option value="">—</option>
             {marketList.map((m) => (
               <option key={m.id} value={m.id}>

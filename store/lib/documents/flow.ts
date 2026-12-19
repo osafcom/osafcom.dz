@@ -136,6 +136,7 @@ export const quoteInput = z.object({
   deliveryTerms: z.string().trim().max(500).default(""),
   notes: z.string().trim().max(2000).default(""),
   requestId: z.uuid().optional(),
+  marketId: z.uuid().optional(),
 });
 
 export type QuoteInput = z.input<typeof quoteInput>;
@@ -183,6 +184,7 @@ export async function saveQuote(userId: string, raw: unknown, quoteId?: string):
       clientId: client.id,
       leadId: request?.leadId ?? null,
       parentId: request?.id ?? null,
+      marketId: input.marketId ?? null,
       createdBy: userId,
     });
   });
@@ -258,6 +260,7 @@ async function orderFromQuote(tx: Tx, quote: Document, contact: { name: string; 
       totalCents: data.totals.ttcCents,
       source: "quote",
       clientId: quote.clientId,
+      marketId: quote.marketId,
     })
     .returning();
   await tx.insert(orderItems).values(items.map((i) => ({ ...i, orderId: order.id })));
@@ -322,6 +325,24 @@ export async function respondToQuote(quoteId: string, raw: unknown, userId: stri
     const { order, purchaseOrder } = await orderFromQuote(tx, updated, answer, userId);
     await tx.update(documents).set({ orderId: order.id }).where(eq(documents.id, quote.id));
     return { ok: true as const, accepted: true, quote: updated, orderId: order.id, purchaseOrder };
+  });
+}
+
+/** A signed public contract stands for the client's acceptance of our quote: the order and purchase order follow. */
+export async function acceptQuoteForContract(userId: string, quoteId: string): Promise<{ orderId: string } | null> {
+  return db.transaction(async (tx) => {
+    const [quote] = await tx.select().from(documents).where(eq(documents.id, quoteId)).for("update");
+    if (!quote || quote.kind !== "quote" || quote.status !== "sent") return null;
+    const client = quote.clientId ? await getClient(quote.clientId) : null;
+    const name = client?.name ?? quote.data.buyer.name;
+    const [accepted] = await tx
+      .update(documents)
+      .set({ status: "accepted", respondedAt: new Date(), response: { name, phone: "", ip: "", note: "Marché signé" }, updatedAt: new Date() })
+      .where(eq(documents.id, quote.id))
+      .returning();
+    const { order } = await orderFromQuote(tx, accepted, { name, phone: "" }, userId);
+    await tx.update(documents).set({ orderId: order.id }).where(eq(documents.id, quote.id));
+    return { orderId: order.id };
   });
 }
 

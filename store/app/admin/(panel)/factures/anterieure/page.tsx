@@ -1,8 +1,10 @@
+import { desc } from "drizzle-orm";
 import type { Metadata } from "next";
 import { Submit } from "@/components/admin/buttons";
 import { Card, Flash, PageHeader } from "@/components/admin/ui";
 import { requireUser } from "@/lib/auth";
-import { TX_METHODS } from "@/lib/db/schema";
+import { db } from "@/lib/db";
+import { TX_METHODS, markets } from "@/lib/db/schema";
 import { TX_METHOD } from "@/lib/labels";
 import { recordPast } from "./actions";
 
@@ -10,6 +12,7 @@ export const metadata: Metadata = { title: "Facture antérieure" };
 
 export default async function PastInvoice({ searchParams }: PageProps<"/admin/factures/anterieure">) {
   await requireUser();
+  const tenders = await db.select({ id: markets.id, title: markets.title, authority: markets.authority }).from(markets).orderBy(desc(markets.createdAt)).limit(100);
   return (
     <>
       <PageHeader title="Saisir une facture antérieure" subtitle="Une facture déjà établie sur papier, avec son numéro et sa date, pour compléter la comptabilité et les déclarations." />
@@ -54,6 +57,17 @@ export default async function PastInvoice({ searchParams }: PageProps<"/admin/fa
           <label className="adm-field">
             Objet
             <input name="subject" className="adm-input" />
+          </label>
+          <label className="adm-field sm:col-span-2">
+            Marché public (facultatif)
+            <select name="marketId" className="adm-input">
+              <option value="">—</option>
+              {tenders.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.authority.slice(0, 40)} — {m.title.slice(0, 60)}
+                </option>
+              ))}
+            </select>
           </label>
           <label className="adm-field sm:col-span-2">
             Lignes, une par ligne : désignation ; quantité ; unité ; prix unitaire HT ; TVA (19, 9 ou 0)

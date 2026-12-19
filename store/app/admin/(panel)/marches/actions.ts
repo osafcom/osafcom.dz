@@ -1,14 +1,17 @@
 "use server";
 
-import { eq, ilike } from "drizzle-orm";
+import { and, eq, ilike } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireOwner, requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { MARKET_PROCEDURES, MARKET_STAGES, clients, markets } from "@/lib/db/schema";
-import { saveQuote } from "@/lib/documents/flow";
+import { pushOrder, syncErpStatus } from "@/lib/erp";
+import { MARKET_PROCEDURES, MARKET_STAGES, clients, markets, orders } from "@/lib/db/schema";
+import { acceptQuoteForContract, createInvoice, issueQuote, saveQuote } from "@/lib/documents/flow";
 import { amount, int, isoDate, isUuid, oneOf, str, uuidOrNull } from "@/lib/forms";
-import { CRITERIA, defaultChecklist } from "@/lib/markets";
+import { marketSales } from "@/lib/market-sales";
+import { CRITERIA, PATH, defaultChecklist } from "@/lib/markets";
+import { transitionOrder } from "@/lib/orders";
 import { parseDZD } from "@/lib/money";
 
 const idOf = (form: FormData) => {
@@ -16,9 +19,14 @@ const idOf = (form: FormData) => {
   if (!isUuid(id)) redirect("/admin/marches");
   return id;
 };
-const back = (id: string, anchor = "") => {
+const go = (id: string, tab: string, flash = "saved"): never => {
   revalidatePath("/admin", "layout");
-  redirect(`/admin/marches/${id}?flash=saved${anchor}`);
+  redirect(`/admin/marches/${id}?onglet=${tab}&flash=${flash}`);
+};
+const load = async (id: string) => {
+  const [market] = await db.select().from(markets).where(eq(markets.id, id));
+  if (!market) redirect("/admin/marches");
+  return market;
 };
 
 const basics = (form: FormData) => ({
@@ -51,16 +59,16 @@ export async function saveBasics(form: FormData) {
   await requireUser();
   const id = idOf(form);
   const values = basics(form);
-  if (!values.title || !values.authority) redirect(`/admin/marches/${id}?flash=invalid`);
+  if (!values.title || !values.authority) go(id, "infos", "invalid");
   await db.update(markets).set({ ...values, updatedAt: new Date() }).where(eq(markets.id, id));
-  back(id);
+  go(id, "infos");
 }
 
 export async function setStage(form: FormData) {
   await requireUser();
   const id = idOf(form);
   await db.update(markets).set({ stage: oneOf(form, "stage", MARKET_STAGES, "detected"), lossReason: str(form, "lossReason", 500), updatedAt: new Date() }).where(eq(markets.id, id));
-  back(id);
+  go(id, "suivi");
 }
 
 export async function saveScore(form: FormData) {
@@ -68,19 +76,18 @@ export async function saveScore(form: FormData) {
   const id = idOf(form);
   const suitability = Object.fromEntries(CRITERIA.map(([k]) => [k, int(form, k, 0, 0, 5)]));
   await db.update(markets).set({ suitability, updatedAt: new Date() }).where(eq(markets.id, id));
-  back(id, "#decision");
+  go(id, "infos");
 }
 
 export async function saveChecklist(form: FormData) {
   await requireUser();
   const id = idOf(form);
-  const [market] = await db.select().from(markets).where(eq(markets.id, id));
-  if (!market) redirect("/admin/marches");
+  const market = await load(id);
   const checklist = market.checklist.map((item, i) => ({ ...item, done: form.get(`done${i}`) === "on", note: str(form, `note${i}`, 300) || undefined }));
   const extra = str(form, "extra", 300);
   if (extra) checklist.push({ group: str(form, "extraGroup", 60) || "Autres pièces", label: extra, done: false, note: undefined });
   await db.update(markets).set({ checklist, updatedAt: new Date() }).where(eq(markets.id, id));
-  back(id, "#dossier");
+  go(id, "dossier");
 }
 
 /** Lines typed or pasted as "designation ; unit ; quantity ; cost HT [; price HT]"; a margin fills missing prices. */
@@ -100,7 +107,7 @@ export async function savePrices(form: FormData) {
     });
   const offer = Math.round(prices.reduce((s, l) => s + l.quantity * l.priceCents, 0) * 1.19);
   await db.update(markets).set({ prices, offerCents: offer, updatedAt: new Date() }).where(eq(markets.id, id));
-  back(id, "#prix");
+  go(id, "prix");
 }
 
 export async function saveResults(form: FormData) {
@@ -123,7 +130,7 @@ export async function saveResults(form: FormData) {
       updatedAt: new Date(),
     })
     .where(eq(markets.id, id));
-  back(id, "#resultats");
+  go(id, "resultats");
 }
 
 export async function saveExecution(form: FormData) {
@@ -148,7 +155,7 @@ export async function saveExecution(form: FormData) {
       updatedAt: new Date(),
     })
     .where(eq(markets.id, id));
-  back(id, "#execution");
+  go(id, "execution");
 }
 
 export async function deleteMarket(form: FormData) {
@@ -159,24 +166,84 @@ export async function deleteMarket(form: FormData) {
   redirect("/admin/marches?flash=deleted");
 }
 
-/** A Hub quote from the price schedule, so that the order, delivery notes and invoice match it exactly. */
-export async function quoteFromMarket(form: FormData) {
-  const user = await requireUser();
-  const id = idOf(form);
-  const [market] = await db.select().from(markets).where(eq(markets.id, id));
-  if (!market?.prices.length) redirect(`/admin/marches/${id}?flash=invalid#prix`);
+/** A draft quote with the lines of the price schedule, linked to the tender. */
+async function draftQuote(userId: string, market: typeof markets.$inferSelect) {
+  if (!market.prices.length) return null;
   let clientId = market.clientId;
   if (!clientId) {
     const [known] = await db.select().from(clients).where(ilike(clients.name, market.authority)).limit(1);
     clientId = known?.id ?? (await db.insert(clients).values({ name: market.authority, type: "public" }).returning({ id: clients.id }))[0].id;
-    await db.update(markets).set({ clientId }).where(eq(markets.id, id));
+    await db.update(markets).set({ clientId }).where(eq(markets.id, market.id));
   }
-  const quote = await saveQuote(user.id, {
+  return saveQuote(userId, {
     clientId,
+    marketId: market.id,
     lines: market.prices.map((l) => ({ name: l.label.slice(0, 300), quantity: Math.max(1, Math.round(l.quantity)), unit: l.unit, unitHtCents: l.priceCents, taxRate: 0.19 })),
     notes: `Objet : ${market.title}${market.lot ? ` — ${market.lot}` : ""}${market.reference ? ` (avis ${market.reference})` : ""}`,
   });
-  if (!quote) redirect(`/admin/marches/${id}?flash=invalid#prix`);
+}
+
+/** A Hub quote from the price schedule, so that the order, delivery notes and invoice match it exactly. */
+export async function quoteFromMarket(form: FormData) {
+  const user = await requireUser();
+  const id = idOf(form);
+  const quote = await draftQuote(user.id, await load(id));
+  if (!quote) return go(id, "prix", "noprices");
   revalidatePath("/admin", "layout");
-  redirect(`/admin/devis/${quote!.id}?flash=created`);
+  redirect(`/admin/devis/${quote.id}?flash=created`);
+}
+
+/** The contract is signed: the tender's quote (or one made from the price schedule) becomes the order. */
+export async function orderForMarket(form: FormData) {
+  const user = await requireUser();
+  const id = idOf(form);
+  const market = await load(id);
+  const { quotes, live } = (await marketSales(id))(id);
+  if (live) return go(id, "ventes");
+  let quote = quotes.find((q) => q.status === "sent") ?? quotes.find((q) => q.status === "draft") ?? (await draftQuote(user.id, market));
+  if (!quote) return go(id, "ventes", "noprices");
+  if (quote.status === "draft") quote = await issueQuote(user.id, quote.id);
+  const made = quote && (await acceptQuoteForContract(user.id, quote.id));
+  if (!made) return go(id, "ventes", "invalid");
+  // A signed contract needs no confirmation by phone.
+  await transitionOrder(made.orderId, "confirmed", user.id);
+  await pushOrder(made.orderId, user.id);
+  await syncErpStatus(made.orderId, user.id);
+  await db
+    .update(markets)
+    .set({ ...(PATH.indexOf(market.stage) < PATH.indexOf("contract") && { stage: "contract" }), contractCents: market.contractCents || quote!.totalCents, updatedAt: new Date() })
+    .where(eq(markets.id, id));
+  return go(id, "ventes", "ordered");
+}
+
+export async function invoiceOrder(form: FormData) {
+  const user = await requireUser();
+  const id = idOf(form);
+  const orderId = str(form, "orderId");
+  const [order] = isUuid(orderId) ? await db.select({ id: orders.id }).from(orders).where(and(eq(orders.id, orderId), eq(orders.marketId, id))) : [];
+  const invoice = order ? await createInvoice(user.id, order.id, "transfer") : null;
+  go(id, "ventes", invoice ? "invoiced" : "invalid");
+}
+
+/** Links an existing order (and so its delivery notes, invoices and payments) to a tender, from either side. */
+export async function attachOrder(form: FormData) {
+  await requireUser();
+  const id = idOf(form);
+  const orderId = str(form, "orderId");
+  if (isUuid(orderId)) {
+    const [order] = await db.update(orders).set({ marketId: id, updatedAt: new Date() }).where(eq(orders.id, orderId)).returning({ clientId: orders.clientId });
+    const market = await load(id);
+    if (order?.clientId && !market.clientId) await db.update(markets).set({ clientId: order.clientId }).where(eq(markets.id, id));
+  }
+  revalidatePath("/admin", "layout");
+  redirect(str(form, "from") === "order" ? `/admin/commandes/${orderId}?flash=attached` : `/admin/marches/${id}?onglet=ventes&flash=attached`);
+}
+
+export async function detachOrder(form: FormData) {
+  await requireUser();
+  const id = idOf(form);
+  const orderId = str(form, "orderId");
+  if (isUuid(orderId)) await db.update(orders).set({ marketId: null, updatedAt: new Date() }).where(and(eq(orders.id, orderId), eq(orders.marketId, id)));
+  revalidatePath("/admin", "layout");
+  redirect(str(form, "from") === "order" ? `/admin/commandes/${orderId}?flash=detached` : `/admin/marches/${id}?onglet=ventes&flash=detached`);
 }

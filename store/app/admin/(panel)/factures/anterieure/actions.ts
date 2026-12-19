@@ -23,7 +23,7 @@ export async function recordPast(form: FormData) {
   const result = await recordPastInvoice(user.id, {
     paperNumber: str(form, "paperNumber", 40), date: str(form, "date", 10), clientName: str(form, "clientName", 160), clientType: str(form, "clientType"),
     address: str(form, "address", 300), nif: str(form, "nif", 60), nature: str(form, "nature"), subject: str(form, "subject", 600), lines,
-    paidOn: str(form, "paidOn", 10), method: str(form, "method"),
+    paidOn: str(form, "paidOn", 10), method: str(form, "method"), marketId: str(form, "marketId") || null,
   });
   if ("error" in result) redirect(`/admin/factures/anterieure?flash=${result.error === "duplicate" ? "duplicate" : "invalid"}`);
   revalidatePath("/admin", "layout");

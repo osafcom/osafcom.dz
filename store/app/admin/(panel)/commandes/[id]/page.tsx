@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Submit } from "@/components/admin/buttons";
+import { MarketLink } from "@/components/admin/market-link";
 import { OrderDocuments } from "@/components/admin/order-documents";
 import { OrderPayments } from "@/components/admin/order-payments";
 import { Badge, Card, Empty, Flash, PageHeader, Table } from "@/components/admin/ui";
@@ -189,6 +190,8 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/ad
               </a>
             </div>
           </Card>
+
+          <MarketLink orderId={order.id} marketId={order.marketId} clientId={order.clientId} />
 
           <Card title="Livraison">
             <p className="text-sm font-semibold">{DELIVERY_MODE[order.deliveryMode]}</p>

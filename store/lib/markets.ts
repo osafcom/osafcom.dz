@@ -149,3 +149,33 @@ export const priceTotals = (lines: { quantity: number; costCents: number; priceC
   const vat = Math.round(ht * rate);
   return { ht, vat, ttc: ht + vat, cost, margin: ht - cost, marginPct: ht ? Math.round(((ht - cost) * 100) / ht) : null };
 };
+
+/** The twenty steps in five phases, for the lists and the stepper. */
+export const PHASES: { key: "preparation" | "attribution" | "execution" | "clos"; label: string; stages: Stage[] }[] = [
+  { key: "preparation", label: "Préparation", stages: ["detected", "study", "specs", "decision", "candidacy", "technical", "financial"] },
+  { key: "attribution", label: "Dépôt et attribution", stages: ["submission", "opening", "evaluation", "provisional", "appeals", "final"] },
+  { key: "execution", label: "Exécution et encaissement", stages: ["contract", "service_order", "execution", "invoicing", "reception", "collection"] },
+  { key: "clos", label: "Clos", stages: ["closed", "lost", "abandoned"] },
+];
+export const phaseOf = (stage: Stage) => PHASES.find((p) => p.stages.includes(stage))!;
+
+/** The stages in their order, without the two ways out. */
+export const PATH: Stage[] = MARKET_STAGES.filter((s) => s !== "lost" && s !== "abandoned");
+export const nextStage = (stage: Stage): Stage | null => (PATH.includes(stage) ? (PATH[PATH.indexOf(stage) + 1] ?? null) : null);
+
+/** Where the file should be, judging by its sales documents and dates; only ever forward. */
+export function suggestedStage(
+  m: { stage: Stage; finalOn: string | null; provisionalOn: string | null; contractOn: string | null; serviceOrderOn: string | null },
+  sales: { orders: number; invoicedCents: number; collectedCents: number },
+): Stage | null {
+  if (!PATH.includes(m.stage)) return null;
+  const reached: Stage | null =
+    sales.invoicedCents > 0 ? (sales.collectedCents >= sales.invoicedCents ? "collection" : "invoicing")
+    : sales.orders > 0 ? "execution"
+    : m.serviceOrderOn ? "service_order"
+    : m.contractOn ? "contract"
+    : m.finalOn ? "final"
+    : m.provisionalOn ? "provisional"
+    : null;
+  return reached && PATH.indexOf(reached) > PATH.indexOf(m.stage) ? reached : null;
+}

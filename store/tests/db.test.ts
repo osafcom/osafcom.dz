@@ -35,7 +35,7 @@ describe("orders and ERP", { skip: !url && "TEST_DATABASE_URL is not set" }, () 
   });
 
   beforeEach(async () => {
-    await client`truncate orders, order_items, order_events, products, categories, transactions, settings, rate_limits, clients, documents, document_counters, warranties, warranty_claims, push_subscriptions, leads, suppliers, filings, journal_entries, users cascade`;
+    await client`truncate orders, order_items, order_events, products, categories, transactions, settings, rate_limits, clients, documents, document_counters, warranties, warranty_claims, push_subscriptions, leads, suppliers, filings, journal_entries, markets, users cascade`;
   });
 
   after(async () => {
@@ -289,6 +289,29 @@ describe("orders and ERP", { skip: !url && "TEST_DATABASE_URL is not set" }, () 
     assert.equal(await lib.db.select().from(clients).then((r) => r.length), 1);
     const all = await lib.db.select().from(documents);
     for (const doc of all) assert.equal((await renderPdf(doc)).subarray(0, 5).toString(), "%PDF-", doc.number);
+  });
+
+  test("a signed tender's quote becomes its order, and its invoice and receipts follow", async () => {
+    const flow = await import("../lib/documents/flow");
+    const { marketSales } = await import("../lib/market-sales");
+    const { clients, markets, transactions, users } = lib.schema;
+    const [user] = await lib.db.insert(users).values({ email: "m@osafcom.test", name: "M", passwordHash: "x" }).returning();
+    const [authority] = await lib.db.insert(clients).values({ name: "Université d’essai", type: "public" }).returning();
+    const [market] = await lib.db.insert(markets).values({ title: "Matériel", authority: authority.name, clientId: authority.id }).returning();
+
+    const draft = (await flow.saveQuote(user.id, { clientId: authority.id, marketId: market.id, lines: [{ name: "Poste", quantity: 2, unit: "U", unitHtCents: 1_000_000, taxRate: 0.19 }] }))!;
+    assert.equal(draft.marketId, market.id);
+    assert.equal(await flow.acceptQuoteForContract(user.id, draft.id), null, "a draft is not accepted");
+    await flow.issueQuote(user.id, draft.id);
+    const made = (await flow.acceptQuoteForContract(user.id, draft.id))!;
+    const invoice = (await flow.createInvoice(user.id, made.orderId, "transfer"))!;
+    await lib.db.insert(transactions).values({ direction: "in", category: "sale", method: "bank", amountCents: 1_000_000, orderId: made.orderId, occurredOn: "2026-01-10" });
+
+    const sales = (await marketSales(market.id))(market.id);
+    assert.deepEqual([sales.live, sales.orderedCents, sales.invoicedCents, sales.collectedCents], [1, 2_380_000, 2_380_000, 1_000_000]);
+    assert.deepEqual(sales.quotes.map((q) => q.id), [draft.id]);
+    assert.ok(sales.orders[0].docs.some((d) => d.id === invoice.id));
+    assert.equal((await marketSales())(market.id).orders.length, 1, "the list sees it too");
   });
 
   test("a public request never shows or changes the record behind someone else's number", async () => {

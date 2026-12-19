@@ -13,6 +13,7 @@ export const metadata: Metadata = { title: "Comparaisons d’offres" };
 
 export default async function Consultations({ searchParams }: PageProps<"/admin/consultations">) {
   await requireUser();
+  const { marche } = await searchParams;
   const [rows, marketList] = await Promise.all([
     db.select({ c: consultations, offers: sql<string>`(select count(*) from offers o where o.consultation_id = ${consultations.id})` }).from(consultations).orderBy(desc(consultations.createdAt)),
     db.select({ id: markets.id, title: markets.title }).from(markets).orderBy(asc(markets.title)),
@@ -52,7 +53,7 @@ export default async function Consultations({ searchParams }: PageProps<"/admin/
           </label>
           <label className="adm-field">
             Marché concerné
-            <select name="marketId" className="adm-input">
+            <select name="marketId" defaultValue={typeof marche === "string" ? marche : ""} className="adm-input">
               <option value="">—</option>
               {marketList.map((m) => (
                 <option key={m.id} value={m.id}>

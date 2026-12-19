@@ -25,6 +25,7 @@ export const pastInvoiceInput = z.object({
   lines: z.array(z.object({ name: z.string().trim().min(1).max(300), quantity: z.number().int().min(1).max(99999), unit: z.string().max(30), unitHtCents: z.number().int().min(0), taxRate: z.union([z.literal(0), z.literal(0.09), z.literal(0.19)]) })).min(1).max(100),
   paidOn: z.union([z.literal(""), z.iso.date()]).default(""),
   method: z.enum(TX_METHODS).default("bank"),
+  marketId: z.uuid().nullish(),
 });
 
 /**
@@ -58,7 +59,7 @@ export async function recordPastInvoice(userId: string, raw: unknown) {
     if (!client) [client] = await tx.insert(clients).values({ name: input.clientName, type: input.clientType, address: input.address, nif: input.nif }).returning();
     const [order] = await tx
       .insert(orders)
-      .values({ reference: reference("OSF"), viewToken: randomBytes(18).toString("base64url"), status: "delivered", customerName: client.name, phone: client.phone, wilaya: client.wilaya ?? 0, subtotalCents: totals.ttcCents, deliveryCents: 0, totalCents: totals.ttcCents, source: "admin", clientId: client.id, createdAt: new Date(issuedAt) })
+      .values({ reference: reference("OSF"), viewToken: randomBytes(18).toString("base64url"), status: "delivered", customerName: client.name, phone: client.phone, wilaya: client.wilaya ?? 0, subtotalCents: totals.ttcCents, deliveryCents: 0, totalCents: totals.ttcCents, source: "admin", clientId: client.id, marketId: input.marketId ?? null, createdAt: new Date(issuedAt) })
       .returning();
     await tx.insert(orderItems).values(lines.map((l) => ({ orderId: order.id, name: l.name, quantity: l.quantity, unitCents: Math.round(l.unitHtCents * (1 + l.taxRate)), taxType: l.taxRate === 0.19 ? ("TVA_19" as const) : l.taxRate === 0.09 ? ("TVA_9" as const) : ("EXEMPT" as const), totalCents: Math.round(l.unitHtCents * (1 + l.taxRate)) * l.quantity })));
     const data: DocumentData = {

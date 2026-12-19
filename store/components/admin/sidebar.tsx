@@ -43,20 +43,14 @@ const groups = [
     ],
   },
   {
-    title: "Vente",
+    title: "Ventes",
     links: [
+      { href: "/admin/marches", label: "Marchés publics", icon: Gavel },
       { href: "/admin/devis", label: "Devis", icon: FileText, key: "requests" },
       { href: "/admin/commandes", label: "Commandes", icon: ShoppingCart, key: "orders" },
       { href: "/admin/livraisons", label: "Livraisons", icon: Truck },
       { href: "/admin/factures", label: "Factures", icon: Receipt },
-      { href: "/admin/finances", label: "Finances", icon: Banknote },
-    ],
-  },
-  {
-    title: "Clients",
-    links: [
       { href: "/admin/clients", label: "Clients", icon: Contact },
-      { href: "/admin/garanties", label: "Garanties & SAV", icon: ShieldCheck },
     ],
   },
   {
@@ -68,35 +62,28 @@ const groups = [
     ],
   },
   {
-    title: "Comptabilité & fiscalité",
+    title: "Comptabilité",
     links: [
+      { href: "/admin/finances", label: "Finances", icon: Banknote },
       { href: "/admin/declarations", label: "Déclarations G50", icon: Landmark },
-      { href: "/admin/bilan", label: "Bilan, TCR & IBS", icon: BookOpenCheck },
+      { href: "/admin/bilan", label: "Bilan & IBS", icon: BookOpenCheck },
       { href: "/admin/ecritures", label: "Écritures", icon: NotebookPen },
     ],
   },
   {
-    title: "Marchés publics",
-    links: [{ href: "/admin/marches", label: "Appels d’offres", icon: Gavel }],
-  },
-  {
-    title: "Catalogue",
-    links: [
-      { href: "/admin/produits", label: "Produits & services", icon: Package },
-      { href: "/admin/categories", label: "Catégories", icon: Tags },
-    ],
-  },
-  {
-    title: "Croissance",
+    title: "Suivi",
     links: [
       { href: "/admin/prospects", label: "Prospects", icon: UserSquare2, key: "leads" },
       { href: "/admin/projets", label: "Projets", icon: Rocket },
       { href: "/admin/marketing", label: "Marketing", icon: CalendarDays },
+      { href: "/admin/garanties", label: "Garanties & SAV", icon: ShieldCheck },
     ],
   },
   {
     title: "Système",
     links: [
+      { href: "/admin/produits", label: "Produits & services", icon: Package },
+      { href: "/admin/categories", label: "Catégories", icon: Tags },
       { href: "/admin/equipe", label: "Équipe", icon: Users },
       { href: "/admin/reglages", label: "Réglages", icon: Settings },
     ],
@@ -106,9 +93,9 @@ const groups = [
 /** The phone's bottom bar; everything else is behind "Menu". */
 const tabs = [
   { href: "/admin", label: "Accueil", icon: LayoutDashboard },
-  { href: "/admin/devis", label: "Devis", icon: FileText, key: "requests" },
+  { href: "/admin/marches", label: "Marchés", icon: Gavel },
   { href: "/admin/commandes", label: "Commandes", icon: ShoppingCart, key: "orders" },
-  { href: "/admin/clients", label: "Clients", icon: Contact },
+  { href: "/admin/factures", label: "Factures", icon: Receipt },
 ];
 
 const Count = ({ value, className }: { value: number; className: string }) =>
@@ -147,19 +134,25 @@ export function Sidebar({
           </button>
         </div>
         <div
-          className={`${open ? "fixed inset-x-0 top-[calc(3.5rem+env(safe-area-inset-top))] bottom-0 overflow-y-auto bg-coal pb-[calc(6rem+env(safe-area-inset-bottom))]" : "hidden"} lg:static lg:flex lg:flex-1 lg:flex-col lg:overflow-y-auto lg:pb-4`}
+          className={`${open ? "fixed inset-x-0 top-[calc(3.5rem+env(safe-area-inset-top))] bottom-0 overflow-y-auto overscroll-contain bg-coal pb-[calc(6rem+env(safe-area-inset-bottom))]" : "hidden"} lg:static lg:flex lg:flex-1 lg:flex-col lg:overflow-y-auto lg:pb-4`}
         >
+          {/* A grid of tiles on the phone, a list beside the page on a computer. */}
           <nav className="grid content-start gap-4 px-3 pt-2 lg:flex-1 lg:pt-0">
             {groups.map((group) => (
               <div key={group.title}>
-                <p className="label px-3 pb-1.5 text-white/35">{group.title}</p>
-                <ul className="grid gap-0.5">
+                <p className="label px-1 pb-1.5 text-white/35 lg:px-3">{group.title}</p>
+                <ul className="grid grid-cols-4 gap-1.5 lg:grid-cols-1 lg:gap-0.5">
                   {group.links.map(({ href, label, icon: Icon, ...link }) => (
                     <li key={href}>
-                      <Link href={href} aria-current={active(href) ? "page" : undefined} className="flex items-center gap-3 rounded-lg px-3 py-3 text-base text-white/65 hover:bg-white/5 hover:text-white aria-[current=page]:bg-white/10 aria-[current=page]:text-white lg:py-2 lg:text-sm">
-                        <Icon className={`size-4 ${active(href) ? "text-accent" : ""}`} />
-                        <span className="flex-1">{label}</span>
-                        <Count value={"key" in link ? counts[link.key as string] : 0} className="" />
+                      <Link
+                        href={href}
+                        onClick={() => setOpen(false)}
+                        aria-current={active(href) ? "page" : undefined}
+                        className="group relative flex h-full flex-col items-center gap-1.5 rounded-xl bg-white/5 px-1 py-3 text-center text-[0.7rem] leading-tight text-white/75 aria-[current=page]:bg-accent aria-[current=page]:font-semibold aria-[current=page]:text-night lg:flex-row lg:gap-3 lg:rounded-lg lg:bg-transparent lg:px-3 lg:py-2 lg:text-start lg:text-sm lg:text-white/65 lg:hover:bg-white/5 lg:hover:text-white lg:aria-[current=page]:bg-white/10 lg:aria-[current=page]:font-normal lg:aria-[current=page]:text-white"
+                      >
+                        <Icon className="size-5 shrink-0 lg:size-4 lg:group-aria-[current=page]:text-accent" />
+                        <span className="lg:flex-1">{label}</span>
+                        <Count value={"key" in link ? counts[link.key as string] : 0} className="absolute end-1 top-1 lg:static" />
                       </Link>
                     </li>
                   ))}
@@ -190,9 +183,10 @@ export function Sidebar({
             <Count value={"key" in tab ? counts[tab.key as string] : 0} className="absolute top-1 left-1/2 ml-1.5" />
           </Link>
         ))}
-        <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="grid justify-items-center gap-0.5 py-2 text-[0.68rem] text-white/55 aria-expanded:text-accent">
+        <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="relative grid justify-items-center gap-0.5 py-2 text-[0.68rem] text-white/55 aria-expanded:text-accent">
           {open ? <X className="size-5" /> : <Menu className="size-5" />}
           Menu
+          <Count value={(counts.requests ?? 0) + (counts.leads ?? 0)} className="absolute top-1 left-1/2 ml-1.5" />
         </button>
       </nav>
     </>
