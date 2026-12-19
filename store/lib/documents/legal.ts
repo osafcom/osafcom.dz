@@ -29,6 +29,3 @@ export function letterhead(s: Seller): [label: string, value: string][][] {
   ];
   return rows.map((row) => row.filter((pair): pair is [string, string] => !!pair[1])).filter((row) => row.length);
 }
-
-/** A letterhead row as one line: "RC : … · AI : …" */
-export const letterheadLine = (row: [string, string][]) => row.map(([label, value]) => `${label} : ${value}`).join("   ·   ");

@@ -9,8 +9,9 @@ import { MIN_CENTS, amountDue, payableInvoice, paymentsEnabled } from "../paymen
 import { storeUrl } from "../site";
 import { getSettings } from "../settings";
 import { fingerprint } from "./sign";
-import { legalLine, letterhead, letterheadLine } from "./legal";
+import { legalLine } from "./legal";
 import type { Document } from "./store";
+import type { Seller } from "./types";
 import { DOCUMENT_TITLE, documentUrl } from "./titles";
 import { amountInWords } from "./words";
 
@@ -129,6 +130,52 @@ export const registry = (p: { rc?: string; nif?: string; nis?: string; ai?: stri
   [p.rc && `RC : ${p.rc}`, p.nif && `NIF : ${p.nif}`, p.nis && `NIS : ${p.nis}`, p.ai && `AI : ${p.ai}`].filter(Boolean).join(" · ");
 
 /**
+ * The top of a printed document: the company and the title, then the company's registry numbers and
+ * contacts in two aligned columns between rules. Returns the y below it.
+ */
+export function drawLetterhead(w: Writer, seller: Seller, title: string, number: string): number {
+  const pdf = w.pdf;
+  const rule = (at: number) => pdf.moveTo(MARGIN, at).lineTo(MARGIN + WIDTH, at).strokeColor(RULE).lineWidth(0.8).stroke();
+  pdf.image(path.join(process.cwd(), "public/brand/osafcom-wordmark.png"), MARGIN, MARGIN, { width: 128 });
+  let left = w.text(seller.name, MARGIN, MARGIN + 30, 290, { size: 11, bold: true });
+  for (const line of [legalLine(seller).replace(/ \([A-Z]+\)/, ""), seller.activity]) {
+    if (line) left = w.text(line, MARGIN, left + 1, 290, { size: 8, color: MUTED });
+  }
+  let right = w.text(title, MARGIN + 300, MARGIN - 3, WIDTH - 300, { size: 18, bold: true, align: "right" });
+  right = w.text(`N° ${number}`, MARGIN + 300, right + 3, WIDTH - 300, { size: 11.5, bold: true, color: ACCENT, align: "right" });
+
+  const top = Math.max(left, right) + 10;
+  rule(top);
+  const column = (rows: [string, string | undefined][], x: number, labelWidth: number, width: number) => {
+    let at = top + 9;
+    for (const [label, value] of rows) {
+      if (!value) continue;
+      w.text(label, x, at + 0.8, labelWidth, { size: 7.5, color: MUTED });
+      at = w.text(value, x + labelWidth, at, width - labelWidth, { size: 8.5 }) + 2;
+    }
+    return at;
+  };
+  const numbers = column(
+    [["RC", seller.rc], ["NIF", seller.nif], ["NIS", seller.nis], ["AI", seller.ai], ["Label Startup", seller.startupLabel]],
+    MARGIN, 62, 190,
+  );
+  const contacts = column(
+    [
+      ["Adresse", seller.address],
+      ["BP", seller.bp],
+      ["Tél.", [seller.phone, seller.fax && `Fax ${seller.fax}`].filter(Boolean).join(" · ")],
+      ["E-mail", [seller.email, seller.website?.replace(/^https?:\/\//, "")].filter(Boolean).join(" · ")],
+      ["RIB", seller.rib && [seller.bankName, seller.rib, seller.accountHolder && `(${seller.accountHolder})`].filter(Boolean).join(" ")],
+      ["CCP", seller.ccp],
+    ],
+    MARGIN + 200, 44, WIDTH - 200,
+  );
+  const bottom = Math.max(numbers, contacts) + 6;
+  rule(bottom);
+  return bottom;
+}
+
+/**
  * The document on A4. Over several pages, each one repeats who issued it and its number, the table's
  * head, and carries the running total from one page to the next ("À reporter" / "Report"). The
  * totals, the amount in words and the stamp appear once, at the end.
@@ -157,48 +204,37 @@ export async function renderPdf(doc: Document): Promise<Buffer> {
   for (const [name, source] of Object.entries(FONTS)) pdf.registerFont(name, source);
   const w = new Writer(pdf);
 
-  // Header of the first page
-  pdf.image(logo, MARGIN, MARGIN, { width: 130 });
-  let right = w.text(title, MARGIN + 250, MARGIN - 2, WIDTH - 250, { size: 18, bold: true, align: "right" });
-  right = w.text(`N° ${doc.number}`, MARGIN + 250, right + 2, WIDTH - 250, { size: 11, bold: true, color: ACCENT, align: "right" });
-  right = w.text(`Date : ${formatDate(data.issuedAt)}`, MARGIN + 250, right + 2, WIDTH - 250, { align: "right", color: MUTED });
-  if (data.validUntil && doc.kind === "quote") right = w.text(`Valable jusqu’au ${formatDate(data.validUntil)}`, MARGIN + 250, right, WIDTH - 250, { align: "right", color: MUTED });
-  for (const ref of data.references ?? []) right = w.text(`${ref.label} : ${ref.number}`, MARGIN + 250, right, WIDTH - 250, { align: "right", color: MUTED });
-
-  // The seller's full letterhead, then the buyer: the mentions of décret exécutif 05-468, article 3
-  const rule = (at: number) => pdf.moveTo(MARGIN, at).lineTo(MARGIN + WIDTH, at).strokeColor(RULE).lineWidth(0.8).stroke();
-  let y = Math.max(right + 10, MARGIN + 44);
-  rule(y);
-  y = w.text(data.seller.name, MARGIN, y + 7, WIDTH, { bold: true, size: 11 });
-  for (const row of letterhead(data.seller)) y = w.text(letterheadLine(row), MARGIN, y + 0.5, WIDTH, { size: 8 });
-  y += 7;
-  rule(y);
-
-  const boxY = y + 10;
+  // First page: the letterhead, then the document's date and references beside the buyer.
+  const boxY = drawLetterhead(w, data.seller, title, doc.number) + 12;
   const half = (WIDTH - 14) / 2;
-  const party = (heading: string, lines: [string, Style?][], x: number) => {
-    let y = w.text(heading, x + 10, boxY + 8, half - 20, { size: 7.5, bold: true, color: MUTED });
-    for (const [line, style] of lines) if (line) y = w.text(line, x + 10, y + 1, half - 20, style);
-    return y + 7;
-  };
+  const facts: [string, string][] = [
+    ["Date", formatDate(data.issuedAt)],
+    ["Valable jusqu’au", data.validUntil && doc.kind === "quote" ? formatDate(data.validUntil) : ""],
+    ...(data.references ?? []).map((ref): [string, string] => [ref.label, ref.number]),
+  ];
+  let meta = boxY + 9;
+  for (const [label, value] of facts) {
+    if (!value) continue;
+    w.text(label, MARGIN, meta + 0.8, 92, { size: 8, color: MUTED });
+    meta = w.text(value, MARGIN + 94, meta, half - 94, { size: 9 }) + 3;
+  }
+
   const buyer = data.buyer;
-  const boxHeight =
-    party(
-      doc.kind === "request" ? "DEMANDEUR" : "ACHETEUR",
-      [
-        [buyer.name, { bold: true, size: 10.5 }],
-        [legalLine(buyer), { color: MUTED }],
-        [buyer.activity ? `Activité : ${buyer.activity}` : "", { color: MUTED }],
-        [buyer.contactName ? `À l’attention de ${buyer.contactName}` : ""],
-        [buyer.address ?? ""],
-        [[buyer.phone && `Tél : ${buyer.phone}`, buyer.fax && `Fax : ${buyer.fax}`].filter(Boolean).join(" · ")],
-        [buyer.email ?? ""],
-        [registry(buyer), { size: 8 }],
-      ],
-      MARGIN + half + 14,
-    ) - boxY;
-  pdf.roundedRect(MARGIN + half + 14, boxY, half, boxHeight, 6).strokeColor(RULE).stroke();
-  y = boxY + boxHeight + 14;
+  const buyerLines: [string, Style?][] = [
+    [buyer.name, { bold: true, size: 10.5 }],
+    [legalLine(buyer), { color: MUTED }],
+    [buyer.activity ? `Activité : ${buyer.activity}` : "", { color: MUTED }],
+    [buyer.contactName ? `À l’attention de ${buyer.contactName}` : ""],
+    [buyer.address ?? ""],
+    [[buyer.phone && `Tél : ${buyer.phone}`, buyer.fax && `Fax : ${buyer.fax}`].filter(Boolean).join(" · ")],
+    [buyer.email ?? ""],
+    [registry(buyer), { size: 8 }],
+  ];
+  const boxX = MARGIN + half + 14;
+  let at = w.text(doc.kind === "request" ? "DEMANDEUR" : "ACHETEUR", boxX + 12, boxY + 9, half - 24, { size: 7.5, bold: true, color: MUTED });
+  for (const [line, style] of buyerLines) if (line) at = w.text(line, boxX + 12, at + 1.5, half - 24, style);
+  pdf.roundedRect(boxX, boxY, half, at + 9 - boxY, 6).strokeColor(RULE).lineWidth(0.8).stroke();
+  let y = Math.max(meta, at + 9) + 14;
 
   // Lines
   const columns = priced

@@ -1,8 +1,6 @@
 import "server-only";
-import path from "node:path";
 import PDFDocument from "pdfkit";
-import { letterhead, letterheadLine } from "../documents/legal";
-import { ACCENT, FONTS, MARGIN, MUTED, RULE, WIDTH, Writer, money } from "../documents/pdf";
+import { FONTS, MARGIN, MUTED, RULE, WIDTH, Writer, drawLetterhead, money } from "../documents/pdf";
 import { sellerParty } from "../documents/flow";
 import { formatDate } from "../forms";
 import { supportEmail } from "../mail";
@@ -22,13 +20,7 @@ export async function renderReceipt(payment: NonNullable<Awaited<ReturnType<type
   });
   for (const [name, source] of Object.entries(FONTS)) pdf.registerFont(name, source);
   const w = new Writer(pdf);
-  pdf.image(path.join(process.cwd(), "public/brand/osafcom-wordmark.png"), MARGIN, MARGIN, { width: 130 });
-  let y = w.text("REÇU DE PAIEMENT EN LIGNE", MARGIN + 200, MARGIN, WIDTH - 200, { size: 15, bold: true, align: "right" });
-  w.text(`N° ${attempt.orderNumber}`, MARGIN + 200, y + 2, WIDTH - 200, { size: 11, bold: true, color: ACCENT, align: "right" });
-  y = MARGIN + 60;
-  y = w.text(seller.name, MARGIN, y, WIDTH, { size: 10, bold: true });
-  for (const row of letterhead(seller)) y = w.text(letterheadLine(row), MARGIN, y + 0.5, WIDTH, { size: 8 });
-  y += 14;
+  let y = drawLetterhead(w, seller, "REÇU DE PAIEMENT", attempt.orderNumber) + 6;
   const client = payment.order.company || payment.order.customerName;
   const rows: [string, string][] = [
     ["Résultat", attempt.message || "Paiement accepté"],
@@ -42,9 +34,9 @@ export async function renderReceipt(payment: NonNullable<Awaited<ReturnType<type
     ["Référence", payment.reference],
     ["Client", [client, displayPhone(payment.order.phone)].filter(Boolean).join(" · ")],
   ];
-  for (const [label, value] of rows) {
-    if (!value) continue;
-    pdf.moveTo(MARGIN, y).lineTo(MARGIN + WIDTH, y).strokeColor(RULE).lineWidth(0.6).stroke();
+  // A line between rows; the letterhead already ends with one.
+  for (const [i, [label, value]] of rows.filter((row) => row[1]).entries()) {
+    if (i) pdf.moveTo(MARGIN, y).lineTo(MARGIN + WIDTH, y).strokeColor(RULE).lineWidth(0.6).stroke();
     w.text(label, MARGIN, y + 6, 150, { color: MUTED });
     y = w.text(value, MARGIN + 160, y + 6, WIDTH - 160, { bold: true }) + 6;
   }
