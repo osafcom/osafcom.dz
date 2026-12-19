@@ -1,8 +1,8 @@
 import "server-only";
 import path from "node:path";
 import PDFDocument from "pdfkit";
-import { legalLine } from "../documents/legal";
-import { ACCENT, FONTS, MARGIN, MUTED, RULE, WIDTH, Writer, money, registry } from "../documents/pdf";
+import { letterhead, letterheadLine } from "../documents/legal";
+import { ACCENT, FONTS, MARGIN, MUTED, RULE, WIDTH, Writer, money } from "../documents/pdf";
 import { sellerParty } from "../documents/flow";
 import { formatDate } from "../forms";
 import { supportEmail } from "../mail";
@@ -26,9 +26,8 @@ export async function renderReceipt(payment: NonNullable<Awaited<ReturnType<type
   let y = w.text("REÇU DE PAIEMENT EN LIGNE", MARGIN + 200, MARGIN, WIDTH - 200, { size: 15, bold: true, align: "right" });
   w.text(`N° ${attempt.orderNumber}`, MARGIN + 200, y + 2, WIDTH - 200, { size: 11, bold: true, color: ACCENT, align: "right" });
   y = MARGIN + 60;
-  for (const line of [seller.name, legalLine(seller), seller.address, registry(seller), [seller.phone, seller.email].filter(Boolean).join(" · ")]) {
-    if (line) y = w.text(line, MARGIN, y, WIDTH, { size: 9, bold: line === seller.name });
-  }
+  y = w.text(seller.name, MARGIN, y, WIDTH, { size: 10, bold: true });
+  for (const row of letterhead(seller)) y = w.text(letterheadLine(row), MARGIN, y + 0.5, WIDTH, { size: 8 });
   y += 14;
   const client = payment.order.company || payment.order.customerName;
   const rows: [string, string][] = [

@@ -10,7 +10,7 @@ import { saveSettings, type Fee, type StoreSettings } from "@/lib/settings";
 import { normalizePhone } from "@/lib/text";
 import { wilayas } from "@/lib/wilayas";
 
-const TEXT = ["storeName", "email", "addressFr", "addressAr", "legalName", "fax", "rc", "nif", "nis", "ai", "bankName", "ccp", "rib", "accountHolder"] as const;
+const TEXT = ["storeName", "email", "addressFr", "addressAr", "legalName", "fax", "bp", "website", "startupLabel", "rc", "nif", "nis", "ai", "bankName", "ccp", "rib", "accountHolder"] as const;
 
 export async function saveStoreInfo(form: FormData) {
   await requireOwner();

@@ -9,7 +9,7 @@ import { MIN_CENTS, amountDue, payableInvoice, paymentsEnabled } from "../paymen
 import { storeUrl } from "../site";
 import { getSettings } from "../settings";
 import { fingerprint } from "./sign";
-import { legalLine } from "./legal";
+import { legalLine, letterhead, letterheadLine } from "./legal";
 import type { Document } from "./store";
 import { DOCUMENT_TITLE, documentUrl } from "./titles";
 import { amountInWords } from "./words";
@@ -165,30 +165,40 @@ export async function renderPdf(doc: Document): Promise<Buffer> {
   if (data.validUntil && doc.kind === "quote") right = w.text(`Valable jusqu’au ${formatDate(data.validUntil)}`, MARGIN + 250, right, WIDTH - 250, { align: "right", color: MUTED });
   for (const ref of data.references ?? []) right = w.text(`${ref.label} : ${ref.number}`, MARGIN + 250, right, WIDTH - 250, { align: "right", color: MUTED });
 
-  // Seller and buyer, with the mentions of décret exécutif 05-468, article 3
-  const boxY = Math.max(right + 14, MARGIN + 56);
+  // The seller's full letterhead, then the buyer: the mentions of décret exécutif 05-468, article 3
+  const rule = (at: number) => pdf.moveTo(MARGIN, at).lineTo(MARGIN + WIDTH, at).strokeColor(RULE).lineWidth(0.8).stroke();
+  let y = Math.max(right + 10, MARGIN + 44);
+  rule(y);
+  y = w.text(data.seller.name, MARGIN, y + 7, WIDTH, { bold: true, size: 11 });
+  for (const row of letterhead(data.seller)) y = w.text(letterheadLine(row), MARGIN, y + 0.5, WIDTH, { size: 8 });
+  y += 7;
+  rule(y);
+
+  const boxY = y + 10;
   const half = (WIDTH - 14) / 2;
   const party = (heading: string, lines: [string, Style?][], x: number) => {
-    let y = w.text(heading, x + 10, boxY + 9, half - 20, { size: 7.5, bold: true, color: MUTED });
+    let y = w.text(heading, x + 10, boxY + 8, half - 20, { size: 7.5, bold: true, color: MUTED });
     for (const [line, style] of lines) if (line) y = w.text(line, x + 10, y + 1, half - 20, style);
-    return y + 8;
+    return y + 7;
   };
-  const partyLines = (p: typeof data.seller): [string, Style?][] => [
-    [p.name, { bold: true, size: 10.5 }],
-    [legalLine(p), { color: MUTED }],
-    [p.activity ? `Activité : ${p.activity}` : "", { color: MUTED }],
-    [p.contactName ? `À l’attention de ${p.contactName}` : ""],
-    [p.address ?? ""],
-    [[p.phone && `Tél : ${p.phone}`, p.fax && `Fax : ${p.fax}`].filter(Boolean).join(" · ")],
-    [[p.email, p.website].filter(Boolean).join(" · ")],
-    [registry(p), { size: 8 }],
-  ];
-  const left = party("VENDEUR", partyLines(data.seller), MARGIN);
-  const rightBox = party(doc.kind === "request" ? "DEMANDEUR" : "ACHETEUR", partyLines(data.buyer), MARGIN + half + 14);
-  const boxHeight = Math.max(left, rightBox) - boxY;
-  pdf.roundedRect(MARGIN, boxY, half, boxHeight, 6).strokeColor(RULE).stroke();
+  const buyer = data.buyer;
+  const boxHeight =
+    party(
+      doc.kind === "request" ? "DEMANDEUR" : "ACHETEUR",
+      [
+        [buyer.name, { bold: true, size: 10.5 }],
+        [legalLine(buyer), { color: MUTED }],
+        [buyer.activity ? `Activité : ${buyer.activity}` : "", { color: MUTED }],
+        [buyer.contactName ? `À l’attention de ${buyer.contactName}` : ""],
+        [buyer.address ?? ""],
+        [[buyer.phone && `Tél : ${buyer.phone}`, buyer.fax && `Fax : ${buyer.fax}`].filter(Boolean).join(" · ")],
+        [buyer.email ?? ""],
+        [registry(buyer), { size: 8 }],
+      ],
+      MARGIN + half + 14,
+    ) - boxY;
   pdf.roundedRect(MARGIN + half + 14, boxY, half, boxHeight, 6).strokeColor(RULE).stroke();
-  let y = boxY + boxHeight + 16;
+  y = boxY + boxHeight + 14;
 
   // Lines
   const columns = priced
@@ -305,7 +315,6 @@ export async function renderPdf(doc: Document): Promise<Buffer> {
       "Adresse de livraison",
       data.delivery ? [data.delivery.address, data.delivery.driverName && `Livreur : ${data.delivery.driverName}`, data.delivery.driverId && `Pièce d’identité : ${data.delivery.driverId}`, data.delivery.vehicle && `Véhicule : ${data.delivery.vehicle}`].filter(Boolean).join("\n") : "",
     ],
-    ["Coordonnées bancaires", doc.kind === "quote" || doc.kind === "invoice" ? [data.seller.bankName, data.seller.rib && `RIB ${data.seller.rib}`, data.seller.ccp && `CCP ${data.seller.ccp}`, data.seller.accountHolder].filter(Boolean).join(" · ") : ""],
     ["Observations", data.notes ?? ""],
   ];
   for (const [heading, body] of sections) {
@@ -334,8 +343,23 @@ export async function renderPdf(doc: Document): Promise<Buffer> {
     if (seal) pdf.image(seal, MARGIN + WIDTH - 130, y + 12, { fit: [130, 64], align: "right" });
   }
 
-  // On every page: the company's identity and the page number. On the last one: the QR code.
-  const identity = [data.seller.name, legalLine(data.seller), data.seller.address, registry(data.seller)].filter(Boolean).join(" · ");
+  // On every page: its number. After the first, which carries the letterhead: the company's identity
+  // again. On the last: the QR code.
+  const { seller } = data;
+  const identity = [
+    seller.name,
+    seller.capital && `Capital ${seller.capital}`,
+    seller.startupLabel && `Label Startup ${seller.startupLabel}`,
+    [seller.address, seller.bp && `BP ${seller.bp}`].filter(Boolean).join(", "),
+    registry(seller),
+    seller.rib && `RIB ${[seller.bankName, seller.rib].filter(Boolean).join(" ")}`,
+    seller.phone && `Tél ${seller.phone}`,
+    seller.fax && `Fax ${seller.fax}`,
+    seller.email,
+    seller.website?.replace(/^https?:\/\//, ""),
+  ]
+    .filter(Boolean)
+    .join(" · ");
   const range = pdf.bufferedPageRange();
   for (let i = range.start; i < range.start + range.count; i++) {
     pdf.switchToPage(i);
@@ -349,7 +373,7 @@ export async function renderPdf(doc: Document): Promise<Buffer> {
       w.text(url, MARGIN + 80, at + 2, 330, { size: 7, color: MUTED });
     }
     w.text(`${doc.number} · page ${i - range.start + 1}/${range.count}`, MARGIN + WIDTH - 150, PAGE_HEIGHT - MARGIN - 8, 150, { size: 7.5, color: MUTED, align: "right" });
-    w.text(identity, MARGIN, PAGE_HEIGHT - MARGIN + 6, WIDTH, { size: 6.5, color: MUTED, align: "center" });
+    if (i > range.start) w.text(identity, MARGIN, PAGE_HEIGHT - MARGIN + 2, WIDTH, { size: 6, color: MUTED, align: "center" });
     if (doc.status === "cancelled") {
       // The decree's wording for an invoice (article 10), written across the page.
       pdf.save().rotate(-45, { origin: [PAGE_WIDTH / 2, PAGE_HEIGHT / 2] }).opacity(0.16);

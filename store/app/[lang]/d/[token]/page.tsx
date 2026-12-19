@@ -5,10 +5,10 @@ import { notFound } from "next/navigation";
 import { AnswerForm } from "@/components/store/answer-form";
 import { db } from "@/lib/db";
 import { documents, warranties } from "@/lib/db/schema";
-import { legalLine } from "@/lib/documents/legal";
+import { legalLine, letterhead } from "@/lib/documents/legal";
 import { verifyDocument } from "@/lib/documents/sign";
 import { getDocumentByToken, isExpired, type DocumentKind } from "@/lib/documents/store";
-import type { Party } from "@/lib/documents/types";
+import type { Party, Seller } from "@/lib/documents/types";
 import { formatDate, today } from "@/lib/forms";
 import { fill, getDictionary, type Locale } from "@/lib/i18n";
 import { formatDZD } from "@/lib/money";
@@ -28,6 +28,26 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/d/[token]"
   const doc = await getDocumentByToken(token);
   const title = doc && doc.status !== "draft" ? `${TITLES[lang as Locale][doc.kind]} ${doc.number}` : undefined;
   return { title, robots: { index: false, follow: false } };
+}
+
+/** The company's letterhead, as on the PDF. */
+function SellerCard({ title, seller }: { title: string; seller: Seller }) {
+  return (
+    <div className="panel p-4">
+      <p className="label mb-2 text-white/45">{title}</p>
+      <p className="font-semibold">{seller.name}</p>
+      <dl className="mt-1 grid gap-0.5 text-sm text-white/60" dir="ltr">
+        {letterhead(seller)
+          .flat()
+          .map(([label, value]) => (
+            <div key={label} className="flex flex-wrap gap-x-1.5">
+              <dt className="text-white/40">{label} :</dt>
+              <dd className="min-w-0 break-words">{value}</dd>
+            </div>
+          ))}
+      </dl>
+    </div>
+  );
 }
 
 function PartyCard({ title, party }: { title: string; party: Party }) {
@@ -111,7 +131,7 @@ export default async function DocumentPage({ params }: PageProps<"/[lang]/d/[tok
       </div>
 
       <div className="mt-6 grid gap-3 sm:grid-cols-2">
-        <PartyCard title={t.from} party={data.seller} />
+        <SellerCard title={t.from} seller={data.seller} />
         <PartyCard title={t.to} party={data.buyer} />
       </div>
 

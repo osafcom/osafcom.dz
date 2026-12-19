@@ -12,6 +12,8 @@ export type Party = {
   fax?: string;
   email?: string;
   website?: string;
+  bp?: string;
+  startupLabel?: string;
   rc?: string;
   nif?: string;
   nis?: string;

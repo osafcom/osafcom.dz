@@ -15,6 +15,9 @@ export type StoreSettings = {
   addressAr: string;
   legalName: string;
   fax: string;
+  bp: string;
+  website: string;
+  startupLabel: string;
   rc: string;
   nif: string;
   nis: string;
@@ -44,14 +47,17 @@ export const DEFAULT_SETTINGS: StoreSettings = {
   phone: "+213550894348",
   whatsapp: "+213550894348",
   email: "contact@osafcom.dz",
-  addressFr: "Quartier Talaiche, Médéa, Algérie",
+  addressFr: "Quartier Talaiche, Médéa 26000",
   addressAr: "المدية، الجزائر",
   legalName: "SPAS OSAFCOM",
-  fax: "",
-  rc: "",
-  nif: "",
-  nis: "",
-  ai: "",
+  fax: "025544582",
+  bp: "2000342922",
+  website: "https://osafcom.dz",
+  startupLabel: "1512221483",
+  rc: "21B 0343899 00/26",
+  nif: "002126034389948",
+  nis: "002126010001768",
+  ai: "26010021354",
   bankName: "",
   ccp: "",
   rib: "",
@@ -71,17 +77,9 @@ export const DEFAULT_SETTINGS: StoreSettings = {
   sealImage: "",
 };
 
-// Registry numbers the server already knows (another of the company's apps uses them).
-const FROM_ENV = { rc: "COMPANY_RC", nif: "COMPANY_NIF", nis: "COMPANY_NIS", ai: "COMPANY_AI" } as const;
-
 export const getSettings = cache(async (): Promise<StoreSettings> => {
   const [row] = await db.select().from(settings).where(eq(settings.key, "store"));
-  const merged = { ...DEFAULT_SETTINGS, ...((row?.value as Partial<StoreSettings>) ?? {}) };
-  for (const [key, name] of Object.entries(FROM_ENV)) {
-    const field = key as keyof typeof FROM_ENV;
-    merged[field] ||= process.env[name] ?? "";
-  }
-  return merged;
+  return { ...DEFAULT_SETTINGS, ...((row?.value as Partial<StoreSettings>) ?? {}) };
 });
 
 export async function saveSettings(patch: Partial<StoreSettings>): Promise<void> {
