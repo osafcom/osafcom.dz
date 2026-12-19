@@ -2,7 +2,7 @@ import "server-only";
 import { randomBytes } from "node:crypto";
 import { and, asc, eq, inArray, ne, notExists, or, sql } from "drizzle-orm";
 import { z } from "zod";
-import { buyerParty, clientInput, findOrCreateClient, getClient, wilayaName, type Client } from "../clients";
+import { buyerParty, clientInput, findOrCreateClient, getClient, typedParty, wilayaName, type Client } from "../clients";
 import { db } from "../db";
 import { documents, leadActivities, leads, orderEvents, orderItems, orders, products, warranties, warrantyClaims, type TAX_TYPES } from "../db/schema";
 import { today } from "../forms";
@@ -96,7 +96,7 @@ export async function createQuoteRequest(raw: unknown) {
     const data: DocumentData = {
       issuedAt: new Date().toISOString(),
       seller: sellerParty(store),
-      buyer: buyerParty(client),
+      buyer: typedParty(input),
       lines,
       totals: emptyTotals,
       discountPercent: 0,

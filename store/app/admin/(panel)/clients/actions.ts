@@ -18,7 +18,7 @@ export async function addClient(form: FormData) {
     type: company ? "company" : "individual",
     phone: str(form, "phone", 40),
     email: str(form, "email", 200),
-  });
+  }, { complete: true });
   redirect(client ? `/admin/clients/${client.id}?flash=created` : "/admin/clients?flash=invalid");
 }
 

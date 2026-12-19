@@ -291,6 +291,16 @@ describe("orders and ERP", { skip: !url && "TEST_DATABASE_URL is not set" }, () 
     for (const doc of all) assert.equal((await renderPdf(doc)).subarray(0, 5).toString(), "%PDF-", doc.number);
   });
 
+  test("a public request never shows or changes the record behind someone else's number", async () => {
+    const flow = await import("../lib/documents/flow");
+    const first = (await flow.createQuoteRequest({ name: "Nadia", company: "SARL Atlas", type: "company", phone: "0661001122", address: "12 rue des Frères", nif: "000126000000000", message: "Deux caisses" }))!;
+    const stranger = (await flow.createQuoteRequest({ name: "Intrus", phone: "0661001122", rc: "faux", message: "Un devis svp" }))!;
+    assert.equal(stranger.client.id, first.client.id);
+    assert.deepEqual([stranger.document.data.buyer.name, stranger.document.data.buyer.nif, stranger.document.data.buyer.address], ["Intrus", undefined, undefined]);
+    const [record] = await lib.db.select().from(lib.schema.clients);
+    assert.deepEqual([record.name, record.rc], ["SARL Atlas", ""]);
+  });
+
   test("an expired quote is refused to the client but the team can still record it", async () => {
     const flow = await import("../lib/documents/flow");
     const [user] = await lib.db.insert(lib.schema.users).values({ email: "u@osafcom.test", name: "U", passwordHash: "x" }).returning();

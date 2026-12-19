@@ -43,9 +43,10 @@ function toRow(input: z.output<typeof clientInput>) {
 
 /**
  * The client behind a request or an order: matched on the phone number, else the e-mail; created
- * when new. A match is only completed, never overwritten, since a visitor can type anything.
+ * when new. Anyone can send a public form with someone else's number, so only the team may `complete`
+ * the empty fields of an existing record. Nothing is ever overwritten.
  */
-export async function findOrCreateClient(tx: Tx | typeof db, raw: ClientInput): Promise<Client | null> {
+export async function findOrCreateClient(tx: Tx | typeof db, raw: ClientInput, { complete = false } = {}): Promise<Client | null> {
   const parsed = clientInput.safeParse(raw);
   if (!parsed.success) return null;
   const row = toRow(parsed.data);
@@ -58,6 +59,7 @@ export async function findOrCreateClient(tx: Tx | typeof db, raw: ClientInput): 
     const [created] = await tx.insert(clients).values(row).returning();
     return created;
   }
+  if (!complete) return found;
   const gaps = Object.fromEntries(
     Object.entries(row).filter(([key, value]) => value && !found[key as keyof Client] && key !== "type"),
   );
@@ -120,7 +122,12 @@ export async function clientHistory(id: string) {
 export const wilayaName = (code: number | null | undefined) => wilayas.find((w) => w.code === code)?.fr ?? "";
 
 /** The client as printed on a document. */
-export function buyerParty(client: Client): Party {
+type PartyFields = Pick<Client, "name"> & Partial<Pick<Client, "contactName" | "legalForm" | "address" | "commune" | "wilaya" | "phone" | "email" | "rc" | "nif" | "nis" | "ai">>;
+
+/** What a visitor typed, for the document they get back: never the stored record, which may be someone else's. */
+export const typedParty = (raw: ClientInput): Party => buyerParty(toRow(clientInput.parse(raw)));
+
+export function buyerParty(client: PartyFields): Party {
   const address = [client.address, client.commune, wilayaName(client.wilaya)].filter(Boolean).join(", ");
   return {
     name: client.name,

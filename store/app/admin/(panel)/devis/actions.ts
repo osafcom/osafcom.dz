@@ -39,7 +39,7 @@ export async function saveQuoteAction(form: FormData) {
     redirect(`${back}?flash=invalid`);
   }
   if (!payload!.clientId && payload!.newClient) {
-    const client = await findOrCreateClient(db, payload!.newClient as Record<string, string>);
+    const client = await findOrCreateClient(db, payload!.newClient as Record<string, string>, { complete: true });
     if (client) payload!.clientId = client.id;
   }
   const quote = await saveQuote(user.id, payload!, isUuid(quoteId) ? quoteId : undefined);
