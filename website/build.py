@@ -6,7 +6,8 @@
 
 Texts: src/sitecopy.py (home + interface) and content/messages/*.json (other pages).
 Projects: content/projects.json. Blog: content/posts/<slug>.<lang>.md.
-The footer is the current osafcom.dz footer, copied as-is in src/footer/.
+The header and footer are shared with the store: links and texts in ../store/lib/chrome.json,
+styles in ../store/app/chrome.css.
 """
 import json
 import os
@@ -78,7 +79,7 @@ def run(cmd):
 MSG = {l: json.loads((CONTENT / "messages" / f"{l}.json").read_text(encoding="utf-8")) for l in LANGS}
 PROJECTS = json.loads((CONTENT / "projects.json").read_text(encoding="utf-8"))
 BY_SLUG = {p["slug"]: p for p in PROJECTS}
-FOOTER = {l: Markup((SRC / "footer" / f"footer_{l}.html").read_text(encoding="utf-8")) for l in LANGS}
+CHROME = json.loads((ROOT.parent / "store" / "lib" / "chrome.json").read_text(encoding="utf-8"))
 
 
 def loc_project(p, lang):
@@ -149,6 +150,8 @@ def posts_for(lang):
 env = Environment(loader=FileSystemLoader(str(SRC / "templates")), autoescape=select_autoescape(["html"]),
                   trim_blocks=False, lstrip_blocks=False)
 env.globals["href"] = href
+env.globals["chrome"] = CHROME
+env.globals["year"] = datetime.now().year
 env.globals["is_ar"] = lambda s: bool(re.search(r"[؀-ۿ]", s))
 
 # The online store (../store), served on the same domain by the proxy. Build with STORE_URL= (empty) to
@@ -156,27 +159,25 @@ env.globals["is_ar"] = lambda s: bool(re.search(r"[؀-ۿ]", s))
 STORE_URL = os.environ.get("STORE_URL", "https://osafcom.dz").rstrip("/")
 # Where the contact form posts. The default is the store's lead inbox; a PHP host can use /contact.php.
 CONTACT_ENDPOINT = os.environ.get("CONTACT_ENDPOINT") or (f"{STORE_URL}/api/leads" if STORE_URL else "/contact.php")
-NAV_KEYS = ["projects", "services", *(["store"] if STORE_URL else []), "boutech", "capital", "about", "blog"]
 VERSION = str(int(time.time()))
 
 
 def base_ctx(lang, slug, page, title, description, **extra):
     c = COPY[lang]
-    nav = []
-    for k in NAV_KEYS:
-        if k == "capital":
-            nav.append({"key": k, "label": c["ui"]["nav"][k], "href": "https://sys.capital", "ext": True, "current": False})
-        elif k == "store":
-            nav.append({"key": k, "label": c["ui"]["nav"][k], "href": f"{STORE_URL}/{lang}/boutique", "ext": False, "current": False})
-        else:
-            nav.append({"key": k, "label": c["ui"]["nav"][k], "href": href(lang, k), "ext": False,
-                        "current": slug == k or slug.startswith(k + "/")})
+    t = CHROME["text"][lang]
+    products = [{"name": p["name"][lang], "desc": p["desc"][lang], "href": p.get("href") or href(lang, p["page"]),
+                 "ext": "href" in p, "current": p.get("page") == slug} for p in CHROME["products"]]
+    pages = [{"label": t[k], "href": href(lang, k), "current": slug == k or slug.startswith(k + "/")} for k in CHROME["pages"]]
+    shop = [{"label": t[s["key"]], "desc": t[s["key"] + "Desc"], "href": f"{STORE_URL}/{lang}/{s['path']}"}
+            for s in CHROME["shop"]] if STORE_URL else []
     langs = [{"code": l, "short": SHORT[l], "name": NAMES[l], "href": href(l, slug), "current": l == lang} for l in LANGS]
     alternates = [{"hreflang": l, "href": href(l, slug)} for l in LANGS] + [{"hreflang": "x-default", "href": href("fr", slug)}]
     ctx = {
         "lang": lang, "dir": "rtl" if lang == "ar" else "ltr", "c": c, "m": MSG[lang], "page": page,
         "path": href(lang, slug), "title": title, "description": description, "alternates": alternates,
-        "og_locale": OG_LOCALE[lang], "v": VERSION, "site": SITE, "footer": FOOTER[lang], "nav": nav, "langs": langs,
+        "og_locale": OG_LOCALE[lang], "v": VERSION, "site": SITE, "langs": langs,
+        "products": products, "pages": pages, "shop": shop, "cart_href": f"{STORE_URL}/{lang}/panier",
+        "search_action": f"{STORE_URL}/{lang}/boutique", "sale_terms_href": f"{STORE_URL}/{lang}/conditions",
         "home_href": href(lang), "contact_href": href(lang, "contact"), "contact_endpoint": CONTACT_ENDPOINT, "with_3d": False, "noindex": False,
         "quote_href": f"{STORE_URL}/{lang}/devis" if STORE_URL else "",
     }

@@ -5,7 +5,7 @@ const en: Dictionary = {
     title: "OSAFCOM Store — Computer and point-of-sale hardware in Algeria",
     description: "Computers, point-of-sale hardware, networking and accessories. Delivery to all 69 wilayas, cash on delivery, invoices for businesses.",
   },
-  nav: { projects: "Projects", services: "Services", home: "Home", shop: "Shop", quote: "Quote", track: "Track my order", trackShort: "Track", cart: "Cart", site: "osafcom.dz", menu: "Menu", search: "Search", close: "Close" },
+  nav: { home: "Home", shop: "Shop", quote: "Quote", trackShort: "Track", cart: "Cart", search: "Search", close: "Close" },
   home: {
     kicker: "OSAFCOM Store · Médéa, Algeria",
     title1: "Gear up",
@@ -282,15 +282,6 @@ const en: Dictionary = {
     unavailable: "Online payment is unavailable for the moment. Try again later.",
     rate: "Too many attempts. Try again in a few minutes.",
     online: "Pay online (CIB / Edahabia)",
-  },
-  footer: {
-    terms: "Terms of sale",
-    tagline: "Hardware and software for Algerian businesses.",
-    help: "Help",
-    contact: "Contact",
-    company: "OSAFCOM",
-    software: "Capital management software",
-    services: "Custom development",
   },
 };
 

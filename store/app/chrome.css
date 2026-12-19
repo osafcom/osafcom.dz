@@ -1,0 +1,188 @@
+/*
+ * The header and footer of osafcom.dz, shared by the store (React) and the static website (Jinja):
+ * both import this file and read their links from lib/chrome.json. Plain CSS, no utilities.
+ */
+@layer components {
+  .osf-wrap { width: 100%; max-width: 90rem; margin-inline: auto; padding-inline: clamp(0.9rem, 2.6vw, 2.75rem); }
+
+  /* ------------------------------------------------------------------ header */
+  .osf-header {
+    position: fixed;
+    inset-inline: 0;
+    top: 0;
+    z-index: 50;
+    color: #f3f3f0;
+    background: rgb(11 11 14 / 0.88);
+    -webkit-backdrop-filter: blur(16px) saturate(150%);
+    backdrop-filter: blur(16px) saturate(150%);
+    border-bottom: 1px solid rgb(255 255 255 / 0.07);
+  }
+  .osf-bar { display: flex; align-items: center; gap: 0.75rem; height: 4.25rem; }
+  .osf-logo { flex-shrink: 0; margin-inline-end: 0.5rem; }
+  .osf-logo img { display: block; height: 1.25rem; width: auto; }
+  .osf-nav { display: none; align-items: center; gap: 0.15rem; }
+  .osf-tools { display: flex; align-items: center; gap: 0.35rem; margin-inline-start: auto; }
+
+  .osf-header details > summary { list-style: none; cursor: pointer; user-select: none; }
+  .osf-header summary::-webkit-details-marker { display: none; }
+
+  .osf-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.55rem 0.7rem;
+    border-radius: 9999px;
+    font-size: 0.9rem;
+    white-space: nowrap;
+    color: rgb(255 255 255 / 0.7);
+    transition: color 0.2s, background-color 0.2s;
+  }
+  .osf-link:hover, .osf-link[aria-current="page"], .osf-link[data-current="true"], details[open] > .osf-link { color: #fff; background: rgb(255 255 255 / 0.08); }
+  .osf-link svg { width: 0.85rem; height: 0.85rem; transition: transform 0.2s; }
+  details[open] > .osf-link svg { transform: rotate(180deg); }
+
+  .osf-drop { position: relative; }
+  .osf-panel {
+    position: absolute;
+    top: calc(100% + 0.7rem);
+    inset-inline-start: 0;
+    z-index: 60;
+    width: 21rem;
+    padding: 0.45rem;
+    border: 1px solid rgb(255 255 255 / 0.1);
+    border-radius: 1.1rem;
+    background: #131317;
+    box-shadow: 0 30px 70px -25px rgb(0 0 0 / 0.85);
+  }
+  .osf-panel--end { inset-inline-start: auto; inset-inline-end: 0; width: 11rem; }
+  .osf-item { display: block; padding: 0.6rem 0.8rem; border-radius: 0.75rem; transition: background-color 0.2s; }
+  .osf-item:hover, .osf-item[aria-current] { background: rgb(255 255 255 / 0.08); }
+  .osf-item strong { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; font-size: 0.92rem; font-weight: 600; color: #fff; }
+  .osf-item strong svg { width: 0.8rem; height: 0.8rem; flex-shrink: 0; color: rgb(255 255 255 / 0.4); }
+  .osf-item small { display: block; margin-top: 0.1rem; font-size: 0.78rem; line-height: 1.5; color: rgb(255 255 255 / 0.5); }
+
+  .osf-icon {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    flex-shrink: 0;
+    border-radius: 9999px;
+    border: 1px solid rgb(255 255 255 / 0.14);
+    transition: border-color 0.2s, background-color 0.2s;
+  }
+  .osf-icon:hover, details[open] > .osf-icon { border-color: rgb(255 255 255 / 0.42); background: rgb(255 255 255 / 0.06); }
+  .osf-icon svg { width: 1.1rem; height: 1.1rem; }
+  .osf-badge {
+    position: absolute;
+    top: -0.25rem;
+    inset-inline-end: -0.25rem;
+    display: grid;
+    place-items: center;
+    min-width: 1.2rem;
+    height: 1.2rem;
+    padding-inline: 0.25rem;
+    border-radius: 9999px;
+    background: #f55e11;
+    color: #0b0b0e;
+    font-size: 0.7rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .osf-badge[hidden] { display: none; }
+
+  .osf-cta {
+    display: none;
+    align-items: center;
+    margin-inline-start: 0.35rem;
+    padding: 0.65rem 1.1rem;
+    border-radius: 9999px;
+    background: #f55e11;
+    color: #0b0b0e;
+    font-size: 0.85rem;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+    transition: background-color 0.2s;
+  }
+  .osf-cta:hover { background: #ff7b36; }
+
+  .osf-search-panel { position: absolute; top: 100%; inset-inline: 0; padding-block: 0.9rem; background: #0b0b0e; border-bottom: 1px solid rgb(255 255 255 / 0.09); }
+  .osf-search-form { display: flex; gap: 0.6rem; max-width: 46rem; margin-inline: auto; }
+  .osf-search-form input { flex: 1; min-width: 0; padding: 0.7rem 1.15rem; border-radius: 9999px; border: 1px solid rgb(255 255 255 / 0.16); background: #131317; color: #fff; font-size: 16px; }
+  .osf-search-form input:focus { outline: none; border-color: #f55e11; }
+  .osf-search-form button { padding: 0.7rem 1.2rem; border-radius: 9999px; background: #f55e11; color: #0b0b0e; font-size: 0.88rem; font-weight: 600; white-space: nowrap; cursor: pointer; }
+
+  /* The menu button and its full-height panel, below the desktop width. */
+  .osf-menu .osf-close, .osf-menu[open] .osf-open { display: none; }
+  .osf-menu[open] .osf-close { display: block; }
+  .osf-menu-panel { position: absolute; top: 100%; inset-inline: 0; height: calc(100dvh - 4.25rem); overflow-y: auto; overscroll-behavior: contain; background: #0b0b0e; }
+  .osf-menu-panel > .osf-wrap { max-width: 40rem; padding-block: 0.5rem 7rem; }
+  .osf-group { margin: 1.4rem 0 0.4rem; font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.14em; text-transform: uppercase; color: rgb(255 255 255 / 0.45); }
+  .osf-group:lang(ar) { font-family: var(--font-sans); font-size: 0.85rem; letter-spacing: 0; }
+  .osf-menu-panel .osf-item { padding-inline: 0; border-radius: 0; border-bottom: 1px solid rgb(255 255 255 / 0.08); }
+  .osf-menu-panel .osf-item:hover, .osf-menu-panel .osf-item[aria-current] { background: none; }
+  .osf-menu-panel .osf-item[aria-current] strong { color: #f55e11; }
+  .osf-big {
+    display: block;
+    padding-block: 0.75rem;
+    border-bottom: 1px solid rgb(255 255 255 / 0.08);
+    font-family: var(--font-display);
+    font-size: 1.6rem;
+    font-weight: 850;
+    font-stretch: 110%;
+    line-height: 1.1;
+    text-transform: uppercase;
+  }
+  .osf-big:lang(ar) { font-stretch: 100%; line-height: 1.5; text-transform: none; }
+  .osf-big[aria-current="page"] { color: #f55e11; }
+  .osf-menu-panel .osf-cta { display: flex; justify-content: center; margin: 1.6rem 0 0; padding-block: 0.9rem; font-size: 0.95rem; }
+
+  @media (min-width: 640px) {
+    .osf-tools { gap: 0.5rem; }
+    .osf-logo img { height: 1.4rem; }
+  }
+  @media (min-width: 768px) { .osf-bar > .osf-tools > .osf-cta { display: inline-flex; } }
+  @media (min-width: 1180px) {
+    .osf-nav { display: flex; }
+    .osf-menu { display: none; }
+  }
+
+  /* ------------------------------------------------------------------ footer */
+  .osf-footer { border-top: 1px solid rgb(255 255 255 / 0.08); background: #08080b; color: rgb(255 255 255 / 0.66); font-size: 0.88rem; line-height: 1.6; }
+  .osf-footer a { transition: color 0.2s; }
+  .osf-footer a:hover { color: #fff; }
+  .osf-cols { display: grid; gap: 2.25rem 2rem; padding-block: 3.5rem 2.5rem; }
+  .osf-brand img { display: block; height: 1.5rem; width: auto; }
+  .osf-brand p { max-width: 20rem; margin-top: 1rem; }
+  .osf-rule { width: 6rem; height: 0.25rem; margin-top: 1.25rem; border-radius: 9999px; background: linear-gradient(to right, #135ac1, #6b46b8, #f55e11); }
+  .osf-socials { display: flex; gap: 0.6rem; margin-top: 1.25rem; }
+  .osf-socials a { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 0.6rem; border: 1px solid rgb(255 255 255 / 0.1); background: rgb(255 255 255 / 0.04); }
+  .osf-socials svg { width: 1rem; height: 1rem; }
+  .osf-h { margin-bottom: 1rem; font-family: var(--font-mono); font-size: 0.7rem; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: rgb(255 255 255 / 0.45); }
+  .osf-h:lang(ar) { font-family: var(--font-sans); font-size: 0.85rem; font-weight: 600; letter-spacing: 0; }
+  .osf-list { display: grid; align-content: start; gap: 0.55rem; }
+  .osf-contact { display: grid; align-content: start; gap: 0.55rem; }
+  .osf-contact strong { color: #fff; font-weight: 600; }
+
+  .osf-ids { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.5rem; padding-block: 1.4rem; border-top: 1px solid rgb(255 255 255 / 0.07); }
+  .osf-ids dt { font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; color: rgb(255 255 255 / 0.4); }
+  .osf-ids dt:lang(ar) { font-size: 0.8rem; letter-spacing: 0; }
+  .osf-ids dd { font-size: 0.85rem; font-variant-numeric: tabular-nums; color: rgb(255 255 255 / 0.75); }
+  .osf-ids bdi { direction: ltr; unicode-bidi: isolate; }
+
+  .osf-bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; padding-block: 1.25rem 1.5rem; border-top: 1px solid rgb(255 255 255 / 0.07); font-size: 0.78rem; color: rgb(255 255 255 / 0.45); }
+  .osf-pay { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+  .osf-pay span { display: grid; place-items: center; width: 3.5rem; height: 2rem; padding: 0.3rem; border-radius: 0.4rem; background: #fff; }
+  .osf-pay img { display: block; max-width: 100%; max-height: 100%; object-fit: contain; }
+
+  @media (min-width: 640px) {
+    .osf-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .osf-ids { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (min-width: 1100px) {
+    .osf-cols { grid-template-columns: 1.45fr 1fr 1fr 1fr 1.35fr; }
+    .osf-ids { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  }
+}

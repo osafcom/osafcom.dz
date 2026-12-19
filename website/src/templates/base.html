@@ -38,7 +38,7 @@
 <main id="main" tabindex="-1">
 {% block main %}{% endblock %}
 </main>
-{{ footer }}
+{% include "partials/footer.html" %}
 <div class="cursor" aria-hidden="true"></div>
 <script src="/assets/js/site.js?v={{ v }}" defer></script>
 {%- if with_3d %}

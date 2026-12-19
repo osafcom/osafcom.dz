@@ -1,39 +1,84 @@
-{% import "partials/macros.html" as ui %}
-<header class="site-header">
-  <div class="site-header__bar">
-    <div class="wrap site-header__inner">
-      <a href="{{ home_href }}" class="site-logo" aria-label="OSAFCOM">
-        <img src="/logo/osafcom-wordmark-dark.png" alt="OSAFCOM" width="485" height="76">
-      </a>
-      <nav class="site-nav" aria-label="{{ c.ui.navLabel }}">
-        {%- for item in nav %}
-        <a href="{{ item.href }}"{% if item.ext %} target="_blank" rel="noopener"{% endif %}{% if item.current %} aria-current="page"{% endif %}>{{ item.label }}{% if item.ext %}{{ ui.ext_icon() }}<span class="sr-only"> ({{ c.misc.external }})</span>{% endif %}</a>
-        {%- endfor %}
-      </nav>
-      <div class="site-header__end">
-        <div class="lang-switch" role="group" aria-label="{{ c.ui.langLabel }}">
+{# The same header as the store (store/components/store/header.tsx): same links (store/lib/chrome.json),
+   same styles (store/app/chrome.css). Change one template, change the other. #}
+{%- from "partials/icons.html" import icon %}
+{%- set t = chrome.text[lang] %}
+{%- macro product_items() %}
+{%- for p in products %}
+<a class="osf-item" href="{{ p.href }}"{% if p.ext %} target="_blank" rel="noopener"{% endif %}{% if p.current %} aria-current="page"{% endif %}><strong>{{ p.name }}{% if p.ext %}{{ icon('external', 'ico-flip') }}<span class="sr-only"> ({{ t.external }})</span>{% endif %}</strong><small>{{ p.desc }}</small></a>
+{%- endfor %}
+{%- endmacro %}
+{%- macro shop_items() %}
+{%- for s in shop %}
+<a class="osf-item" href="{{ s.href }}"><strong>{{ s.label }}</strong><small>{{ s.desc }}</small></a>
+{%- endfor %}
+{%- endmacro %}
+{%- macro page_links(cls) %}
+{%- for p in pages %}
+<a class="{{ cls }}" href="{{ p.href }}"{% if p.current %} aria-current="page"{% endif %}>{{ p.label }}</a>
+{%- endfor %}
+{%- endmacro %}
+<header class="osf-header">
+  <div class="osf-wrap osf-bar">
+    <a class="osf-logo" href="{{ home_href }}" aria-label="OSAFCOM"><img src="/logo/osafcom-wordmark-dark.png" alt="OSAFCOM" width="485" height="76"></a>
+
+    <nav class="osf-nav" aria-label="{{ t.nav }}">
+      <details class="osf-drop" name="osf">
+        <summary class="osf-link"{% if products | selectattr('current') | list %} data-current="true"{% endif %}>{{ t.products }}{{ icon('chevron') }}</summary>
+        <div class="osf-panel" data-lenis-prevent>{{ product_items() }}</div>
+      </details>
+      {%- if shop %}
+      <details class="osf-drop" name="osf">
+        <summary class="osf-link">{{ t.shop }}{{ icon('chevron') }}</summary>
+        <div class="osf-panel" data-lenis-prevent>{{ shop_items() }}</div>
+      </details>
+      {%- endif %}
+      {{- page_links('osf-link') }}
+    </nav>
+
+    <div class="osf-tools">
+      {%- if shop %}
+      <details class="osf-search" name="osf">
+        <summary class="osf-icon" aria-label="{{ t.search }}">{{ icon('search') }}</summary>
+        <div class="osf-search-panel">
+          <div class="osf-wrap">
+            <form class="osf-search-form" role="search" action="{{ search_action }}">
+              <input name="q" type="search" placeholder="{{ t.searchPlaceholder }}" aria-label="{{ t.search }}">
+              <button type="submit">{{ t.search }}</button>
+            </form>
+          </div>
+        </div>
+      </details>
+      {%- endif %}
+      <details class="osf-drop" name="osf">
+        <summary class="osf-icon" aria-label="{{ t.language }}">{{ icon('globe') }}</summary>
+        <div class="osf-panel osf-panel--end" data-lenis-prevent>
           {%- for l in langs %}
-          <a href="{{ l.href }}" hreflang="{{ l.code }}" lang="{{ l.code }}"{% if l.current %} aria-current="true"{% endif %}>{{ l.short }}</a>
+          <a class="osf-item" href="{{ l.href }}" hreflang="{{ l.code }}" lang="{{ l.code }}"{% if l.current %} aria-current="true"{% endif %}><strong>{{ l.name }}</strong></a>
           {%- endfor %}
         </div>
-        <a href="{{ contact_href }}" class="btn btn-accent btn-sm site-header__cta">{{ c.ui.cta }}</a>
-        <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="{{ c.ui.menu }}" data-open="{{ c.ui.menu }}" data-close="{{ c.ui.close }}"><span></span><span></span></button>
-      </div>
+      </details>
+      {%- if shop %}
+      <a class="osf-icon" href="{{ cart_href }}" aria-label="{{ t.cart }}">{{ icon('bag') }}<span class="osf-badge" data-cart-count hidden></span></a>
+      <a class="osf-cta" href="{{ quote_href }}">{{ t.quote }}</a>
+      {%- endif %}
+      <details class="osf-menu" name="osf">
+        <summary class="osf-icon" aria-label="{{ t.menu }}">{{ icon('menu', 'osf-open') }}{{ icon('x', 'osf-close') }}</summary>
+        <div class="osf-menu-panel" data-lenis-prevent>
+          <div class="osf-wrap">
+            <p class="osf-group">{{ t.products }}</p>
+            {{- product_items() }}
+            {%- if shop %}
+            <p class="osf-group">{{ t.shop }}</p>
+            {{- shop_items() }}
+            {%- endif %}
+            <p class="osf-group">{{ t.company }}</p>
+            {{- page_links('osf-big') }}
+            {%- if shop %}
+            <a class="osf-cta" href="{{ quote_href }}">{{ t.quote }}</a>
+            {%- endif %}
+          </div>
+        </div>
+      </details>
     </div>
   </div>
 </header>
-<div id="mobile-menu" class="mobile-menu" hidden>
-  <div class="wrap pb-12">
-    <nav aria-label="{{ c.ui.navLabel }}">
-      {%- for item in nav %}
-      <a href="{{ item.href }}"{% if item.ext %} target="_blank" rel="noopener"{% endif %}{% if item.current %} aria-current="page"{% endif %}>{{ item.label }}{% if item.ext %}{{ ui.ext_icon() }}{% endif %}</a>
-      {%- endfor %}
-    </nav>
-    <a href="{{ contact_href }}" class="btn btn-accent mt-8 w-full">{{ c.ui.cta }}</a>
-    <div class="lang-full" role="group" aria-label="{{ c.ui.langLabel }}">
-      {%- for l in langs %}
-      <a href="{{ l.href }}" hreflang="{{ l.code }}" lang="{{ l.code }}"{% if l.current %} aria-current="true"{% endif %}>{{ l.name }}</a>
-      {%- endfor %}
-    </div>
-  </div>
-</div>

@@ -4,7 +4,7 @@ const fr = {
     description:
       "Ordinateurs, matériel de caisse, réseau et accessoires. Livraison dans les 69 wilayas, paiement à la livraison, facture pour les entreprises.",
   },
-  nav: { projects: "Projets", services: "Services", home: "Accueil", shop: "Boutique", quote: "Devis", track: "Suivre ma commande", trackShort: "Suivi", cart: "Panier", site: "osafcom.dz", menu: "Menu", search: "Rechercher", close: "Fermer" },
+  nav: { home: "Accueil", shop: "Boutique", quote: "Devis", trackShort: "Suivi", cart: "Panier", search: "Rechercher", close: "Fermer" },
   home: {
     kicker: "OSAFCOM Store · Médéa, Algérie",
     title1: "Équipez",
@@ -281,15 +281,6 @@ const fr = {
     unavailable: "Le paiement en ligne est momentanément indisponible. Réessayez plus tard.",
     rate: "Trop d’essais. Réessayez dans quelques minutes.",
     online: "Payer en ligne (CIB / Edahabia)",
-  },
-  footer: {
-    terms: "Conditions de vente",
-    tagline: "Matériel et logiciels pour les entreprises algériennes.",
-    help: "Aide",
-    contact: "Contact",
-    company: "OSAFCOM",
-    software: "Capital, logiciel de gestion",
-    services: "Développement sur mesure",
   },
 };
 

@@ -5,7 +5,7 @@ const ar: Dictionary = {
     title: "متجر OSAFCOM — عتاد الإعلام الآلي ونقاط البيع في الجزائر",
     description: "حواسيب، عتاد نقاط البيع، شبكات وملحقات. التوصيل إلى 69 ولاية، الدفع عند الاستلام، وفاتورة للمؤسسات.",
   },
-  nav: { projects: "المشاريع", services: "الخدمات", home: "الرئيسية", shop: "المتجر", quote: "عرض سعر", track: "تتبع طلبي", trackShort: "التتبع", cart: "السلة", site: "osafcom.dz", menu: "القائمة", search: "بحث", close: "إغلاق" },
+  nav: { home: "الرئيسية", shop: "المتجر", quote: "عرض سعر", trackShort: "التتبع", cart: "السلة", search: "بحث", close: "إغلاق" },
   home: {
     kicker: "متجر OSAFCOM · المدية، الجزائر",
     title1: "جهّزوا",
@@ -282,15 +282,6 @@ const ar: Dictionary = {
     unavailable: "الدفع الإلكتروني غير متاح حالياً. حاولوا لاحقاً.",
     rate: "محاولات كثيرة. أعيدوا المحاولة بعد دقائق.",
     online: "الدفع الإلكتروني (CIB / الذهبية)",
-  },
-  footer: {
-    terms: "شروط البيع",
-    tagline: "عتاد وبرمجيات للمؤسسات الجزائرية.",
-    help: "المساعدة",
-    contact: "اتصلوا بنا",
-    company: "OSAFCOM",
-    software: "Capital، برنامج التسيير",
-    services: "تطوير حسب الطلب",
   },
 };
 

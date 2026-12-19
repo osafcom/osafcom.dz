@@ -1,0 +1,110 @@
+{
+  "products": [
+    {
+      "key": "capital",
+      "name": { "fr": "Capital", "en": "Capital", "ar": "Capital" },
+      "href": "https://sys.capital",
+      "desc": {
+        "fr": "Systèmes d’information pour les entreprises",
+        "en": "Information systems for businesses",
+        "ar": "أنظمة معلومات للمؤسسات"
+      }
+    },
+    {
+      "key": "boutech",
+      "name": { "fr": "BouTech", "en": "BouTech", "ar": "BouTech" },
+      "page": "boutech",
+      "desc": {
+        "fr": "Boutique en ligne pour commerçants et artisans",
+        "en": "Online shop for merchants and artisans",
+        "ar": "متجر إلكتروني للتجار والحرفيين"
+      }
+    },
+    {
+      "key": "boussola",
+      "name": { "fr": "Boussola", "en": "Boussola", "ar": "بوصلة" },
+      "href": "https://boussola.osafcom.dz",
+      "desc": {
+        "fr": "Trouvez vos codes d’activité et vérifiez la loi",
+        "en": "Find your business activity codes and check the law",
+        "ar": "اعثر على رموز نشاطك وتحقّق من القانون"
+      }
+    },
+    {
+      "key": "loracity",
+      "name": { "fr": "LoraCity", "en": "LoraCity", "ar": "LoraCity" },
+      "href": "https://loracity.osafcom.dz",
+      "desc": {
+        "fr": "Jeu gratuit : pilotez une ville connectée LoRaWAN",
+        "en": "Free game: run a LoRaWAN smart city",
+        "ar": "لعبة مجانية: سيّر مدينة ذكية بشبكة LoRaWAN"
+      }
+    }
+  ],
+  "shop": [
+    { "key": "catalogue", "path": "boutique" },
+    { "key": "quote", "path": "devis" },
+    { "key": "track", "path": "suivi" }
+  ],
+  "pages": ["services", "projects", "about", "blog", "contact"],
+  "text": {
+    "fr": {
+      "nav": "Navigation principale", "products": "Produits", "shop": "Boutique", "catalogue": "Catalogue", "catalogueDesc": "Informatique, caisse et réseau",
+      "quote": "Demander un devis", "quoteDesc": "Chiffré, signé, à accepter en ligne", "track": "Suivre ma commande", "trackDesc": "Où en est ma commande",
+      "services": "Services", "projects": "Projets", "about": "À propos", "blog": "Blog", "contact": "Contact",
+      "search": "Rechercher", "searchPlaceholder": "Rechercher un produit, une marque…", "language": "Langue", "cart": "Panier", "menu": "Menu",
+      "company": "OSAFCOM", "contactTitle": "Nous contacter", "privacy": "Confidentialité", "terms": "Conditions d’utilisation", "saleTerms": "Conditions de vente",
+      "payments": "Paiements acceptés", "rights": "Tous droits réservés.", "external": "nouvel onglet"
+    },
+    "en": {
+      "nav": "Main navigation", "products": "Products", "shop": "Shop", "catalogue": "Catalogue", "catalogueDesc": "Computers, point of sale and networking",
+      "quote": "Request a quote", "quoteDesc": "Priced, signed, accepted online", "track": "Track my order", "trackDesc": "Where is my order",
+      "services": "Services", "projects": "Projects", "about": "About", "blog": "Blog", "contact": "Contact",
+      "search": "Search", "searchPlaceholder": "Search a product or brand…", "language": "Language", "cart": "Cart", "menu": "Menu",
+      "company": "OSAFCOM", "contactTitle": "Contact us", "privacy": "Privacy", "terms": "Terms of use", "saleTerms": "Terms of sale",
+      "payments": "Payments accepted", "rights": "All rights reserved.", "external": "new tab"
+    },
+    "ar": {
+      "nav": "التنقل الرئيسي", "products": "منتجاتنا", "shop": "المتجر", "catalogue": "الكتالوج", "catalogueDesc": "حواسيب ونقاط بيع وشبكات",
+      "quote": "اطلب عرض سعر", "quoteDesc": "مفصّل وموقّع ويُقبل عبر الإنترنت", "track": "تتبع طلبي", "trackDesc": "أين وصلت طلبيتي",
+      "services": "الخدمات", "projects": "المشاريع", "about": "من نحن", "blog": "المدونة", "contact": "تواصل معنا",
+      "search": "بحث", "searchPlaceholder": "ابحث عن منتج أو علامة…", "language": "اللغة", "cart": "السلة", "menu": "القائمة",
+      "company": "أوصافكوم", "contactTitle": "اتصلوا بنا", "privacy": "سياسة الخصوصية", "terms": "الشروط والأحكام", "saleTerms": "شروط البيع",
+      "payments": "وسائل الدفع المقبولة", "rights": "جميع الحقوق محفوظة.", "external": "علامة تبويب جديدة"
+    }
+  },
+  "company": {
+    "name": "SPAS OSAFCOM",
+    "email": "contact@osafcom.dz",
+    "phone": "+213550894348",
+    "phoneDisplay": "+213 550 89 43 48",
+    "tagline": {
+      "fr": "Entreprise de recherche, d’innovation et d’amélioration de la performance.",
+      "en": "A research, innovation and performance improvement company.",
+      "ar": "مؤسسة للبحث والابتكار وتحسين الأداء."
+    },
+    "legal": {
+      "fr": "Société par actions simplifiée au capital social de 100 000,00 DA.",
+      "en": "Simplified joint-stock company with a share capital of DZD 100,000.00.",
+      "ar": "شركة المساهمة البسيطة برأس مال اجتماعي قدره 100,000.00 دج."
+    },
+    "address": {
+      "fr": "Quartier Talaiche GP 77 LOT 03 Section 155 Sous-Sol, Médéa 26000",
+      "en": "Quartier Talaiche GP 77 LOT 03 Section 155 Sous-Sol, Médéa 26000",
+      "ar": "حي تلاعيش GP 77 LOT 03 قسم 155 طابق سفلي، المدية 26000"
+    },
+    "ids": [
+      { "value": "21B 0343899 26/00", "label": { "fr": "RC", "en": "RC", "ar": "السجل التجاري" } },
+      { "value": "002126034389948", "label": { "fr": "NIF", "en": "NIF", "ar": "الرقم الجبائي" } },
+      { "value": "002126010001768", "label": { "fr": "NIS", "en": "NIS", "ar": "الرقم الإحصائي" } },
+      { "value": "26010021354", "label": { "fr": "AI", "en": "AI", "ar": "مادة الضريبة" } },
+      { "value": "1512221483", "label": { "fr": "Label Startup", "en": "Startup label", "ar": "علامة مؤسسة ناشئة" } },
+      { "value": "607058", "label": { "fr": "Code d’activité", "en": "Activity code", "ar": "رمز النشاط" } }
+    ]
+  },
+  "socials": [
+    { "name": "Facebook", "href": "https://facebook.com/osafcom.dz", "path": "M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z" },
+    { "name": "LinkedIn", "href": "https://linkedin.com/osafcom.dz", "path": "M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" },
+    { "name": "Instagram", "href": "https://instagram.com/osafcom.dz", "path": "M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" }
+  ]
+}

@@ -5,7 +5,6 @@ import { Footer } from "@/components/store/footer";
 import { Header } from "@/components/store/header";
 import { TabBar } from "@/components/store/tab-bar";
 import { getDictionary, isLocale, locales } from "@/lib/i18n";
-import { getSettings } from "@/lib/settings";
 import { storeUrl } from "@/lib/site";
 import "../globals.css";
 
@@ -30,15 +29,14 @@ export default async function StoreLayout({ children, params }: LayoutProps<"/[l
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   const t = getDictionary(lang);
-  const store = await getSettings();
 
   return (
     <html lang={lang} dir={lang === "ar" ? "rtl" : "ltr"}>
       <body className="bg-night font-sans text-[#f3f3f0] antialiased">
         <CartProvider cartHref={`/${lang}/panier`} labels={{ added: t.product.added, view: t.nav.cart, close: t.nav.close }}>
-          <Header lang={lang} t={t.nav} searchPlaceholder={t.shop.search} />
+          <Header lang={lang} />
           <main className="min-h-[75vh] pt-[4.25rem]">{children}</main>
-          <Footer lang={lang} t={t} store={store} />
+          <Footer lang={lang} />
           <TabBar lang={lang} t={t.nav} />
         </CartProvider>
       </body>

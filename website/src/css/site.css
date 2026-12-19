@@ -1,9 +1,10 @@
-/* Tailwind only generates the utilities it finds here (the footer is Tailwind markup).
+/* Tailwind only generates the utilities it finds here.
    source(none) keeps it from also scanning the built ./site, which would make builds differ. */
 @import "tailwindcss" source(none);
+/* The header and footer, shared with the store. */
+@import "../../../store/app/chrome.css";
 
 @source "../templates";
-@source "../footer";
 @source "../js";
 @source "../sitecopy.py";
 @source "../../content";
@@ -72,7 +73,7 @@
 /* ------------------------------------------------------------------ tokens */
 
 @theme {
-  /* Kept from the current osafcom.dz theme: the footer is rendered with these. */
+  /* Kept from the earlier osafcom.dz theme. */
   --font-sans: "Rubik", "Cairo", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --color-ink: #050507;
   --color-mist: #fafafa;
@@ -110,7 +111,7 @@
     color: #f3f3f0;
     overflow-x: clip;
   }
-  /* same heading defaults as the current site (the footer headings rely on them) */
+  /* headings */
   h1, h2, h3, h4 {
     letter-spacing: -0.02em;
     text-wrap: balance;
@@ -245,67 +246,6 @@
     font-weight: 600;
   }
   .skip-link:focus { transform: none; }
-
-  /* --- header --- */
-  .site-header { position: fixed; inset-inline: 0; top: 0; z-index: 50; transition: transform 0.45s cubic-bezier(0.19, 0.8, 0.22, 1); }
-  .hdr-hide .site-header { transform: translateY(-100%); }
-  .site-header__bar {
-    background: rgb(11 11 14 / 0.84);
-    -webkit-backdrop-filter: blur(16px) saturate(150%);
-    backdrop-filter: blur(16px) saturate(150%);
-    border-bottom: 1px solid rgb(255 255 255 / 0.06);
-  }
-  .site-header__inner { height: 4.25rem; display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; }
-  .site-logo img { height: 1.5rem; width: auto; display: block; }
-  .site-nav { display: none; align-items: center; gap: 1.9rem; }
-  .site-nav a { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.9rem; color: rgb(255 255 255 / 0.66); transition: color 0.2s; }
-  .site-nav a:hover { color: #fff; }
-  .site-nav a[aria-current="page"] { color: #fff; text-decoration: underline 2px var(--color-accent); text-underline-offset: 0.6em; }
-  .site-nav .ico { width: 0.8rem; height: 0.8rem; }
-  .site-header__end { display: flex; align-items: center; gap: 0.9rem; }
-  .lang-switch { display: none; align-items: center; font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.08em; }
-  .lang-switch a { padding: 0.45rem 0.4rem; color: rgb(255 255 255 / 0.45); transition: color 0.2s; }
-  .lang-switch a:hover, .lang-switch a[aria-current="true"] { color: #fff; }
-  .site-header__cta { display: none; }
-  .menu-btn {
-    display: inline-grid;
-    place-content: center;
-    gap: 5px;
-    width: 2.75rem;
-    height: 2.75rem;
-    border-radius: 9999px;
-    border: 1px solid rgb(255 255 255 / 0.18);
-  }
-  .menu-btn span { display: block; width: 1.1rem; height: 1.5px; background: #fff; transition: transform 0.3s; }
-  .menu-open .menu-btn span:first-child { transform: translateY(3.25px) rotate(45deg); }
-  .menu-open .menu-btn span:last-child { transform: translateY(-3.25px) rotate(-45deg); }
-  @media (min-width: 640px) { .lang-switch { display: flex; } }
-  @media (min-width: 1100px) {
-    .site-nav { display: flex; }
-    .site-header__cta { display: inline-flex; }
-    .menu-btn { display: none; }
-  }
-  .mobile-menu { position: fixed; inset: 0; z-index: 45; background: var(--color-night); padding-top: 5.75rem; overflow-y: auto; }
-  .mobile-menu[hidden] { display: none; }
-  .mobile-menu nav a {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    border-bottom: 1px solid rgb(255 255 255 / 0.08);
-    padding-block: 0.85rem;
-    font-family: var(--font-display);
-    font-size: clamp(2rem, 9vw, 3.1rem);
-    font-weight: 850;
-    font-stretch: 110%;
-    line-height: 1;
-    text-transform: uppercase;
-  }
-  .mobile-menu nav a:lang(ar) { font-stretch: 100%; line-height: 1.45; text-transform: none; padding-block: 0.4rem; }
-  .mobile-menu nav a[aria-current="page"] { color: var(--color-accent); }
-  .mobile-menu nav .ico { width: 1.6rem; height: 1.6rem; }
-  .mobile-menu .lang-full { display: flex; gap: 0.5rem; margin-top: 2rem; flex-wrap: wrap; }
-  .mobile-menu .lang-full a { border: 1px solid rgb(255 255 255 / 0.18); border-radius: 9999px; padding: 0.6rem 1rem; font-size: 0.9rem; }
-  .mobile-menu .lang-full a[aria-current="true"] { background: #fff; color: var(--color-night); border-color: #fff; }
 
   /* --- progress + cursor --- */
   .progress {

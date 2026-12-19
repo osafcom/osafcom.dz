@@ -23,7 +23,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 
 | Variable | Default |
 | --- | --- |
-| `STORE_URL` | `https://store.osafcom.dz` (empty: no store link) |
+| `STORE_URL` | `https://osafcom.dz` (empty: no store link) |
 | `CONTACT_ENDPOINT` | `$STORE_URL/api/leads`, or `/contact.php` without a store |
 
 ## Where to edit
@@ -34,4 +34,4 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 | Other pages (services, about, …) | `content/messages/{fr,en,ar}.json` |
 | Projects | `content/projects.json` and `public/projects/*.webp` |
 | Blog articles | `content/posts/<article>.<fr\|en\|ar>.md` |
-| Footer | `src/footer/footer_{fr,en,ar}.html` |
+| Header and footer (shared with the store) | `../store/lib/chrome.json`, `../store/app/chrome.css`, `src/templates/partials/{header,footer}.html` and `../store/components/store/{header,footer}.tsx` |

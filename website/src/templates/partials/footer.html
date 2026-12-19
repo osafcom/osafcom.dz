@@ -1,0 +1,70 @@
+{# The same footer as the store (store/components/store/footer.tsx): texts and links from
+   store/lib/chrome.json, styles from store/app/chrome.css. #}
+{%- set t = chrome.text[lang] %}
+{%- set c = chrome.company %}
+<footer class="osf-footer">
+  <div class="osf-wrap">
+    <div class="osf-cols">
+      <div class="osf-brand">
+        <img src="/logo/osafcom-wordmark-dark.png" alt="OSAFCOM" width="485" height="76" loading="lazy">
+        <p>{{ c.tagline[lang] }}</p>
+        <div class="osf-rule"></div>
+        <div class="osf-socials">
+          {%- for s in chrome.socials %}
+          <a href="{{ s.href }}" target="_blank" rel="noopener noreferrer" aria-label="{{ s.name }}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="{{ s.path }}"/></svg></a>
+          {%- endfor %}
+        </div>
+      </div>
+      <div>
+        <p class="osf-h">{{ t.products }}</p>
+        <ul class="osf-list">
+          {%- for p in products %}
+          <li><a href="{{ p.href }}"{% if p.ext %} target="_blank" rel="noopener"{% endif %}>{{ p.name }}</a></li>
+          {%- endfor %}
+        </ul>
+      </div>
+      <div>
+        <p class="osf-h">{{ t.company }}</p>
+        <ul class="osf-list">
+          {%- for p in pages %}
+          <li><a href="{{ p.href }}">{{ p.label }}</a></li>
+          {%- endfor %}
+          <li><a href="{{ href(lang, 'privacy') }}">{{ t.privacy }}</a></li>
+          <li><a href="{{ href(lang, 'terms') }}">{{ t.terms }}</a></li>
+        </ul>
+      </div>
+      {%- if shop %}
+      <div>
+        <p class="osf-h">{{ t.shop }}</p>
+        <ul class="osf-list">
+          {%- for s in shop %}
+          <li><a href="{{ s.href }}">{{ s.label }}</a></li>
+          {%- endfor %}
+          <li><a href="{{ sale_terms_href }}">{{ t.saleTerms }}</a></li>
+        </ul>
+      </div>
+      {%- endif %}
+      <div class="osf-contact">
+        <p class="osf-h">{{ t.contactTitle }}</p>
+        <strong>{{ c.name }}</strong>
+        <span>{{ c.legal[lang] }}</span>
+        <span>{{ c.address[lang] }}</span>
+        <a href="mailto:{{ c.email }}">{{ c.email }}</a>
+        <a href="tel:{{ c.phone }}"><bdi dir="ltr">{{ c.phoneDisplay }}</bdi></a>
+      </div>
+    </div>
+    <dl class="osf-ids">
+      {%- for id in c.ids %}
+      <div><dt>{{ id.label[lang] }}</dt><dd><bdi>{{ id.value }}</bdi></dd></div>
+      {%- endfor %}
+    </dl>
+    <div class="osf-bottom">
+      <span>© {{ year }} {{ c.name }} — {{ t.rights }}</span>
+      <div class="osf-pay">
+        <p>{{ t.payments }}</p>
+        <span><img src="/payments/cib.svg" alt="CIB" loading="lazy"></span>
+        <span><img src="/payments/baridimob.png" alt="Edahabia" loading="lazy"></span>
+      </div>
+    </div>
+  </div>
+</footer>

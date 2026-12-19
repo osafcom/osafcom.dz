@@ -34,19 +34,6 @@ function onScroll() {
 window.addEventListener("scroll", onScroll, { passive: true });
 onScroll();
 
-/* ---------------------------------------------------------------- header hides while scrolling down */
-(function header() {
-  let lastY = window.scrollY;
-  window.addEventListener("scroll", () => {
-    const y = window.scrollY;
-    const down = y > lastY + 2, up = y < lastY - 2;
-    if (y < 140 || up || root.classList.contains("menu-open")) root.classList.remove("hdr-hide");
-    else if (down) root.classList.add("hdr-hide");
-    lastY = y;
-  }, { passive: true });
-  document.addEventListener("focusin", (e) => { if (e.target.closest(".site-header")) root.classList.remove("hdr-hide"); });
-})();
-
 /* ---------------------------------------------------------------- one-line giant titles fit their box */
 function fitTitles() {
   document.querySelectorAll("[data-fit]").forEach((el) => {
@@ -62,24 +49,35 @@ function fitTitles() {
 }
 window.addEventListener("resize", fitTitles);
 
-/* ---------------------------------------------------------------- mobile menu */
-(function menu() {
-  const btn = document.querySelector(".menu-btn");
-  const panel = document.getElementById("mobile-menu");
-  if (!btn || !panel) return;
-  const set = (open) => {
-    btn.setAttribute("aria-expanded", String(open));
-    btn.setAttribute("aria-label", open ? btn.dataset.close : btn.dataset.open);
-    panel.hidden = !open;
-    root.classList.toggle("menu-open", open);
-    if (open) window.osfScroll.stop(); else window.osfScroll.start();
+/* ---------------------------------------------------------------- shared header (store/app/chrome.css) */
+(function header() {
+  const bar = document.querySelector(".osf-header");
+  if (!bar) return;
+  const menus = [...bar.querySelectorAll("details")];
+  const panel = bar.querySelector(".osf-menu");
+  const close = (except) => menus.forEach((d) => { if (d !== except) d.open = false; });
+  menus.forEach((d) => d.addEventListener("toggle", () => {
+    if (d.open) { close(d); d.querySelector("input[type=search]")?.focus(); }
+    // The page behind the full-height menu does not scroll.
+    if (d === panel) { if (d.open) window.osfScroll.stop(); else window.osfScroll.start(); }
+  }));
+  document.addEventListener("pointerdown", (e) => { if (!bar.contains(e.target)) close(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
+  bar.addEventListener("click", (e) => { if (e.target.closest("a")) close(); });
+  window.matchMedia("(min-width: 1180px)").addEventListener("change", (m) => { if (m.matches) close(); });
+
+  // The store's cart lives in this browser: show how many items it holds.
+  const badge = bar.querySelector("[data-cart-count]");
+  const count = () => {
+    if (!badge) return;
+    let n = 0;
+    try { n = JSON.parse(localStorage.getItem("osafcom-cart") || "[]").reduce((sum, l) => sum + (l.quantity > 0 ? l.quantity : 0), 0); } catch { /* no cart */ }
+    badge.textContent = n;
+    badge.hidden = !n;
   };
-  btn.addEventListener("click", () => set(btn.getAttribute("aria-expanded") !== "true"));
-  panel.addEventListener("click", (e) => { if (e.target.closest("a")) set(false); });
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && !panel.hidden) { set(false); btn.focus(); }
-  });
-  window.matchMedia("(min-width: 1100px)").addEventListener("change", (m) => { if (m.matches) set(false); });
+  count();
+  window.addEventListener("storage", count);
+  window.addEventListener("pageshow", count);
 })();
 
 /* ---------------------------------------------------------------- cursor */
