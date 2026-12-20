@@ -6,7 +6,7 @@ import { PrintButton } from "@/components/admin/print-button";
 import { TaxSettingsForm } from "@/components/admin/tax-settings";
 import { Card, Flash, PageHeader, Stat } from "@/components/admin/ui";
 import { exemptYear } from "@/lib/accounting/facts";
-import { loadJournal } from "@/lib/accounting/load";
+import { getHistory, loadJournal } from "@/lib/accounting/load";
 import { ASSETS, LIABILITIES, RESULTS, sum, valuesOf, type Row, type YearValues } from "@/lib/accounting/social";
 import { ibs } from "@/lib/accounting/statements";
 import { requireUser } from "@/lib/auth";
@@ -14,6 +14,7 @@ import { formatDate } from "@/lib/forms";
 import { dinarsInput, formatDZD } from "@/lib/money";
 import { recordFiling } from "../declarations/actions";
 import { saveAdjustments } from "../ecritures/actions";
+import { AccountsTabs } from "./tabs";
 
 export const metadata: Metadata = { title: "Bilan, TCR et IBS" };
 
@@ -65,6 +66,7 @@ export default async function Statements({ searchParams }: PageProps<"/admin/bil
   const { facts, accounts, years, entries } = await loadJournal();
   const current = Number(facts.today.slice(0, 4));
   const year = Number((await searchParams).annee) || current;
+  const notes = (await getHistory())?.notes.filter((n) => n.years.includes(year)).length ?? 0;
   const filed = !!accounts?.years[year];
   const now = valuesOf(entries, accounts, year, facts.today);
   const before = valuesOf(entries, accounts, year - 1, facts.today);
@@ -98,7 +100,16 @@ export default async function Statements({ searchParams }: PageProps<"/admin/bil
           Journal CSV
         </a>
       </PageHeader>
+      <AccountsTabs current="/admin/bilan" />
       <Flash searchParams={searchParams} />
+
+      {notes > 0 && (
+        <p className="no-print mb-4 text-sm">
+          <Link href="/admin/bilan/historique#observations" className="font-semibold underline">
+            Observations de révision sur {year} : {notes}
+          </Link>
+        </p>
+      )}
 
       {!opening && (
         <p role="alert" className="mb-4 flex items-start gap-2 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">

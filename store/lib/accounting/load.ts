@@ -6,6 +6,7 @@ import { clients, documents, filings, journalEntries, products, purchases, setti
 import { today } from "../forms";
 import { dayOf } from "../stats/compute";
 import { DEFAULT_TAX, type Nature, type Sale, type TaxSettings } from "./facts";
+import type { History } from "./history";
 import { ledger } from "./ledger";
 import type { FiledAccounts } from "./social";
 import { withIbs } from "./statements";
@@ -19,6 +20,12 @@ export const getTax = cache(async (): Promise<TaxSettings> => {
 export const getAccounts = cache(async (): Promise<FiledAccounts | null> => {
   const [row] = await db.select().from(settings).where(eq(settings.key, "accounts"));
   return (row?.value as FiledAccounts | undefined) ?? null;
+});
+
+/** The company's milestones and the review notes on its accounts. */
+export const getHistory = cache(async (): Promise<History | null> => {
+  const [row] = await db.select().from(settings).where(eq(settings.key, "history"));
+  return (row?.value as History | undefined) ?? null;
 });
 
 export async function saveTax(patch: Partial<TaxSettings>): Promise<void> {

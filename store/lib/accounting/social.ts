@@ -161,8 +161,11 @@ function balanceRow(account: string, balance: number): { side: "actif" | "passif
 
 /** A year's figures: assets [gross, depreciation], liabilities, and results as credit minus debit. */
 export type YearValues = { actif: Record<string, [gross: number, amort: number]>; passif: Record<string, number>; cdr: Record<string, number> };
-/** What was filed, and the company's heading lines on those statements. */
-export type FiledAccounts = { header: { fr: string[]; ar: string[] }; years: Record<string, YearValues> };
+export type Heading = { fr: string[]; ar: string[] };
+/** What was filed, and the company's heading lines on those statements (a year may carry its own). */
+export type FiledAccounts = { header: Heading; years: Record<string, YearValues & { header?: Heading }> };
+/** The heading of a year's statements: the company may have had another name, form or address then. */
+export const headingOf = (filed: FiledAccounts | null, year: number): Heading | undefined => filed?.years[year]?.header ?? filed?.header;
 
 export function computeYear(entries: Entry[], year: number, today: string): YearValues {
   const end = `${year}-12-31` < today ? `${year}-12-31` : today;

@@ -123,3 +123,20 @@ test("the filed years keep their figures and a later year adds up row by row", a
   const book = accountsWorkbook({ year: 2026, asOf: "2026-12-31", now, before: filed.years["2025"], header: filed.header });
   assert.equal(book.subarray(0, 2).toString(), "PK");
 });
+
+test("a year's key figures, and the heading it was filed under (made-up amounts)", async () => {
+  const { keyFigures } = await import("../lib/accounting/history");
+  const { headingOf } = await import("../lib/accounting/social");
+  const old = { fr: ["Ancien nom"], ar: ["الاسم السابق"] };
+  const year = {
+    actif: { tangible: [500_000, 100_000] as [number, number], cash: [300_000, 0] as [number, number] },
+    passif: { capital: 100_000, retained: -50_000, result: 570_000, treasury: 20_000, taxes: 60_000 },
+    cdr: { services: 1_000_000, otherIncome: 40_000, payroll: -300_000, rent: -110_000, tax: -60_000 },
+    header: old,
+  };
+  assert.deepEqual(keyFigures(year), { capital: 100_000, turnover: 1_000_000, income: 40_000, charges: 410_000, tax: 60_000, net: 570_000, equity: 620_000, cash: 280_000, fixed: 400_000, total: 700_000 });
+  const filed = { header: { fr: ["Nom"], ar: ["الاسم"] }, years: { "2022": year } };
+  assert.equal(headingOf(filed, 2022), old);
+  assert.equal(headingOf(filed, 2023), filed.header);
+  assert.equal(headingOf(null, 2023), undefined);
+});
