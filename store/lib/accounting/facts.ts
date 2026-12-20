@@ -15,6 +15,7 @@ export type Sale = {
   vatCents: number;
   stampCents: number;
   netCents: number;
+  bookedOn?: string; // when the revenue is booked, if not on the invoice date
   creditOf?: string; // a credit note: the invoice it cancels
   cancelled: boolean;
   orderId: string | null;
@@ -32,6 +33,7 @@ export type Purchase = {
   stampCents: number;
   deductible: boolean;
   assetYears: number;
+  proof?: string; // invoice (default), deed, delivery_note, receipt, none
 };
 
 export type Movement = {
@@ -67,6 +69,8 @@ export type TaxSettings = {
   labelDate: string; // startup label: IBS exempt for 4 years, +2 when renewed (art. 100, LF 2026)
   exemption: boolean; // the tax office's certificate of exemption is held
   renewed: boolean;
+  exemptFrom?: number; // first and last exempt years, as on the certificate; +2 once renewed
+  exemptTo?: number;
   startMonth: string; // first month declared here, YYYY-MM
   openingVatCreditCents: number; // TVA credit carried into that month
   adjustments: Record<string, { addCents: number; removeCents: number; deficitCents: number; note: string }>; // by year
@@ -77,6 +81,7 @@ export const DEFAULT_TAX: TaxSettings = { ibsRate: 0.26, labelDate: "", exemptio
 /** Cash payments above this (TTC) lose the TVA deduction and the expense (art. 30 CTCA, art. 169 CIDTA). */
 export const CASH_LIMIT_CENTS = 100_000_000;
 export const IBS_MINIMUM_CENTS = 1_000_000; // 10 000 DA (art. 356-9 CIDTA)
+export const VEHICLE_CAP_CENTS = 300_000_000; // depreciation base of a passenger car: 3 000 000 DA (art. 141 CIDTA)
 
 export const monthOf = (day: string) => day.slice(0, 7);
 export const addMonths = (month: string, count: number) => {
@@ -92,9 +97,13 @@ export function cashBlocked(p: Purchase, payments: Movement[]): boolean {
   return p.htCents + p.vatCents + p.stampCents > CASH_LIMIT_CENTS && payments.some((m) => m.purchaseId === p.id && m.direction === "out" && m.method === "cash");
 }
 
+/** A passenger car gives no TVA back (art. 41 CTCA); neither does anything without an invoice. */
+export const vatRecoverable = (p: Purchase, payments: Movement[]) => p.deductible && (p.proof ?? "invoice") === "invoice" && p.account !== "2182" && !cashBlocked(p, payments);
+export const justified = (p: Purchase) => ["invoice", "deed"].includes(p.proof ?? "invoice");
+
 /** Whether the startup exemption covers a year. */
 export function exemptYear(tax: TaxSettings, year: number): boolean {
-  if (!tax.exemption || !tax.labelDate) return false;
-  const first = Number(tax.labelDate.slice(0, 4));
-  return year >= first && year < first + (tax.renewed ? 6 : 4);
+  const from = tax.exemptFrom ?? (tax.labelDate ? Number(tax.labelDate.slice(0, 4)) : 0);
+  if (!tax.exemption || !from) return false;
+  return year >= from && year <= (tax.exemptTo ?? from + 3) + (tax.renewed ? 2 : 0);
 }

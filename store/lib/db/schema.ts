@@ -340,6 +340,7 @@ export const documents = pgTable(
     signature: text("signature").notNull().default(""),
     validUntil: date("valid_until"),
     taxNature: text("tax_nature", { enum: ["auto", "services", "goods"] }).notNull().default("auto"), // when its TVA is due
+    bookedOn: date("booked_on"), // when its revenue is booked, if not on the invoice date
     respondedAt: timestamp("responded_at", { withTimezone: true }),
     response: jsonb("response").$type<{ name: string; phone: string; ip: string; note: string }>(),
     createdBy: uuid("created_by").references(() => users.id, { onDelete: "set null" }),
@@ -463,6 +464,9 @@ export const suppliers = pgTable("suppliers", {
 });
 
 /** A supplier's invoice or an expense. `account` is its SCF account (607, 626, 2154…). */
+/** Only an invoice gives the TVA back; an invoice or a deed of sale makes the expense deductible. */
+export const PROOF_KINDS = ["invoice", "deed", "delivery_note", "receipt", "none"] as const;
+
 export const purchases = pgTable(
   "purchases",
   {
@@ -475,6 +479,7 @@ export const purchases = pgTable(
     htCents: money("ht_cents").notNull(),
     vatCents: money("vat_cents").notNull().default(0),
     stampCents: money("stamp_cents").notNull().default(0),
+    proof: text("proof", { enum: PROOF_KINDS }).notNull().default("invoice"), // what justifies the expense
     deductible: boolean("deductible").notNull().default(true), // whether its TVA may be deducted
     assetYears: integer("asset_years").notNull().default(0), // depreciation, for fixed assets
     marketId: uuid("market_id").references(() => markets.id, { onDelete: "set null" }),

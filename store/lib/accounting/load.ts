@@ -48,6 +48,7 @@ async function loadSales(): Promise<Sale[]> {
         creditOf: d.kind === "credit_note" ? (d.parentId ?? d.id) : undefined,
         cancelled: d.status === "cancelled",
         orderId: d.orderId,
+        bookedOn: d.bookedOn ?? undefined,
       };
     });
 }

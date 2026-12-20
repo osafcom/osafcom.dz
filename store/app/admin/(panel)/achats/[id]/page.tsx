@@ -10,7 +10,7 @@ import { db } from "@/lib/db";
 import { purchases, suppliers, TX_METHODS, transactions } from "@/lib/db/schema";
 import { formatDate, isUuid, today } from "@/lib/forms";
 import { TX_METHOD } from "@/lib/labels";
-import { formatDZD } from "@/lib/money";
+import { formatDZD, dinarsInput } from "@/lib/money";
 import { deletePurchase, payPurchase } from "../actions";
 import { PurchaseForm } from "../form";
 
@@ -71,7 +71,7 @@ export default async function PurchasePage({ params, searchParams }: PageProps<"
               <input type="hidden" name="id" value={p.id} />
               <label className="adm-field">
                 Montant (DA)
-                <input name="amount" inputMode="decimal" defaultValue={String((total - paid) / 100)} className="adm-input" />
+                <input name="amount" inputMode="decimal" defaultValue={dinarsInput(total - paid)} className="adm-input" />
               </label>
               <label className="adm-field">
                 Date

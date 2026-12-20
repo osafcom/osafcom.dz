@@ -5,7 +5,7 @@ import { computeTotals, stampDuty } from "../lib/documents/totals";
 import { amountInWords, numberToWords } from "../lib/documents/words";
 import { erpSteps } from "../lib/erp";
 import { parseSpecs } from "../lib/forms";
-import { formatDZD, htFromTtc, parseDZD, ttcFromHt } from "../lib/money";
+import { formatDZD, htFromTtc, parseDZD, ttcFromHt, dinarsInput } from "../lib/money";
 import { hashPassword, verifyPassword } from "../lib/password";
 import { availability, discountPercent } from "../lib/product";
 import { displayPhone, normalizePhone, slugify } from "../lib/text";
@@ -31,8 +31,10 @@ test("tax is extracted from and added back to prices", () => {
   assert.equal(htFromTtc(11_900, "TVA_19"), 10_000);
   assert.equal(ttcFromHt(10_000, "TVA_19"), 11_900);
   assert.equal(htFromTtc(5_000, "EXEMPT"), 5_000);
-  assert.match(formatDZD(1_250_000, "fr"), /^12.500 DA$/u);
-  assert.equal(formatDZD(1_250_000, "en"), "DZD 12,500");
+  // One format everywhere (fr-DZ), and what a field shows can be read back.
+  assert.match(formatDZD(1_250_000, "fr"), /^12\s500 DA$/u);
+  assert.match(formatDZD(1_250_050, "en"), /^12\s500,50 DZD$/u);
+  for (const cents of [0, 5, 150_000, 123_456_789]) assert.equal(parseDZD(dinarsInput(cents)), cents, String(cents));
 });
 
 test("Algerian phone numbers are normalised and refused otherwise", () => {

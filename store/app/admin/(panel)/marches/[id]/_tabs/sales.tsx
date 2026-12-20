@@ -1,5 +1,5 @@
 import { desc, inArray, isNull, notInArray, and } from "drizzle-orm";
-import { FileText, Link2, Unlink } from "lucide-react";
+import { ClipboardCheck, FileText, Link2, Unlink } from "lucide-react";
 import Link from "next/link";
 import { Submit } from "@/components/admin/buttons";
 import { Badge, Card, Empty } from "@/components/admin/ui";
@@ -135,6 +135,12 @@ export async function Sales({ m, sales }: { m: Market; sales: MarketSales }) {
           </ul>
         )}
         <div className="mt-4 flex flex-wrap items-end gap-3 border-t border-black/10 pt-4">
+          {sales.live > 0 && (
+            <a href={`/admin/marches/${m.id}/pv`} target="_blank" className="adm-btn">
+              <ClipboardCheck className="size-4" />
+              PV de réception
+            </a>
+          )}
           {!sales.live && (
             <form action={orderForMarket}>
               <input type="hidden" name="id" value={m.id} />

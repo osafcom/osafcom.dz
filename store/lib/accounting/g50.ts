@@ -5,7 +5,7 @@
 // Deductible TVA is taken in the month it became due to the supplier (art. 30): goods and assets on the
 // invoice date, services as they are paid.
 import { isAssetAccount, isGoodsAccount } from "./chart";
-import { addMonths, cashBlocked, monthOf, type Filing, type Movement, type Purchase, type Sale } from "./facts";
+import { addMonths, monthOf, vatRecoverable, type Filing, type Movement, type Purchase, type Sale } from "./facts";
 
 export type VatRow = { code: string; label: string; rate: number; baseCents: number; taxCents: number };
 export type Line = { saleId: string; number: string; client: string; date: string; baseCents: number; taxCents: number; why: string };
@@ -98,7 +98,7 @@ function portions(dues: Due[]) {
 export function deductions(purchases: Purchase[], movements: Movement[]) {
   const out: { month: string; purchase: Purchase; vatCents: number; asset: boolean }[] = [];
   for (const p of purchases) {
-    if (!p.deductible || !p.vatCents || cashBlocked(p, movements)) continue;
+    if (!p.vatCents || !vatRecoverable(p, movements)) continue;
     const asset = isAssetAccount(p.account);
     if (isGoodsAccount(p.account)) {
       out.push({ month: monthOf(p.date), purchase: p, vatCents: p.vatCents, asset });

@@ -7,8 +7,9 @@ import { markets, suppliers, TX_METHODS, type purchases } from "@/lib/db/schema"
 import { today } from "@/lib/forms";
 import { TX_METHOD } from "@/lib/labels";
 import { savePurchase } from "./actions";
+import { dinarsInput } from "@/lib/money";
 
-const amountValue = (cents?: number) => (cents ? String(cents / 100) : "");
+const amountValue = (cents?: number) => (cents ? dinarsInput(cents) : "");
 
 export async function PurchaseForm({ purchase, marketId }: { purchase?: typeof purchases.$inferSelect; marketId?: string }) {
   const [supplierList, marketList] = await Promise.all([

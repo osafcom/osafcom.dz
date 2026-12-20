@@ -14,7 +14,7 @@ import { TX_METHODS, orderEvents, transactions, users } from "@/lib/db/schema";
 import { erpConfig } from "@/lib/erp";
 import { formatDate, today } from "@/lib/forms";
 import { DELIVERY_MODE, ORDER_ACTION, ORDER_STATUS, PAYMENT_METHOD, PAYMENT_STATE, TX_METHOD } from "@/lib/labels";
-import { formatDZD } from "@/lib/money";
+import { formatDZD, dinarsInput } from "@/lib/money";
 import { NEXT_STATUSES, paymentState } from "@/lib/order-status";
 import { getOrder } from "@/lib/orders";
 import { displayPhone } from "@/lib/text";
@@ -137,7 +137,7 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/ad
               <input type="hidden" name="id" value={order.id} />
               <label className="adm-field">
                 Montant (DA)
-                <input name="amount" required inputMode="decimal" defaultValue={Math.max(0, order.totalCents - paid) / 100 || ""} className="adm-input" />
+                <input name="amount" required inputMode="decimal" defaultValue={order.totalCents > paid ? dinarsInput(order.totalCents - paid) : ""} className="adm-input" />
               </label>
               <label className="adm-field">
                 Moyen
@@ -204,7 +204,7 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/ad
               <input type="hidden" name="id" value={order.id} />
               <label className="adm-field flex-1">
                 Frais de livraison (DA)
-                <input name="delivery" inputMode="decimal" defaultValue={order.deliveryCents === null ? "" : order.deliveryCents / 100} className="adm-input" />
+                <input name="delivery" inputMode="decimal" defaultValue={dinarsInput(order.deliveryCents)} className="adm-input" />
               </label>
               <Submit className="adm-btn">Mettre à jour</Submit>
             </form>

@@ -14,6 +14,7 @@ import { displayPhone } from "@/lib/text";
 import { wilayas } from "@/lib/wilayas";
 import { addActivity, convertToOrder, updateLead } from "../actions";
 import { OneLeadStats } from "@/components/admin/stats";
+import { dinarsInput } from "@/lib/money";
 
 export const metadata: Metadata = { title: "Prospect" };
 
@@ -167,7 +168,7 @@ export default async function LeadPage({ params, searchParams }: PageProps<"/adm
               </label>
               <label className="adm-field">
                 Valeur estimée (DA)
-                <input name="value" inputMode="decimal" defaultValue={lead.valueCents == null ? "" : lead.valueCents / 100} className="adm-input" />
+                <input name="value" inputMode="decimal" defaultValue={dinarsInput(lead.valueCents)} className="adm-input" />
               </label>
               <label className="adm-field">
                 Responsable

@@ -14,16 +14,21 @@ export function ttcFromHt(htCents: number, tax: TaxType): number {
   return htCents + Math.round(htCents * TAX_RATE[tax]);
 }
 
+/** An amount in dinars as Algeria writes it in French (fr-DZ), without the currency: "1 250 000,50". */
+export function dinarsInput(cents: number | null | undefined): string {
+  if (cents == null) return "";
+  return new Intl.NumberFormat("fr-DZ", { minimumFractionDigits: cents % 100 ? 2 : 0, maximumFractionDigits: 2 }).format(cents / 100 || 0); // never "-0"
+}
+
 export function formatDZD(cents: number, locale: "fr" | "ar" | "en" = "fr"): string {
-  const hasCents = cents % 100 !== 0;
-  const number = new Intl.NumberFormat(locale === "en" ? "en-US" : "fr-FR", {
-    minimumFractionDigits: hasCents ? 2 : 0,
-    maximumFractionDigits: 2,
-  }).format(cents / 100 || 0); // never "-0"
+  const number = dinarsInput(cents);
   if (locale === "ar") return `${number} دج`;
-  if (locale === "en") return `DZD ${number}`;
+  if (locale === "en") return `${number} DZD`;
   return `${number} DA`;
 }
+
+/** For a spreadsheet in French: a decimal comma and no grouping, so it stays a number. */
+export const csvAmount = (cents: number) => (cents / 100 || 0).toFixed(2).replace(".", ",");
 
 /**
  * Reads an amount the way people type it here: "12 500", "12.500", "12500,50", "1 250 000 DA".

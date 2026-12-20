@@ -6,7 +6,7 @@ import { Badge, Card } from "@/components/admin/ui";
 import { db } from "@/lib/db";
 import { documents, paymentAttempts, paymentRequests } from "@/lib/db/schema";
 import { formatDate } from "@/lib/forms";
-import { formatDZD } from "@/lib/money";
+import { formatDZD, dinarsInput } from "@/lib/money";
 import { MIN_CENTS, amountDue, payableInvoice, paymentsEnabled } from "@/lib/payments/service";
 import { storeUrl } from "@/lib/site";
 import { normalizePhone } from "@/lib/text";
@@ -39,7 +39,7 @@ export async function OrderPayments({ orderId, phone, email }: { orderId: string
           <input type="hidden" name="orderId" value={orderId} />
           <label className="adm-field">
             Montant à demander (DA)
-            <input name="amount" inputMode="decimal" defaultValue={(due / 100).toFixed(2)} className="adm-input !w-40" />
+            <input name="amount" inputMode="decimal" defaultValue={dinarsInput(due)} className="adm-input !w-40" />
           </label>
           <Submit className="adm-btn adm-btn-primary">
             <CreditCard className="size-4" />

@@ -7,7 +7,7 @@ import { declarations, penaltyEstimate, stateOf } from "@/lib/accounting/g50";
 import { loadFacts } from "@/lib/accounting/load";
 import { requireUser } from "@/lib/auth";
 import { formatDate, today } from "@/lib/forms";
-import { formatDZD } from "@/lib/money";
+import { formatDZD, dinarsInput } from "@/lib/money";
 import { getSettings } from "@/lib/settings";
 import { monthName } from "@/lib/stats/compute";
 import { PrintButton } from "@/components/admin/print-button";
@@ -161,15 +161,15 @@ export default async function G50({ params, searchParams }: PageProps<"/admin/de
             </label>
             <label className="adm-field">
               Montant payé (DA), pénalités comprises
-              <input name="paid" inputMode="decimal" defaultValue={String((filing?.paidCents ?? total) / 100)} className="adm-input" />
+              <input name="paid" inputMode="decimal" defaultValue={dinarsInput(filing?.paidCents ?? total)} className="adm-input" />
             </label>
             <label className="adm-field">
               Dont acompte IBS (DA)
-              <input name="ibs" inputMode="decimal" defaultValue={String((filing?.ibsCents ?? 0) / 100)} className="adm-input" />
+              <input name="ibs" inputMode="decimal" defaultValue={dinarsInput(filing?.ibsCents ?? 0)} className="adm-input" />
             </label>
             <label className="adm-field">
               Dont IRG sur salaires (DA)
-              <input name="other" inputMode="decimal" defaultValue={String((filing?.otherCents ?? 0) / 100)} className="adm-input" />
+              <input name="other" inputMode="decimal" defaultValue={dinarsInput(filing?.otherCents ?? 0)} className="adm-input" />
             </label>
             <label className="adm-field sm:col-span-2">
               Note (n° de quittance…)

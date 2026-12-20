@@ -2,7 +2,7 @@ import { Submit } from "@/components/admin/buttons";
 import { Badge, Card, Empty } from "@/components/admin/ui";
 import { derived } from "@/lib/markets";
 import { formatDate } from "@/lib/forms";
-import { formatDZD } from "@/lib/money";
+import { formatDZD, dinarsInput } from "@/lib/money";
 import { saveResults } from "../../actions";
 import { amountValue, type Market } from "./types";
 
@@ -24,7 +24,7 @@ export function Results({ m }: { m: Market }) {
           </label>
           <label className="adm-field sm:col-span-2">
             Soumissionnaires, un par ligne : nom ; montant TTC ; note technique
-            <textarea name="bidders" rows={5} defaultValue={m.bidders.map((b) => [b.name, b.amountCents / 100, b.technical ?? ""].join(" ; ")).join("\n")} className="adm-input font-mono text-sm" />
+            <textarea name="bidders" rows={5} defaultValue={m.bidders.map((b) => [b.name, dinarsInput(b.amountCents), b.technical ?? ""].join(" ; ")).join("\n")} className="adm-input font-mono text-sm" />
           </label>
           <label className="adm-field">
             Attribution provisoire publiée le

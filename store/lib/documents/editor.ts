@@ -5,7 +5,7 @@ import { getClient } from "../clients";
 import { db } from "../db";
 import { products } from "../db/schema";
 import { isUuid } from "../forms";
-import { htFromTtc } from "../money";
+import { htFromTtc, dinarsInput } from "../money";
 import { getSettings } from "../settings";
 import { getDocument, type Document } from "./store";
 import type { Line } from "./types";
@@ -22,7 +22,7 @@ const editorLine = (line: Line, i: number) => ({
   description: line.description ?? "",
   quantity: line.quantity,
   unit: line.unit,
-  price: line.unitHtCents ? String(line.unitHtCents / 100) : "",
+  price: line.unitHtCents ? dinarsInput(line.unitHtCents) : "",
   taxRate: (line.taxRate === 0.09 ? 0.09 : line.taxRate === 0 ? 0 : 0.19) as 0 | 0.09 | 0.19,
   warrantyMonths: line.warrantyMonths ?? 0,
 });

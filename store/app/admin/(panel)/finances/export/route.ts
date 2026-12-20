@@ -2,6 +2,7 @@ import { requireUser } from "@/lib/auth";
 import { toCsv } from "@/lib/csv";
 import { monthFrom, monthTransactions } from "@/lib/finance";
 import { TX_CATEGORY, TX_METHOD } from "@/lib/labels";
+import { csvAmount } from "@/lib/money";
 
 export async function GET(request: Request) {
   await requireUser();
@@ -14,7 +15,7 @@ export async function GET(request: Request) {
       tx.direction === "in" ? "entrée" : "sortie",
       TX_CATEGORY[tx.category],
       TX_METHOD[tx.method],
-      (tx.direction === "in" ? 1 : -1) * (tx.amountCents / 100),
+      csvAmount((tx.direction === "in" ? 1 : -1) * tx.amountCents),
       tx.status === "cancelled" ? "annulée" : "",
       order,
       project,

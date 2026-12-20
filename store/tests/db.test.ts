@@ -297,9 +297,9 @@ describe("orders and ERP", { skip: !url && "TEST_DATABASE_URL is not set" }, () 
     const { clients, markets, transactions, users } = lib.schema;
     const [user] = await lib.db.insert(users).values({ email: "m@osafcom.test", name: "M", passwordHash: "x" }).returning();
     const [authority] = await lib.db.insert(clients).values({ name: "Université d’essai", type: "public" }).returning();
-    const [market] = await lib.db.insert(markets).values({ title: "Matériel", authority: authority.name, clientId: authority.id }).returning();
+    const [market] = await lib.db.insert(markets).values({ title: "Matériel", authority: authority.name, clientId: authority.id, contractNumber: "BC N° 7", contractOn: "2026-01-05" }).returning();
 
-    const draft = (await flow.saveQuote(user.id, { clientId: authority.id, marketId: market.id, lines: [{ name: "Poste", quantity: 2, unit: "U", unitHtCents: 1_000_000, taxRate: 0.19 }] }))!;
+    const draft = (await flow.saveQuote(user.id, { clientId: authority.id, marketId: market.id, lines: [{ name: "Poste", description: "Une ligne de cahier des charges.\n".repeat(200), quantity: 2, unit: "U", unitHtCents: 1_000_000, taxRate: 0.19 }] }))!;
     assert.equal(draft.marketId, market.id);
     assert.equal(await flow.acceptQuoteForContract(user.id, draft.id), null, "a draft is not accepted");
     await flow.issueQuote(user.id, draft.id);
@@ -311,6 +311,16 @@ describe("orders and ERP", { skip: !url && "TEST_DATABASE_URL is not set" }, () 
     assert.deepEqual([sales.live, sales.orderedCents, sales.invoicedCents, sales.collectedCents], [1, 2_380_000, 2_380_000, 1_000_000]);
     assert.deepEqual(sales.quotes.map((q) => q.id), [draft.id]);
     assert.ok(sales.orders[0].docs.some((d) => d.id === invoice.id));
+
+    // The client's order number is on the invoice, no payment date is claimed, and the long
+    // specification prints over several pages, with the acceptance record.
+    assert.deepEqual(invoice.data.references?.[0], { label: "Bon de commande", number: "N° 7 du 05/01/2026" });
+    assert.equal(invoice.data.paymentDate, undefined);
+    const { renderPdf } = await import("../lib/documents/pdf");
+    const { renderReception } = await import("../lib/documents/reception");
+    const printed = await renderPdf(invoice);
+    assert.ok((printed.toString("latin1").match(/\/Type \/Page\b/g) ?? []).length > 1);
+    assert.equal((await renderReception(market.id))!.subarray(0, 5).toString(), "%PDF-");
     assert.equal((await marketSales())(market.id).orders.length, 1, "the list sees it too");
   });
 

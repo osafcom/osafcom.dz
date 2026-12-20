@@ -63,7 +63,7 @@ export default async function Market({ params, searchParams }: PageProps<"/admin
 
   return (
     <>
-      <PageHeader title={m.title} subtitle={[m.authority, m.lot, m.contractNumber ? `contrat ${m.contractNumber}` : m.reference && `avis ${m.reference}`].filter(Boolean).join(" · ")}>
+      <PageHeader title={m.title} subtitle={[m.authority, m.lot, m.contractNumber ? (/^BC/i.test(m.contractNumber) ? m.contractNumber : `contrat ${m.contractNumber}`) : m.reference && `avis ${m.reference}`].filter(Boolean).join(" · ")}>
         <Link href="/admin/marches" className="adm-btn max-sm:!hidden">
           <ArrowLeft className="size-4" />
           Tous les marchés

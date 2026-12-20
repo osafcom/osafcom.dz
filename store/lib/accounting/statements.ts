@@ -1,7 +1,8 @@
 // The financial statements in the SCF presentation: compte de résultats par nature (TCR), bilan actif
 // and passif, and the IBS computation that goes with the annual return.
 import { isAssetAccount } from "./chart";
-import { cashBlocked, exemptYear, IBS_MINIMUM_CENTS, type Movement, type Purchase, type TaxSettings } from "./facts";
+import { assetCost, depreciation } from "./ledger";
+import { cashBlocked, exemptYear, justified, VEHICLE_CAP_CENTS, IBS_MINIMUM_CENTS, type Movement, type Purchase, type TaxSettings } from "./facts";
 import type { Entry } from "./ledger";
 
 type Balances = Map<string, number>; // debit minus credit
@@ -122,9 +123,16 @@ export function balanceSheet(entries: Entry[], year: number, today: string) {
 /** The IBS of a year, from the accounting result before tax. */
 export function ibs(entries: Entry[], year: number, tax: TaxSettings, purchases: Purchase[], movements: Movement[]) {
   const { beforeTax } = tcr(entries.filter((e) => !e.label.startsWith("Charge IBS")), year);
-  // Expenses settled in cash above the limit are not deductible; their TVA was already booked in them.
-  const blocked = purchases.filter((p) => p.date.startsWith(String(year)) && !isAssetAccount(p.account) && cashBlocked(p, movements));
-  const blockedCents = blocked.reduce((s, p) => s + p.htCents + p.vatCents, 0);
+  // Not deductible: expenses paid in cash above the limit or without an invoice or deed; the
+  // depreciation of such assets; and a passenger car's depreciation above the ceiling.
+  const refused = purchases.filter((p) => p.date.startsWith(String(year)) && !isAssetAccount(p.account) && (!justified(p) || cashBlocked(p, movements)));
+  let blockedCents = refused.reduce((s, p) => s + p.htCents + p.vatCents + p.stampCents, 0);
+  for (const p of purchases.filter((x) => x.assetYears > 0 && isAssetAccount(x.account))) {
+    const booked = depreciation(p, movements, `${year}-12-31`).find(([y]) => y === year)?.[1] ?? 0;
+    const cost = assetCost(p, movements);
+    if (!justified(p) || cashBlocked(p, movements)) blockedCents += booked;
+    else if (p.account === "2182" && cost > VEHICLE_CAP_CENTS) blockedCents += Math.round((booked * (cost - VEHICLE_CAP_CENTS)) / cost);
+  }
   const penalties = balances(entries, `${year}-01-01`, `${year}-12-31`).get("656") ?? 0;
   const manual = tax.adjustments[String(year)] ?? { addCents: 0, removeCents: 0, deficitCents: 0, note: "" };
   const addBack = blockedCents + penalties + manual.addCents;

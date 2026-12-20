@@ -10,6 +10,7 @@ import { locales } from "./i18n/config";
 import { NEXT_STATUSES, RESTOCKING, type OrderStatus } from "./order-status";
 import { deliveryFee, getSettings } from "./settings";
 import { normalizePhone, reference } from "./text";
+import { formatDZD } from "./money";
 
 export type Order = typeof orders.$inferSelect;
 export type OrderItem = typeof orderItems.$inferSelect;
@@ -204,7 +205,7 @@ export async function setDeliveryFee(orderId: string, cents: number | null, user
     .update(orders)
     .set({ deliveryCents: cents, totalCents: sql`${orders.subtotalCents} + ${cents ?? 0}`, updatedAt: new Date() })
     .where(eq(orders.id, orderId));
-  await addOrderEvent(orderId, userId, cents === null ? "Frais de livraison à confirmer" : `Frais de livraison : ${cents / 100} DA`);
+  await addOrderEvent(orderId, userId, cents === null ? "Frais de livraison à confirmer" : `Frais de livraison : ${formatDZD(cents)}`);
 }
 
 /** What the customer has paid so far: confirmed payments minus confirmed refunds. */

@@ -4,7 +4,7 @@ import { and, asc, eq, inArray, ne, notExists, or, sql } from "drizzle-orm";
 import { z } from "zod";
 import { buyerParty, clientInput, findOrCreateClient, getClient, typedParty, wilayaName, type Client } from "../clients";
 import { db } from "../db";
-import { documents, leadActivities, leads, orderEvents, orderItems, orders, products, warranties, warrantyClaims, type TAX_TYPES } from "../db/schema";
+import { documents, leadActivities, leads, orderEvents, orderItems, orders, products, warranties, warrantyClaims, type TAX_TYPES, markets } from "../db/schema";
 import { today } from "../forms";
 import { TAX_RATE, htFromTtc } from "../money";
 import type { OrderStatus } from "../order-status";
@@ -119,7 +119,7 @@ export async function createQuoteRequest(raw: unknown) {
 export const lineInput = z.object({
   productId: z.uuid().optional(),
   name: z.string().trim().min(1).max(300),
-  description: z.string().trim().max(600).optional(),
+  description: z.string().trim().max(20_000).optional(), // a tender's line can hold its whole specification
   quantity: z.number().int().min(1).max(99999),
   unit: z.string().trim().min(1).max(30).default("unité"),
   unitHtCents: z.number().int().min(0).max(10_000_000_000),
@@ -391,6 +391,7 @@ export function deliveredQuantities(docs: Document[], lineCount: number, onlyDel
 }
 
 export const deliveryInput = z.object({
+  date: z.iso.date().optional(), // when it is prepared for another day than today
   lines: z.array(z.object({ index: z.number().int().min(0), quantity: z.number().int().min(0).max(99999), serials: z.array(z.string().trim().max(80)).max(999).default([]) })),
   address: z.string().trim().max(300).default(""),
   driverName: z.string().trim().max(120).default(""),
@@ -402,10 +403,25 @@ type OrderSource = NonNullable<Awaited<ReturnType<typeof orderLines>>>;
 type NoteLine = Line & { orderLine: number };
 type Transport = { address?: string; driverName?: string; driverId?: string; vehicle?: string };
 
-function deliveryData(source: OrderSource, client: Client | null, store: StoreSettings, lines: NoteLine[], transport: Transport = {}): DocumentData {
+const at = (day?: string) => (day ? `${day}T09:00:00.000Z` : new Date().toISOString());
+
+/** The public contract an order executes, and the client's own number for it, printed on its papers. */
+async function tenderOf(marketId: string | null) {
+  if (!marketId) return null;
+  const [market] = await db.select().from(markets).where(eq(markets.id, marketId));
+  return market ?? null;
+}
+function tenderReference(market: typeof markets.$inferSelect | null): NonNullable<DocumentData["references"]> {
+  if (!market?.contractNumber) return [];
+  const order = /^BC\b/i.test(market.contractNumber);
+  const day = market.contractOn ? ` du ${market.contractOn.split("-").reverse().join("/")}` : "";
+  return [{ label: order ? "Bon de commande" : "Marché / contrat", number: `${market.contractNumber.replace(/^BC\s*/i, "")}${day}` }];
+}
+
+function deliveryData(source: OrderSource, client: Client | null, store: StoreSettings, lines: NoteLine[], transport: Transport = {}, day?: string, market: typeof markets.$inferSelect | null = null): DocumentData {
   const orderAddress = [source.order.address, source.order.commune, wilayaName(source.order.wilaya)].filter(Boolean).join(", ");
   return {
-    issuedAt: new Date().toISOString(),
+    issuedAt: at(day),
     seller: sellerParty(store),
     buyer: client ? buyerParty(client) : { name: source.order.company || source.order.customerName, phone: displayPhone(source.order.phone), address: orderAddress },
     lines,
@@ -413,7 +429,8 @@ function deliveryData(source: OrderSource, client: Client | null, store: StoreSe
     discountPercent: source.discountPercent,
     vatExempt: source.vatExempt,
     delivery: { address: transport.address || orderAddress, driverName: transport.driverName ?? "", driverId: transport.driverId ?? "", vehicle: transport.vehicle ?? "" },
-    references: [{ label: "Commande", number: source.docs.find((d) => d.kind === "purchase_order")?.number ?? source.order.reference }],
+    notes: market ? `Objet :\n${market.title}` : undefined,
+    references: market?.contractNumber ? tenderReference(market) : [{ label: "Commande", number: source.docs.find((d) => d.kind === "purchase_order")?.number ?? source.order.reference }],
   };
 }
 
@@ -432,7 +449,7 @@ export async function createDeliveryNote(userId: string, orderId: string, raw: u
   });
   if (!lines.length) return null;
   const [client, store] = await paperParts(source);
-  const data = deliveryData(source, client, store, lines, input);
+  const data = deliveryData(source, client, store, lines, input, input.date, await tenderOf(source.order.marketId));
   return db.transaction(async (tx) => {
     const note = await createDocument(tx, { kind: "delivery_note", status: "prepared", data, clientId: source.order.clientId, orderId, createdBy: userId });
     if (source.order.status === "new" || source.order.status === "confirmed") await tx.update(orders).set({ status: "preparing", updatedAt: new Date() }).where(eq(orders.id, orderId));
@@ -525,19 +542,20 @@ export async function statusFollowUp(orderId: string, to: OrderStatus): Promise<
 export const PAYMENT_LABEL: Record<string, string> = { cash: "Espèces", transfer: "Virement bancaire", card: "Carte CIB / Edahabia", ccp: "CCP", baridimob: "BaridiMob", cheque: "Chèque" };
 
 /** One invoice per order; a mistake is corrected with a credit note, never by editing it. */
-export async function createInvoice(userId: string, orderId: string, paymentMethod: string, paymentDate?: string): Promise<Document | null> {
+export async function createInvoice(userId: string, orderId: string, paymentMethod: string, paymentDate?: string, issuedOn?: string): Promise<Document | null> {
   const source = await orderLines(orderId);
   if (!source || source.order.status === "cancelled" || source.order.status === "returned") return null;
   const store = await getSettings();
   const client = source.order.clientId ? await getClient(source.order.clientId) : null;
   const method = paymentMethod in PAYMENT_LABEL ? paymentMethod : "transfer";
+  const market = await tenderOf(source.order.marketId);
   return db.transaction(async (tx) => {
     await tx.select({ id: orders.id }).from(orders).where(eq(orders.id, orderId)).for("update");
     const existing = await tx.select().from(documents).where(and(eq(documents.orderId, orderId), eq(documents.kind, "invoice"), ne(documents.status, "cancelled")));
     if (existing.length) return existing[0];
     const notes = source.docs.filter((d) => d.kind === "delivery_note" && d.status !== "cancelled");
     const data: DocumentData = {
-      issuedAt: new Date().toISOString(),
+      issuedAt: at(issuedOn),
       seller: sellerParty(store),
       buyer: client ? buyerParty(client) : { name: source.order.company || source.order.customerName, phone: displayPhone(source.order.phone) },
       lines: source.lines,
@@ -545,11 +563,12 @@ export async function createInvoice(userId: string, orderId: string, paymentMeth
       discountPercent: source.discountPercent,
       vatExempt: source.vatExempt,
       paymentMethod: PAYMENT_LABEL[method],
-      paymentDate: /^\d{4}-\d{2}-\d{2}$/.test(paymentDate ?? "") ? paymentDate : today(),
+      // A public contract is paid later, by mandate: no payment date is claimed on its invoice.
+      paymentDate: /^\d{4}-\d{2}-\d{2}$/.test(paymentDate ?? "") ? paymentDate : market ? undefined : today(),
       paymentTerms: source.paymentTerms,
-      notes: store.documentNote || undefined,
+      notes: [market && `Objet :\n${market.title}`, store.documentNote].filter(Boolean).join("\n") || undefined,
       references: [
-        ...source.docs.filter((d) => d.kind === "purchase_order").map((d) => ({ label: "Bon de commande", number: d.number })),
+        ...(market?.contractNumber ? tenderReference(market) : source.docs.filter((d) => d.kind === "purchase_order").map((d) => ({ label: "Bon de commande", number: d.number }))),
         ...notes.map((d) => ({ label: "Bon de livraison", number: d.number })),
       ],
     };

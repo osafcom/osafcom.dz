@@ -1,7 +1,7 @@
 // Double-entry bookkeeping derived from the business facts, so the statements follow every
 // correction made at the source. Each entry balances.
 import { isAssetAccount } from "./chart";
-import { cashAccount, cashBlocked, type Filing, type ManualEntry, type Movement, type Purchase, type Sale } from "./facts";
+import { cashAccount, vatRecoverable, type Filing, type ManualEntry, type Movement, type Purchase, type Sale } from "./facts";
 import { dueDates } from "./g50";
 
 export type Posting = { account: string; debit: number; credit: number };
@@ -21,6 +21,26 @@ export const revenueAccount = (sale: Sale) => (sale.nature === "goods" ? "700" :
 const CASH_OUT: Record<string, string> = { salary: "631", hosting: "626", marketing: "623", delivery: "624", purchase: "607", service: "604", tax: "645", sale: "658", refund: "658", other: "658" };
 const CASH_IN: Record<string, string> = { sale: "700", service: "706", other: "758", refund: "758" };
 
+/** What an asset costs: its TVA is part of it when it cannot be recovered. */
+export const assetCost = (p: Purchase, movements: Movement[]) => p.htCents + (vatRecoverable(p, movements) ? 0 : p.vatCents);
+
+/** Straight-line depreciation by month in service, year by year up to today. */
+export function depreciation(p: Purchase, movements: Movement[], today: string): [year: number, cents: number][] {
+  const cost = assetCost(p, movements);
+  const months = p.assetYears * 12;
+  const [py, pm] = p.date.split("-").map(Number);
+  const year = Number(today.slice(0, 4));
+  const out: [number, number][] = [];
+  let booked = 0;
+  for (let y = py; y <= year && months; y++) {
+    const endMonth = y === year ? Number(today.slice(5, 7)) : 12;
+    const total = Math.round((cost * Math.max(0, Math.min(months, (y - py) * 12 + endMonth - pm + 1))) / months);
+    if (total !== booked) out.push([y, total - booked]);
+    booked = total;
+  }
+  return out;
+}
+
 export function ledger(facts: { sales: Sale[]; purchases: Purchase[]; movements: Movement[]; filings: Filing[]; manual: ManualEntry[]; today: string }): Entry[] {
   const { sales, purchases, movements, filings, manual, today } = facts;
   const out: Entry[] = [];
@@ -31,7 +51,7 @@ export function ledger(facts: { sales: Sale[]; purchases: Purchase[]; movements:
   for (const s of sales) {
     const sign = s.creditOf ? -1 : 1;
     out.push(
-      entry(s.date, "sale", `${s.creditOf ? "Avoir" : "Facture"} ${s.number} · ${s.client}`, [
+      entry(s.bookedOn ?? s.date, "sale", `${s.creditOf ? "Avoir" : "Facture"} ${s.number} · ${s.client}`, [
         ["411", sign * s.netCents],
         [revenueAccount(s), -sign * s.htCents],
         [onReceipt(s) ? "4458" : "4457", -sign * s.vatCents],
@@ -52,8 +72,7 @@ export function ledger(facts: { sales: Sale[]; purchases: Purchase[]; movements:
 
   const paidPurchases = new Map(purchases.map((p) => [p.id, p]));
   for (const p of purchases) {
-    const blocked = cashBlocked(p, movements);
-    const recoverable = p.deductible && !blocked ? p.vatCents : 0;
+    const recoverable = vatRecoverable(p, movements) ? p.vatCents : 0;
     const supplier = isAssetAccount(p.account) ? "404" : "401";
     out.push(
       entry(p.date, "purchase", `Achat ${p.number || "—"} · ${p.supplier || p.label}`, [
@@ -74,32 +93,20 @@ export function ledger(facts: { sales: Sale[]; purchases: Purchase[]; movements:
       out.push(entry(m.date, "payment", `Règlement ${bought.supplier || bought.label}`, [[cash, signed], [isAssetAccount(bought.account) ? "404" : "401", -signed]]));
     } else if (m.orderId) {
       const sale = byOrder.get(m.orderId);
-      const early = !sale || m.date < sale.date;
+      const booked = sale && (sale.bookedOn ?? sale.date);
+      const early = !booked || m.date < booked;
       out.push(entry(m.date, "receipt", early ? "Avance client" : `Encaissement ${sale.number}`, [[cash, signed], [early ? "419" : "411", -signed]]));
       // An advance is set against the invoice once it is issued.
-      if (sale && early) out.push(entry(sale.date, "receipt", `Avance imputée ${sale.number}`, [["419", signed], ["411", -signed]]));
+      if (sale && early) out.push(entry(booked!, "receipt", `Avance imputée ${sale.number}`, [["419", signed], ["411", -signed]]));
     } else {
       const other = m.direction === "in" ? (CASH_IN[m.category] ?? "758") : (CASH_OUT[m.category] ?? "658");
       out.push(entry(m.date, "cash", m.note || "Écriture de trésorerie", [[cash, signed], [other, -signed]]));
     }
   }
 
-  // Straight-line depreciation by month in service, booked at each year end (or today).
-  const year = Number(today.slice(0, 4));
   for (const p of purchases.filter((x) => x.assetYears > 0 && isAssetAccount(x.account))) {
-    const blocked = cashBlocked(p, movements);
-    const cost = p.htCents + (p.deductible && !blocked ? 0 : p.vatCents);
-    const months = p.assetYears * 12;
-    const [py, pm] = p.date.split("-").map(Number);
-    let booked = 0;
-    for (let y = py; y <= year; y++) {
-      const endMonth = y === year ? Number(today.slice(5, 7)) : 12;
-      const served = Math.max(0, Math.min(months, (y - py) * 12 + endMonth - pm + 1));
-      const total = Math.round((cost * served) / months);
-      const amount = total - booked;
-      booked = total;
-      if (amount) out.push(entry(y === year ? today : `${y}-12-31`, "depreciation", `Amortissement ${p.label}`, [["681", amount], [p.account.startsWith("20") ? "280" : "281", -amount]]));
-    }
+    for (const [y, amount] of depreciation(p, movements, today))
+      out.push(entry(`${y}-12-31` < today ? `${y}-12-31` : today, "depreciation", `Amortissement ${p.label}`, [["681", amount], [p.account.startsWith("20") ? "280" : "281", -amount]]));
   }
 
   // A return clears the TVA it declares, then whatever was paid goes to TVA, stamp duty, the IBS

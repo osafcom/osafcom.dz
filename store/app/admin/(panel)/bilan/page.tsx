@@ -9,7 +9,7 @@ import { loadJournal } from "@/lib/accounting/load";
 import { balanceSheet, ibs, tcr } from "@/lib/accounting/statements";
 import { requireUser } from "@/lib/auth";
 import { formatDate } from "@/lib/forms";
-import { formatDZD } from "@/lib/money";
+import { formatDZD, dinarsInput } from "@/lib/money";
 import { recordFiling, saveTaxSettings } from "../declarations/actions";
 import { saveAdjustments } from "../ecritures/actions";
 
@@ -134,15 +134,15 @@ export default async function Statements({ searchParams }: PageProps<"/admin/bil
             <input type="hidden" name="year" value={year} />
             <label className="adm-field">
               À réintégrer (DA)
-              <input name="add" inputMode="decimal" defaultValue={adjust?.addCents ? adjust.addCents / 100 : ""} className="adm-input" />
+              <input name="add" inputMode="decimal" defaultValue={adjust?.addCents ? dinarsInput(adjust.addCents) : ""} className="adm-input" />
             </label>
             <label className="adm-field">
               À déduire (DA)
-              <input name="remove" inputMode="decimal" defaultValue={adjust?.removeCents ? adjust.removeCents / 100 : ""} className="adm-input" />
+              <input name="remove" inputMode="decimal" defaultValue={adjust?.removeCents ? dinarsInput(adjust.removeCents) : ""} className="adm-input" />
             </label>
             <label className="adm-field">
               Déficits antérieurs (DA)
-              <input name="deficit" inputMode="decimal" defaultValue={adjust?.deficitCents ? adjust.deficitCents / 100 : ""} className="adm-input" />
+              <input name="deficit" inputMode="decimal" defaultValue={adjust?.deficitCents ? dinarsInput(adjust.deficitCents) : ""} className="adm-input" />
             </label>
             <Submit className="adm-btn">Recalculer</Submit>
           </form>
@@ -155,7 +155,7 @@ export default async function Statements({ searchParams }: PageProps<"/admin/bil
             </label>
             <label className="adm-field">
               IBS payé (DA)
-              <input name="paid" inputMode="decimal" defaultValue={filing?.paidCents ? filing.paidCents / 100 : tax.exempt ? "" : Math.max(0, tax.due - instalments) / 100} className="adm-input" />
+              <input name="paid" inputMode="decimal" defaultValue={filing?.paidCents ? dinarsInput(filing.paidCents) : tax.exempt ? "" : dinarsInput(Math.max(0, tax.due - instalments))} className="adm-input" />
             </label>
             <label className="adm-field">
               Payé le
@@ -246,7 +246,7 @@ export default async function Statements({ searchParams }: PageProps<"/admin/bil
               </label>
               <label className="adm-field">
                 Crédit de TVA à cette date (DA)
-                <input name="openingCredit" inputMode="decimal" defaultValue={facts.tax.openingVatCreditCents ? facts.tax.openingVatCreditCents / 100 : ""} className="adm-input" />
+                <input name="openingCredit" inputMode="decimal" defaultValue={facts.tax.openingVatCreditCents ? dinarsInput(facts.tax.openingVatCreditCents) : ""} className="adm-input" />
               </label>
               <div className="self-end">
                 <Submit className="adm-btn adm-btn-primary">Enregistrer</Submit>

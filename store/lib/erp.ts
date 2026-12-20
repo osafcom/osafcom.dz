@@ -2,7 +2,7 @@ import "server-only";
 import { and, asc, eq, isNull, lt, ne, or } from "drizzle-orm";
 import { db } from "./db";
 import { orderEvents, orderItems, orders, products } from "./db/schema";
-import { htFromTtc, ttcFromHt, type TaxType } from "./money";
+import { htFromTtc, ttcFromHt, type TaxType, formatDZD } from "./money";
 import { categoryIdFor, uniqueSlug } from "./product-admin";
 import { normalizePhone } from "./text";
 import { wilayas } from "./wilayas";
@@ -196,7 +196,7 @@ export async function pushOrder(orderId: string, userId: string | null = null): 
         type: "SALE",
         clientId,
         subject,
-        notes: `Commande web ${order.reference}. Total TTC facturé : ${order.totalCents / 100} DA.${order.notes ? `\n${order.notes}` : ""}`,
+        notes: `Commande web ${order.reference}. Total TTC facturé : ${formatDZD(order.totalCents)}.${order.notes ? `\n${order.notes}` : ""}`,
         shippingAddress: [order.address, order.commune, wilayas.find((w) => w.code === order.wilaya)?.fr].filter(Boolean).join(", "),
         items,
       };

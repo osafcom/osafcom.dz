@@ -8,10 +8,11 @@ import { imageUrl } from "@/lib/product";
 import { Submit } from "./buttons";
 import { PhotoInput } from "./photo-input";
 import { Card } from "./ui";
+import { dinarsInput } from "@/lib/money";
 
 export async function ProductForm({ product, kind }: { product?: Product; kind?: "product" | "service" }) {
   const options = await db.select().from(categories).orderBy(asc(categories.position), asc(categories.nameFr));
-  const dinars = (cents?: number | null) => (cents == null ? "" : cents / 100);
+  const dinars = dinarsInput;
 
   const area = (name: string, label: string, value: string | undefined, rows: number, dir?: "rtl") => (
     <label className="adm-field">

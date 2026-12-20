@@ -12,6 +12,7 @@ export const ACCOUNTS: Record<string, string> = {
   "213": "Constructions",
   "215": "Installations techniques, matériel et outillage",
   "218": "Matériel de bureau, informatique et autres immobilisations corporelles",
+  "2182": "Véhicules de tourisme",
   "261": "Titres de participation",
   "275": "Dépôts et cautionnements versés",
   "280": "Amortissement des immobilisations incorporelles",
@@ -73,7 +74,7 @@ export const ACCOUNTS: Record<string, string> = {
 export const accountName = (code: string) => ACCOUNTS[code] ?? ACCOUNTS[code.slice(0, 3)] ?? code;
 
 /** Accounts a supplier invoice can be booked to. */
-export const PURCHASE_ACCOUNTS = ["600", "602", "604", "607", "611", "613", "615", "616", "618", "622", "623", "624", "625", "626", "627", "628", "645", "204", "213", "215", "218"];
+export const PURCHASE_ACCOUNTS = ["600", "602", "604", "607", "611", "613", "615", "616", "618", "622", "623", "624", "625", "626", "627", "628", "645", "204", "213", "215", "218", "2182"];
 
 /** Goods are deducted when invoiced, services when paid (when their TVA becomes due). */
 export const isGoodsAccount = (code: string) => /^(2|3|600|601|602|607|608)/.test(code);

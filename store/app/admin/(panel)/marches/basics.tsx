@@ -2,8 +2,9 @@ import { asc } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { MARKET_PROCEDURES, clients, type markets } from "@/lib/db/schema";
 import { PROCEDURE } from "@/lib/markets";
+import { dinarsInput } from "@/lib/money";
 
-const amountValue = (cents?: number) => (cents ? String(cents / 100) : "");
+const amountValue = (cents?: number) => (cents ? dinarsInput(cents) : "");
 
 export async function BasicsFields({ market }: { market?: typeof markets.$inferSelect }) {
   const authorities = await db.select({ id: clients.id, name: clients.name }).from(clients).orderBy(asc(clients.name));

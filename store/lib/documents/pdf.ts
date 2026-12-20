@@ -37,7 +37,7 @@ const ARABIC_LETTERS = "\\u0600-\\u06FF\\u0750-\\u077F\\uFB50-\\uFDFF\\uFE70-\\u
 const ARABIC = new RegExp(`[${ARABIC_LETTERS}]`);
 const TOKENS = new RegExp(`[${ARABIC_LETTERS}]+|\\s+|[^${ARABIC_LETTERS}\\s]+`, "g");
 // Characters the number formatter and product names use that the font subset lacks.
-const clean = (text: string) => text.replace(/[\u00a0\u202f]/g, " ").replace(/\u2212/g, "-").replace(/\u2033/g, '"').replace(/\u2032/g, "'").replace(/\u2264/g, "<=").replace(/\u2265/g, ">=");
+const clean = (text: string) => text.replace(/[\u00a0\u202f]/g, " ").replace(/\u2212/g, "-").replace(/\u2033/g, '"').replace(/\u2032/g, "'").replace(/\u2264/g, "<=").replace(/\u2265/g, ">=").replace(/\u2192/g, "->");
 
 /**
  * The pieces of a line in the order they are drawn, left to right. Words are placed one by one (the
@@ -277,6 +277,12 @@ export async function renderPdf(doc: Document): Promise<Buffer> {
   };
   const reserve = priced ? 17 : 0; // room for "À reporter"
 
+  const nextPage = () => {
+    carry("À reporter (total HT)");
+    newPage();
+    header();
+    carry("Report (total HT)");
+  };
   if (data.lines.length) header();
   for (const line of data.lines) {
     const detail = [line.description, line.warrantyMonths ? `Garantie ${line.warrantyMonths} mois` : "", line.serials?.length ? `N° de série : ${line.serials.join(", ")}` : ""]
@@ -285,21 +291,28 @@ export async function renderPdf(doc: Document): Promise<Buffer> {
     const cells = priced
       ? [line.name, String(line.quantity), line.unit, money(line.unitHtCents), line.taxRate ? `${Math.round(line.taxRate * 100)} %` : "—", money(line.quantity * line.unitHtCents)]
       : [line.name, String(line.quantity), line.unit];
-    const height = Math.max(w.height(cells[0], columns[0].width - 10) + (detail ? w.height(detail, columns[0].width - 10, { size: 7.5 }) : 0), 13) + 10;
-    if (y + height > BOTTOM - reserve) {
-      carry("À reporter (total HT)");
-      newPage();
-      header();
-      carry("Report (total HT)");
-    }
+    // A short description stays under its name; a long one (a tender's specification) runs
+    // under the whole row, over as many pages as it takes.
+    const long = !!detail && w.height(detail, columns[0].width - 10, { size: 7.5 }) > 150;
+    const nameHeight = w.height(cells[0], columns[0].width - 10);
+    const height = Math.max(nameHeight + (detail && !long ? w.height(detail, columns[0].width - 10, { size: 7.5 }) : 0), 13) + 10;
+    if (y + height + (long ? 40 : 0) > BOTTOM - reserve) nextPage();
     let x = MARGIN;
     cells.forEach((cell, i) => {
-      const bottom = w.text(cell, x + 5, y + 5, columns[i].width - 10, { align: columns[i].align, bold: priced && i === 5 });
-      if (i === 0 && detail) w.text(detail, x + 5, bottom, columns[i].width - 10, { size: 7.5, color: MUTED });
+      const bottom = w.text(cell, x + 5, y + 5, columns[i].width - 10, { align: columns[i].align, bold: (priced && i === 5) || (long && i === 0) });
+      if (i === 0 && detail && !long) w.text(detail, x + 5, bottom, columns[i].width - 10, { size: 7.5, color: MUTED });
       x += columns[i].width;
     });
     y += height;
     carried += line.quantity * line.unitHtCents;
+    if (long) {
+      y -= 4;
+      for (const row of w.wrap(detail, WIDTH - 16, { size: 7.5 })) {
+        if (y + 11 > BOTTOM - reserve) nextPage();
+        y = w.text(row, MARGIN + 8, y, WIDTH - 10, { size: 7.5 });
+      }
+      y += 6;
+    }
     pdf.moveTo(MARGIN, y).lineTo(MARGIN + WIDTH, y).strokeColor(RULE).lineWidth(0.6).stroke();
   }
 

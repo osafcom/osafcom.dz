@@ -4,7 +4,7 @@ import { Plus, Search, Trash2, UserPlus, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { findClientsAction, findProductsAction, saveQuoteAction } from "@/app/admin/(panel)/devis/actions";
 import { computeTotals } from "@/lib/documents/totals";
-import { formatDZD, htFromTtc, parseDZD, type TaxType } from "@/lib/money";
+import { formatDZD, htFromTtc, parseDZD, type TaxType, dinarsInput } from "@/lib/money";
 import { QuantityInput } from "@/components/quantity-input";
 import { Submit } from "./buttons";
 
@@ -204,7 +204,7 @@ export function QuoteEditor({ initial, vatExempt }: { initial: EditorState; vatE
                     // Picking it again adds one more, instead of a second line.
                     setLines((list) => (list.some((l) => l.productId === p.id) ? list.map((l) => (l.productId === p.id ? { ...l, quantity: l.quantity + 1 } : l)) : [
                       ...list.filter((l) => l.name.trim()),
-                      { key: newKey(), productId: p.id, name: p.name, description: "", quantity: 1, unit: p.unit, price: ht ? String(ht / 100) : "", taxRate: rate, warrantyMonths: p.warrantyMonths },
+                      { key: newKey(), productId: p.id, name: p.name, description: "", quantity: 1, unit: p.unit, price: ht ? dinarsInput(ht) : "", taxRate: rate, warrantyMonths: p.warrantyMonths },
                     ]));
                     productSearch.setQuery("");
                   }}

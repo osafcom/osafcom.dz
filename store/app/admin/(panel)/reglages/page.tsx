@@ -12,6 +12,7 @@ import { displayPhone } from "@/lib/text";
 import { wilayas } from "@/lib/wilayas";
 import { importFromErp, saveDeliveryFees, saveDocumentSettings, saveStoreInfo, testErpConnection, testEmail } from "./actions";
 import { DocumentStats } from "@/components/admin/stats";
+import { dinarsInput } from "@/lib/money";
 
 export const metadata: Metadata = { title: "Réglages" };
 
@@ -41,7 +42,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/admin/r
   const owner = user.role === "owner";
   const erp = erpConfig();
   const detail = String((await searchParams).detail ?? "").slice(0, 200);
-  const dinars = (cents: number | null | undefined) => (cents == null ? "" : cents / 100);
+  const dinars = dinarsInput;
 
   return (
     <>

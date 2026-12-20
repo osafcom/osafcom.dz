@@ -2,7 +2,7 @@ import { FileText } from "lucide-react";
 import { Submit } from "@/components/admin/buttons";
 import { Card } from "@/components/admin/ui";
 import { priceTotals } from "@/lib/markets";
-import { formatDZD } from "@/lib/money";
+import { formatDZD, dinarsInput } from "@/lib/money";
 import { quoteFromMarket, savePrices } from "../../actions";
 import type { Market } from "./types";
 
@@ -18,7 +18,7 @@ export function Prices({ m }: { m: Market }) {
             <textarea
               name="lines"
               rows={Math.max(6, m.prices.length + 2)}
-              defaultValue={m.prices.map((l) => [l.label, l.unit, l.quantity, l.costCents / 100, l.priceCents / 100].join(" ; ")).join("\n")}
+              defaultValue={m.prices.map((l) => [l.label, l.unit, l.quantity, dinarsInput(l.costCents), dinarsInput(l.priceCents)].join(" ; ")).join("\n")}
               placeholder="Ordinateur portable i5 16 Go ; U ; 10 ; 95000"
               className="adm-input font-mono text-sm"
             />
