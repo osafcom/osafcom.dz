@@ -145,7 +145,7 @@ export async function Sales({ m, sales }: { m: Market; sales: MarketSales }) {
             <form action={orderForMarket}>
               <input type="hidden" name="id" value={m.id} />
               <Submit className="adm-btn adm-btn-primary" confirm="Le marché est signé : créer la commande et le bon de commande ?">
-                Marché signé : créer la commande
+                {m.procedure === "purchase_order" ? "Bon de commande reçu : créer la commande" : "Marché signé : créer la commande"}
               </Submit>
             </form>
           )}

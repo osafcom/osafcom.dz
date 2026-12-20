@@ -34,6 +34,7 @@ export const PROCEDURE: Record<(typeof MARKET_PROCEDURES)[number], string> = {
   restricted_tender: "Appel d’offres restreint",
   consultation: "Consultation (sous les seuils)",
   negotiated: "Procédure négociée",
+  purchase_order: "Bon de commande (sans consultation)",
 };
 
 export const OPEN_STAGES: Stage[] = ["detected", "study", "specs", "decision", "candidacy", "technical", "financial"];

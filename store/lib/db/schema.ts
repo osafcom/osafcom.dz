@@ -559,7 +559,7 @@ export const journalEntries = pgTable(
 
 // ------------------------------------------------------------------ public procurement
 
-export const MARKET_PROCEDURES = ["open_tender", "restricted_tender", "consultation", "negotiated"] as const;
+export const MARKET_PROCEDURES = ["open_tender", "restricted_tender", "consultation", "negotiated", "purchase_order"] as const;
 export const MARKET_STAGES = [
   "detected", "study", "specs", "decision", "candidacy", "technical", "financial", "submission", "opening", "evaluation",
   "provisional", "appeals", "final", "contract", "service_order", "execution", "invoicing", "reception", "collection", "closed",
