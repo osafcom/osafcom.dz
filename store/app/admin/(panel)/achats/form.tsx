@@ -3,9 +3,9 @@ import { Submit } from "@/components/admin/buttons";
 import { Card } from "@/components/admin/ui";
 import { ACCOUNTS, PURCHASE_ACCOUNTS } from "@/lib/accounting/chart";
 import { db } from "@/lib/db";
-import { markets, suppliers, TX_METHODS, type purchases } from "@/lib/db/schema";
+import { markets, PROOF_KINDS, suppliers, TX_METHODS, type purchases } from "@/lib/db/schema";
 import { today } from "@/lib/forms";
-import { TX_METHOD } from "@/lib/labels";
+import { PROOF, TX_METHOD } from "@/lib/labels";
 import { savePurchase } from "./actions";
 import { dinarsInput } from "@/lib/money";
 
@@ -57,6 +57,17 @@ export async function PurchaseForm({ purchase, marketId }: { purchase?: typeof p
               </option>
             ))}
           </select>
+        </label>
+        <label className="adm-field sm:col-span-2">
+          Justificatif
+          <select name="proof" defaultValue={purchase?.proof ?? "invoice"} className="adm-input">
+            {PROOF_KINDS.map((k) => (
+              <option key={k} value={k}>
+                {PROOF[k]}
+              </option>
+            ))}
+          </select>
+          <span className="adm-muted text-xs font-normal">Seule la facture ouvre droit à la TVA ; sans facture ni acte de vente, la dépense est réintégrée au résultat fiscal.</span>
         </label>
         <label className="adm-field">
           Montant HT (DA)

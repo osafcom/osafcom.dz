@@ -8,6 +8,7 @@ import { requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { purchases, suppliers } from "@/lib/db/schema";
 import { formatDate, today } from "@/lib/forms";
+import { PROOF } from "@/lib/labels";
 import { formatDZD } from "@/lib/money";
 
 export const metadata: Metadata = { title: "Achats" };
@@ -38,9 +39,10 @@ export default async function Purchases({ searchParams }: PageProps<"/admin/acha
         </Link>
       </PageHeader>
       <Flash searchParams={searchParams} />
-      <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-5">
         <Stat label={`Achats ${year} HT`} value={formatDZD(sum((r) => r.p.htCents))} hint={`${rows.length} facture(s)`} />
         <Stat label="TVA sur achats" value={formatDZD(sum((r) => (r.p.deductible ? r.p.vatCents : 0)))} hint="déductible" />
+        <Stat label="Sans facture ni acte" value={formatDZD(sum((r) => (r.p.proof === "invoice" || r.p.proof === "deed" ? 0 : total(r))))} hint="non déductible" />
         <Stat label="Payé" value={formatDZD(sum((r) => Number(r.paid)))} />
         <Stat label="Reste à payer" value={formatDZD(sum((r) => Math.max(0, total(r) - Number(r.paid))))} />
       </div>
@@ -57,6 +59,7 @@ export default async function Purchases({ searchParams }: PageProps<"/admin/acha
                 <Link href={`/admin/achats/${r.p.id}`} className="font-semibold hover:text-accent">
                   {r.p.label}
                 </Link>
+                {r.p.proof !== "invoice" && <span className="adm-muted block text-xs">{PROOF[r.p.proof]}</span>}
               </td>
               <td>{r.supplier ?? "—"}</td>
               <td title={ACCOUNTS[r.p.account]}>{r.p.account}</td>

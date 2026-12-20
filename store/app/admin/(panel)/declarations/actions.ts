@@ -67,9 +67,20 @@ export async function saveTaxSettings(form: FormData) {
     labelDate: isoDate(form, "labelDate") ?? "",
     exemption: form.get("exemption") === "on",
     renewed: form.get("renewed") === "on",
+    exemptFrom: Number(str(form, "exemptFrom", 4)) || undefined,
+    exemptTo: Number(str(form, "exemptTo", 4)) || undefined,
     startMonth: /^\d{4}-\d{2}$/.test(str(form, "startMonth")) ? str(form, "startMonth") : "2025-01",
     openingVatCreditCents: amount(form, "openingCredit") ?? 0,
   });
   revalidatePath("/admin", "layout");
-  redirect(`/admin/bilan?annee=${year}&flash=saved`);
+  redirect(str(form, "back") === "reglages" ? "/admin/reglages?flash=saved" : `/admin/bilan?annee=${year}&flash=saved`);
+}
+
+/** The accounting year's date of an invoice, when it differs from its own date (empty: its date). */
+export async function setBookedOn(form: FormData) {
+  await requireUser();
+  const id = str(form, "id");
+  if (isUuid(id)) await db.update(documents).set({ bookedOn: isoDate(form, "date") }).where(eq(documents.id, id));
+  revalidatePath("/admin", "layout");
+  redirect(`/admin/declarations/${str(form, "month", 7)}?flash=saved`);
 }

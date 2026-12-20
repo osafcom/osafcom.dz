@@ -156,3 +156,11 @@ export const CLAIM_STATUS: Record<string, { label: string; tone: Tone }> = {
   rejected: { label: "Refusée", tone: "red" },
   closed: { label: "Clôturée", tone: "gray" },
 };
+
+export const PROOF: Record<"invoice" | "deed" | "delivery_note" | "receipt" | "none", string> = {
+  invoice: "Facture (avec RC, NIF et TVA)",
+  deed: "Acte de vente ou contrat (particulier)",
+  delivery_note: "Bon de livraison seulement : réclamez la facture",
+  receipt: "Reçu de paiement seulement",
+  none: "Aucun justificatif",
+};

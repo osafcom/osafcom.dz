@@ -102,3 +102,24 @@ test("an advance waits on 419 until the invoice; a replaced invoice counts once"
   const months = declarations([fresh, old, credit], [], [advance], { startMonth: "2026-01", openingCreditCents: 0, until: "2026-12-31" });
   assert.equal(months.reduce((s, m) => s + m.collectedCents, 0), 19_000);
 });
+
+test("the filed years keep their figures and a later year adds up row by row", async () => {
+  const { ASSETS, LIABILITIES, RESULTS, computeYear, sum, valuesOf } = await import("../lib/accounting/social");
+  const { accountsWorkbook } = await import("../lib/accounting/social-xlsx");
+  const line = (account: string, debit: number, credit = 0) => ({ account, debit, credit });
+  const entries = [
+    { date: "2026-01-01", label: "Ouverture", source: "manual" as const, lines: [line("512", 1_000_000), line("101", 0, 400_000), line("110", 0, 600_000)] },
+    { date: "2026-03-01", label: "Vente", source: "sale" as const, lines: [line("411", 1_190_000), line("706", 0, 1_000_000), line("4457", 0, 190_000)] },
+    { date: "2026-03-02", label: "Frais", source: "cash" as const, lines: [line("626", 100_000), line("512", 0, 100_000)] },
+  ];
+  const filed = { header: { fr: ["Société"], ar: ["شركة"] }, years: { "2025": { actif: { cash: [1_000_000, 0] as [number, number] }, passif: { capital: 400_000, retained: 600_000 }, cdr: {} } } };
+  const now = computeYear(entries, 2026, "2026-12-31");
+  const assets = sum(ASSETS, "assets", (k) => (now.actif[k]?.[0] ?? 0) - (now.actif[k]?.[1] ?? 0));
+  assert.equal(assets, sum(LIABILITIES, "liabilities", (k) => now.passif[k] ?? 0), "balanced");
+  assert.equal(assets, 2_090_000);
+  assert.equal(sum(RESULTS, "net", (k) => now.cdr[k] ?? 0), 900_000);
+  assert.equal(now.cdr.otherServices, -100_000, "internet is another service");
+  assert.equal(valuesOf(entries, filed, 2025, "2026-12-31"), filed.years["2025"]);
+  const book = accountsWorkbook({ year: 2026, asOf: "2026-12-31", now, before: filed.years["2025"], header: filed.header });
+  assert.equal(book.subarray(0, 2).toString(), "PK");
+});

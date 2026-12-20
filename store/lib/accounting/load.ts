@@ -7,11 +7,18 @@ import { today } from "../forms";
 import { dayOf } from "../stats/compute";
 import { DEFAULT_TAX, type Nature, type Sale, type TaxSettings } from "./facts";
 import { ledger } from "./ledger";
+import type { FiledAccounts } from "./social";
 import { withIbs } from "./statements";
 
 export const getTax = cache(async (): Promise<TaxSettings> => {
   const [row] = await db.select().from(settings).where(eq(settings.key, "tax"));
   return { ...DEFAULT_TAX, ...((row?.value as Partial<TaxSettings>) ?? {}) };
+});
+
+/** The accounts already filed: their figures, and the heading lines of the statements. */
+export const getAccounts = cache(async (): Promise<FiledAccounts | null> => {
+  const [row] = await db.select().from(settings).where(eq(settings.key, "accounts"));
+  return (row?.value as FiledAccounts | undefined) ?? null;
 });
 
 export async function saveTax(patch: Partial<TaxSettings>): Promise<void> {
@@ -76,10 +83,13 @@ export const loadFacts = cache(async () => {
 
 /** The journal of every entry, with each year's IBS charge. */
 export const loadJournal = cache(async () => {
-  const facts = await loadFacts();
-  const raw = ledger(facts);
+  const [facts, accounts] = await Promise.all([loadFacts(), getAccounts()]);
+  // Once the next year opens with a filed balance sheet, the filed years are summed up in it.
+  const closed = Math.max(0, ...Object.keys(accounts?.years ?? {}).map(Number));
+  const opened = closed && facts.manual.some((m) => m.opening && m.date === `${closed + 1}-01-01`);
+  const raw = ledger(facts).filter((e) => !opened || e.source === "manual" || e.date > `${closed}-12-31`);
   const first = Number((raw[0]?.date ?? facts.today).slice(0, 4));
   const last = Number(facts.today.slice(0, 4));
   const years = Array.from({ length: last - first + 1 }, (_, i) => first + i);
-  return { facts, years, entries: withIbs(raw, years, facts.tax, facts.purchases, facts.movements, facts.today) };
+  return { facts, accounts, years, entries: withIbs(raw, years, facts.tax, facts.purchases, facts.movements, facts.today) };
 });

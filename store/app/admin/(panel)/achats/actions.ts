@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 import { PURCHASE_ACCOUNTS, isAssetAccount } from "@/lib/accounting/chart";
 import { requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { purchases, suppliers, TX_METHODS, transactions } from "@/lib/db/schema";
+import { PROOF_KINDS, purchases, suppliers, TX_METHODS, transactions } from "@/lib/db/schema";
 import { amount, int, isoDate, isUuid, oneOf, str, today, uuidOrNull } from "@/lib/forms";
 import { deleteAttachment, saveAttachment } from "@/lib/media";
 
@@ -39,6 +39,7 @@ export async function savePurchase(form: FormData) {
   const id = str(form, "id");
   const back = isUuid(id) ? `/admin/achats/${id}` : "/admin/achats/nouveau";
   const account = oneOf(form, "account", PURCHASE_ACCOUNTS as [string, ...string[]], "607");
+  const proof = oneOf(form, "proof", PROOF_KINDS, "invoice");
   const ht = amount(form, "ht");
   const rate = Number(oneOf(form, "rate", ["0.19", "0.09", "0"] as const, "0.19"));
   const date = isoDate(form, "date");
@@ -56,7 +57,9 @@ export async function savePurchase(form: FormData) {
     htCents: ht!,
     vatCents: amount(form, "vat") ?? Math.round(ht! * rate),
     stampCents: amount(form, "stamp") ?? 0,
-    deductible: form.get("deductible") === "on",
+    proof,
+    // Only an invoice gives TVA back, and never on a passenger car.
+    deductible: form.get("deductible") === "on" && proof === "invoice" && account !== "2182",
     assetYears: isAssetAccount(account) ? int(form, "assetYears", 4, 1, 50) : 0,
     marketId: uuidOrNull(form, "marketId"),
     notes: str(form, "notes", 2000),

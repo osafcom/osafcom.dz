@@ -2,6 +2,9 @@ import "server-only";
 import path from "node:path";
 import PDFDocument from "pdfkit";
 import QRCode from "qrcode";
+import { eq } from "drizzle-orm";
+import { db } from "../db";
+import { orders } from "../db/schema";
 import { formatDate } from "../forms";
 import { readImage } from "../media";
 import { formatDZD } from "../money";
@@ -188,8 +191,10 @@ export async function renderPdf(doc: Document): Promise<Buffer> {
   const url = documentUrl(doc.token);
   const qr = await QRCode.toBuffer(url, { margin: 0, width: 300, color: { dark: INK, light: "#ffffff" } });
   const logo = path.join(process.cwd(), "public/brand/osafcom-wordmark.png");
-  // An unpaid invoice carries a second QR code, to pay it by card.
-  const payable = paymentsEnabled() && payableInvoice(doc) && (await amountDue(doc.orderId!, doc.id)) >= MIN_CENTS;
+  // An unpaid invoice carries a second QR code, to pay it by card — not a public contract's,
+  // which the treasury pays by mandate.
+  const [order] = doc.orderId ? await db.select({ marketId: orders.marketId }).from(orders).where(eq(orders.id, doc.orderId)) : [];
+  const payable = !order?.marketId && paymentsEnabled() && payableInvoice(doc) && (await amountDue(doc.orderId!, doc.id)) >= MIN_CENTS;
   const payUrl = `${storeUrl()}/fr/d/${doc.token}/payer`;
   const payQr = payable ? await QRCode.toBuffer(payUrl, { margin: 0, width: 300, color: { dark: INK, light: "#ffffff" } }) : null;
   const title = DOCUMENT_TITLE[doc.kind].toUpperCase();

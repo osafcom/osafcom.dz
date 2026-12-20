@@ -12,6 +12,8 @@ import { displayPhone } from "@/lib/text";
 import { wilayas } from "@/lib/wilayas";
 import { importFromErp, saveDeliveryFees, saveDocumentSettings, saveStoreInfo, testErpConnection, testEmail } from "./actions";
 import { DocumentStats } from "@/components/admin/stats";
+import { TaxSettingsForm } from "@/components/admin/tax-settings";
+import { getTax } from "@/lib/accounting/load";
 import { dinarsInput } from "@/lib/money";
 
 export const metadata: Metadata = { title: "Réglages" };
@@ -38,7 +40,7 @@ const FIELDS: [keyof StoreSettings & string, string][] = [
 
 export default async function SettingsPage({ searchParams }: PageProps<"/admin/reglages">) {
   const user = await requireUser();
-  const store = await getSettings();
+  const [store, tax] = await Promise.all([getSettings(), getTax()]);
   const owner = user.role === "owner";
   const erp = erpConfig();
   const detail = String((await searchParams).detail ?? "").slice(0, 200);
@@ -153,6 +155,10 @@ export default async function SettingsPage({ searchParams }: PageProps<"/admin/r
             Non relié. Créez dans SYS Capital un compte réservé à la boutique, puis renseignez <code>ERP_API_URL</code>, <code>ERP_USER</code>, <code>ERP_PASSWORD</code> et <code>ERP_BUSINESS_ID</code> sur le serveur.
           </p>
         )}
+      </Card>
+
+      <Card title="Fiscalité et label start-up" className="mb-5">
+        <TaxSettingsForm tax={tax} owner={user.role === "owner"} back="reglages" />
       </Card>
 
       <Card title="Boutique, mentions légales et paiement">

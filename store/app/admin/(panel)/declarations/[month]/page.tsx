@@ -11,7 +11,7 @@ import { formatDZD, dinarsInput } from "@/lib/money";
 import { getSettings } from "@/lib/settings";
 import { monthName } from "@/lib/stats/compute";
 import { PrintButton } from "@/components/admin/print-button";
-import { recordFiling, setTaxNature } from "../actions";
+import { recordFiling, setBookedOn, setTaxNature } from "../actions";
 import { STATE } from "../page";
 
 export const metadata: Metadata = { title: "G50" };
@@ -134,6 +134,15 @@ export default async function G50({ params, searchParams }: PageProps<"/admin/de
                           <option value="services">Services (TVA à l’encaissement)</option>
                           <option value="goods">Marchandises</option>
                         </select>
+                        <Submit className="adm-btn !py-1 text-xs">OK</Submit>
+                      </form>
+                    )}
+                    {s && !s.creditOf && (
+                      <form action={setBookedOn} className="no-print mt-1 flex items-center gap-2 text-xs">
+                        <input type="hidden" name="id" value={s.id} />
+                        <input type="hidden" name="month" value={month} />
+                        <span className="adm-muted">Comptabilisée le :</span>
+                        <input type="date" name="date" defaultValue={s.bookedOn ?? s.date} className="adm-input !w-auto !py-1 text-xs" />
                         <Submit className="adm-btn !py-1 text-xs">OK</Submit>
                       </form>
                     )}

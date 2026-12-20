@@ -110,7 +110,7 @@ export async function renderReception(marketId: string): Promise<Buffer | null> 
   w.text("Réception prononcée sans réserve", MARGIN + 18, y, 220, { size: 9.5 });
   box(MARGIN + 260, y);
   w.text("Réception prononcée avec réserves", MARGIN + 276, y, 220, { size: 9.5 });
-  y = w.text("Fait à El Affroun, le ....... / ....... / ............ en ............ exemplaires.", MARGIN, y + 20, WIDTH, { size: 9.5 });
+  y = w.text(`Fait à ${client?.commune || "........................"}, le ....... / ....... / ............ en ............ exemplaires.`, MARGIN, y + 20, WIDTH, { size: 9.5 });
 
   room(104);
   const half = (WIDTH - 14) / 2;
